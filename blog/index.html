@@ -2,7 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <script>(function(){var k='sdt-theme',t;try{t=localStorage.getItem(k)}catch(e){}t=(t==='light'||t==='dark')?t:(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t)})();</script>
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261129">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);document.cookie='sdt-theme='+t+'; Domain=.stardreamfly.com; Path=/; Max-Age=31536000; SameSite=Lax; Secure';try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
   <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>技术博客 · 星梦科技 StarDreamTech</title>
@@ -66,17 +67,21 @@
   </style>
 </head>
 <body>
-  <header class="nav">
-    <div class="nav-in">
-      <a class="brand" href="https://stardreamfly.com/">星梦启航 StarDream</a>
-      <nav class="nav-links">
-        <a href="https://stardreamfly.com/">星梦启航</a>
-        <a class="active" href="./">技术博客</a>
-        <a href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
-        <a href="https://lock.stardreamfly.com/console">星锁 Cloud</a>
-        <a href="https://tech.stardreamfly.com/">星梦科技</a>
-        <button class="btn" type="button" id="blog-theme-btn" style="height:32px;padding:0 10px;font-size:12.5px">☀️ 浅色</button>
-      </nav>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="news" href="https://stardreamfly.com/news/">AI 资讯</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/console">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
     </div>
   </header>
 
@@ -84,6 +89,7 @@
     <p style="color:var(--ink-2)">正在加载星梦技术博客…</p>
   </main>
 
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261129"></script>
   <script defer src="../js/auth.js"></script>
   <script>
   (() => {
@@ -251,18 +257,6 @@
       else renderList();
     });
     boot();
-    const tBtn = document.getElementById('blog-theme-btn');
-    function syncThemeBtn(){
-      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
-      tBtn.textContent = cur === 'light' ? '🌙 深色' : '☀️ 浅色';
-    }
-    syncThemeBtn();
-    tBtn.onclick = () => {
-      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', next);
-      try { localStorage.setItem('sdt-theme', next); } catch {}
-      syncThemeBtn();
-    };
   })();
   </script>
 </body>

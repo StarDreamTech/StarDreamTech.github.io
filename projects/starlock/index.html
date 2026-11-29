@@ -2,7 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <script>(function(){var k='sdt-theme',t;try{t=localStorage.getItem(k)}catch(e){}t=(t==='light'||t==='dark')?t:(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t)})();</script>
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261129">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);document.cookie='sdt-theme='+t+'; Domain=.stardreamfly.com; Path=/; Max-Age=31536000; SameSite=Lax; Secure';try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
   <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>星锁 StarLock · 开源验证码 SDK 与人机验证服务 · 星梦科技</title>
@@ -73,14 +74,10 @@
           </a>
         </div>
       </details>
-      <button class="theme-toggle" type="button" aria-label="切换到浅色主题">
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="4"></circle>
-          <path d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.2 5.2l1.15 1.15M17.65 17.65l1.15 1.15M18.8 5.2l-1.15 1.15M6.35 17.65 5.2 18.8"></path>
-        </svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M20 14.6A8.5 8.5 0 1 1 9.4 4 7 7 0 0 0 20 14.6z"></path>
-        </svg>
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
       </button>
       <a class="nav-gh" aria-label="GitHub" href="https://github.com/StarDreamTech" target="_blank" rel="noopener">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -99,8 +96,8 @@
       </div>
       <span class="badge badge-soft">v0.8.0 · 开发版</span>
     </header>
-    <p class="one-liner reveal">面向网站与 Web 应用的验证码组件、挑战 API 与服务端复核。</p>
-    <p class="prose reveal">星锁提供统一的会话、挑战与凭证流程，已实现数字、字符、算术、直线拼图、曲线拼图、圆环旋转、文字点选和语义九宫格八种题型。前端通过托管脚本加载验证码，也可以在 Vue 3 或 React 18/19 中使用同一份 SDK。</p>
+    <p class="one-liner reveal">面向网站与 Web 应用的验证码组件、挑战 API 与服务端复核——坚持「少让真人做题，做题就做 AI 最难解的题」。</p>
+    <p class="prose reveal">星锁提供统一的会话、挑战与凭证流程，开源核心已实现数字、字符、算术、直线拼图、曲线拼图、圆环旋转、文字点选和语义九宫格八种题型；前端通过托管脚本加载验证码，也可以在 Vue 3 或 React 18/19 中使用同一份 SDK。针对高防与免打扰场景，StarLock Pro / Cloud 在 100% 兼容开源协议之上，进一步提供 Managed 无感智能分流、自适应 PoW、私有动态对抗图、微轨迹行为风控，以及参照物朝向对齐、动态帧间规律、拖拽归位、条件点选与无障碍语音等抗多模态 AI 能力。</p>
     <div class="chips reveal"><span>Python · FastAPI</span><span>Redis</span><span>TypeScript · Vue 3 · React</span><span>MIT</span></div>
     <div class="doc-cta reveal">
       <a class="btn btn-primary" href="demo/">立即试玩 <span aria-hidden="true">↗</span></a>

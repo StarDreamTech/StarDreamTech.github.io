@@ -4,7 +4,7 @@
 
   const KEY = 'sdt-theme';
   const root = document.documentElement;
-  const btn = document.querySelector('.theme-toggle');
+  const btn = document.querySelector('.sky-toggle, .theme-toggle');
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   const themeColors = { dark: '#05060f', light: '#f3f0f8' };
   const english = root.lang === 'en';
@@ -21,6 +21,7 @@
       : (t === 'dark' ? '切换到浅色主题' : '切换到深色主题'));
     if (persist) {
       try { localStorage.setItem(KEY, t); } catch (e) {}
+      document.cookie = 'sdt-theme=' + t + '; Domain=.stardreamfly.com; Path=/; Max-Age=31536000; SameSite=Lax; Secure';
     }
   }
   applyTheme(currentTheme(), false);
