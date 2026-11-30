@@ -64,6 +64,12 @@
     .md a{color:#8b73ff;text-decoration:underline}
     .back{display:inline-flex;align-items:center;gap:6px;margin-bottom:16px;color:var(--ink-2);font-size:13.5px;cursor:pointer}
     .back:hover{color:var(--ink)}
+    .ad-strip{margin:0 0 22px}
+    .ad-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px;color:var(--ink-2);font-size:13px}
+    .ad-row{display:flex;gap:10px;overflow:auto}
+    .ad-card{flex:0 0 auto;display:block;min-width:180px;max-width:280px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--glass)}
+    .ad-card img{height:36px;width:auto;display:block;margin-bottom:6px}
+    .ad-card b{font-size:14px}
   </style>
 </head>
 <body>
@@ -148,11 +154,41 @@
       return r.json();
     }
 
+    function httpURL(value){
+      try {
+        const url = new URL(String(value || ''));
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+        return url.href;
+      } catch { return ''; }
+    }
+    async function loadAds(surface){
+      try {
+        const data = await fetchJSON('/v1/ads?surface=' + encodeURIComponent(surface));
+        return (data.ads || []).filter(ad => /^[0-9]+$/.test(String(ad.id)) && httpURL(ad.target_url));
+      } catch { return []; }
+    }
+    function adBlock(ads){
+      if (!ads.length) return '';
+      return `<section class="ad-strip" aria-label="广告">
+        <div class="ad-head"><span>广告</span><a href="/ads/">广告版块</a></div>
+        <div class="ad-row">${ads.map(ad => {
+          const img = httpURL(ad.image_url);
+          return `<a class="ad-card" href="${esc(httpURL(ad.target_url))}" target="_blank" rel="noopener sponsored">${img ? `<img alt="" src="${esc(img)}">` : ''}<b>${esc(ad.title)}</b></a>`;
+        }).join('')}</div>
+      </section>`;
+    }
+    function countAds(ads){
+      ads.forEach(ad => { fetch(API + '/v1/ads/' + ad.id + '/impressions', { method: 'POST' }).catch(() => {}); });
+    }
+
     async function renderList(){
       const qs = new URLSearchParams({ page: state.page, page_size: 18 });
       if (state.setId) qs.set('set_id', state.setId);
       if (state.q) qs.set('q', state.q);
-      const data = await fetchJSON('/v1/blog/posts?' + qs.toString());
+      const [data, ads] = await Promise.all([
+        fetchJSON('/v1/blog/posts?' + qs.toString()),
+        loadAds('article'),
+      ]);
       const totalPages = Math.max(1, Math.ceil((data.total || 0) / (data.page_size || 18)));
 
       app.innerHTML = `
@@ -166,6 +202,7 @@
             <button class="btn" type="submit">搜索</button>
           </form>
         </section>
+        ${adBlock(ads)}
         <div class="sets">
           <button class="pill ${state.setId===0?'is-active':''}" data-set="0">全部文章</button>
           ${sets.map(s => `<button class="pill ${state.setId===s.id?'is-active':''}" data-set="${s.id}">${esc(s.title)} (${s.post_count})</button>`).join('')}
@@ -185,6 +222,7 @@
           <button class="btn" id="next-p" ${state.page>=totalPages?'disabled':''}>下一页</button>
         </div>
       `;
+      countAds(ads);
 
       document.getElementById('blog-search-form').onsubmit = e => {
         e.preventDefault();
@@ -210,11 +248,15 @@
     async function renderDetail(id){
       app.innerHTML = '<p style="color:var(--ink-2)">正在加载文章…</p>';
       try {
-        const data = await fetchJSON('/v1/blog/posts/' + encodeURIComponent(id));
+        const [data, ads] = await Promise.all([
+          fetchJSON('/v1/blog/posts/' + encodeURIComponent(id)),
+          loadAds('article'),
+        ]);
         const p = data.post;
         document.title = p.title + ' · 星梦技术博客';
         track('blog_view', p.title, { post_id: p.id });
         app.innerHTML = `
+          ${adBlock(ads)}
           <div class="article">
             <div class="back" id="back-list">← 返回文章列表</div>
             <h1>${esc(p.title)}</h1>
@@ -232,6 +274,7 @@
             ` : `<div class="md">${renderMarkdown(p.content)}</div>`}
           </div>
         `;
+        countAds(ads);
         document.getElementById('back-list').onclick = () => {
           document.title = '技术博客 · 星梦科技 StarDreamTech';
           history.pushState({}, '', './');
