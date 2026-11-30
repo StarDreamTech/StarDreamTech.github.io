@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261129">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);document.cookie='sdt-theme='+t+'; Domain=.stardreamfly.com; Path=/; Max-Age=31536000; SameSite=Lax; Secure';try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>广告版块 · 星梦启航</title>
+  <meta name="description" content="用星梦积分购买广告。同一条广告出现在启航首页、技术博客和广告版块。单价未定前只记录购买，不扣积分，也不展示。">
+  <link rel="canonical" href="https://stardreamfly.com/ads/">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <script src="../js/analytics.js" defer></script>
+  <link rel="stylesheet" href="../css/auth.css">
+  <style>
+    :root{
+      --bg:#060714;--glass:rgba(255,255,255,.05);--border:rgba(255,255,255,.1);
+      --ink:#eef0ff;--ink-2:rgba(238,240,255,.68);--accent-global:#8b73ff;
+      --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;
+    }
+    [data-theme="light"]{
+      --bg:#f6f7fc;--glass:rgba(255,255,255,.86);--border:rgba(24,20,56,.12);
+      --ink:#14132a;--ink-2:rgba(20,19,42,.66);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(920px 520px at 85% -10%,rgba(139,115,255,.18),transparent 62%),var(--bg);color:var(--ink);font:15px/1.7 var(--sans)}
+    a{color:inherit}
+    .nav-links{display:flex;align-items:center;gap:14px}
+    .wrap{max-width:880px;margin:0 auto;padding:28px 20px 72px}
+    h1{margin:0;font-size:clamp(26px,4vw,34px);letter-spacing:-.02em}
+    .lead{margin:8px 0 0;color:var(--ink-2)}
+    .panel{margin-top:22px;padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--glass)}
+    .panel h2{margin:0 0 8px;font-size:18px}
+    .note{color:var(--ink-2);font-size:14px}
+    .row{display:flex;gap:10px;overflow:auto}
+    .card{flex:0 0 auto;min-width:180px;max-width:280px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;text-decoration:none}
+    .card img{height:36px;width:auto;display:block;margin-bottom:6px}
+    label{display:block;margin:12px 0 6px;font-size:13px;color:var(--ink-2)}
+    input,select{width:100%;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--ink);font:14px var(--sans)}
+    .modes{display:flex;gap:8px}
+    .modes label{margin:0;display:flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--border);border-radius:999px;color:var(--ink)}
+    .btn{height:40px;margin-top:16px;padding:0 16px;border-radius:10px;border:1px solid var(--border);background:rgba(139,115,255,.2);color:var(--ink);font:600 14px var(--sans);cursor:pointer}
+    .msg{margin-top:12px;font-size:14px}
+    .mine{display:flex;flex-direction:column;gap:8px}
+    .mine article{padding:10px 12px;border:1px solid var(--border);border-radius:12px}
+    .mine small{color:var(--ink-2)}
+  </style>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="news" href="https://stardreamfly.com/news/">AI 资讯</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/console">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>广告版块</h1>
+    <p class="lead">买一次，同一条广告会出现在星梦启航首页、技术博客和这里。花费的是已有的星梦积分。</p>
+
+    <section class="panel">
+      <h2>正在展示</h2>
+      <div id="board" class="note">正在读取…</div>
+    </section>
+
+    <section class="panel">
+      <h2>购买广告位</h2>
+      <p id="rates" class="note">正在读取单价…</p>
+      <form id="buy">
+        <label for="title">标题（1 到 80 个字）</label>
+        <input id="title" name="title" maxlength="80" required>
+        <label for="target">落地链接（http 或 https）</label>
+        <input id="target" name="target_url" type="url" placeholder="https://" required>
+        <label for="image">图片链接（可以空着）</label>
+        <input id="image" name="image_url" type="url" placeholder="https://">
+        <label>怎么买</label>
+        <div class="modes">
+          <label><input type="radio" name="mode" value="duration" checked> 按时长</label>
+          <label><input type="radio" name="mode" value="impressions"> 按展示次数</label>
+        </div>
+        <div id="duration-field">
+          <label for="hours">展示小时数</label>
+          <input id="hours" type="number" min="1" max="87600" value="24">
+        </div>
+        <div id="impression-field" hidden>
+          <label for="times">展示次数</label>
+          <input id="times" type="number" min="1" max="1000000000" value="1000">
+        </div>
+        <button class="btn" type="submit">提交购买</button>
+        <p id="buy-msg" class="msg" role="status"></p>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>我的购买</h2>
+      <div id="mine" class="note">登录后可以查看。</div>
+    </section>
+  </main>
+
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261129"></script>
+  <script defer src="../js/auth.js"></script>
+  <script>
+  (() => {
+    const API = 'https://api.stardreamfly.com';
+    const board = document.getElementById('board');
+    const ratesEl = document.getElementById('rates');
+    const mineEl = document.getElementById('mine');
+    const form = document.getElementById('buy');
+    const msg = document.getElementById('buy-msg');
+    const statusText = { pending_price: '已记下，未扣积分，不展示', active: '展示中', ended: '已结束' };
+
+    function esc(s){return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+    function httpURL(value){
+      try {
+        const url = new URL(String(value || ''));
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+        return url.href;
+      } catch { return ''; }
+    }
+    function unitText(seconds){
+      if (!seconds) return '';
+      if (seconds % 86400 === 0) return (seconds / 86400) + ' 天';
+      if (seconds % 3600 === 0) return (seconds / 3600) + ' 小时';
+      return seconds + ' 秒';
+    }
+    function rateLine(rate){
+      if (!rate || rate.points_per_unit <= 0) return '单价还没定';
+      if (rate.mode === 'impressions') return '每次展示 ' + rate.points_per_unit + ' 星梦积分';
+      if (rate.unit_seconds > 0) return '每 ' + unitText(rate.unit_seconds) + ' ' + rate.points_per_unit + ' 星梦积分';
+      return '时长单价还没定';
+    }
+
+    async function loadBoard(){
+      try {
+        const r = await fetch(API + '/v1/ads?surface=board');
+        const data = await r.json();
+        const ads = (data.ads || []).filter(ad => /^[0-9]+$/.test(String(ad.id)) && httpURL(ad.target_url));
+        if (!ads.length) {
+          board.className = 'note';
+          board.textContent = '现在没有在展示的广告。单价还没定的购买不会出现在这里。';
+          return;
+        }
+        board.className = 'row';
+        board.innerHTML = ads.map(ad => {
+          const img = httpURL(ad.image_url);
+          return `<a class="card" href="${esc(httpURL(ad.target_url))}" target="_blank" rel="noopener sponsored">${img ? `<img alt="" src="${esc(img)}">` : ''}<b>${esc(ad.title)}</b></a>`;
+        }).join('');
+        ads.forEach(ad => { fetch(API + '/v1/ads/' + ad.id + '/impressions', { method: 'POST' }).catch(() => {}); });
+      } catch {
+        board.textContent = '广告列表暂时读不到。';
+      }
+    }
+
+    async function loadRates(){
+      try {
+        const r = await fetch(API + '/v1/ads/rates');
+        const data = await r.json();
+        const rates = data.rates || [];
+        const duration = rates.find(item => item.mode === 'duration');
+        const impressions = rates.find(item => item.mode === 'impressions');
+        const priced = Boolean(data.priced);
+        ratesEl.textContent = priced
+          ? ('按时长：' + rateLine(duration) + '。按次数：' + rateLine(impressions) + '。')
+          : '单价还没定。现在提交只会记下购买，不扣星梦积分，也不会展示。';
+      } catch {
+        ratesEl.textContent = '单价暂时读不到。未定价时提交不会扣积分。';
+      }
+    }
+
+    async function loadMine(){
+      try {
+        const r = await fetch(API + '/v1/ads/mine', { credentials: 'include' });
+        if (r.status === 401) {
+          mineEl.className = 'note';
+          mineEl.textContent = '登录后可以查看自己的购买。';
+          return;
+        }
+        const data = await r.json();
+        const items = data.campaigns || [];
+        if (!items.length) {
+          mineEl.className = 'note';
+          mineEl.textContent = '还没有购买记录。';
+          return;
+        }
+        mineEl.className = 'mine';
+        mineEl.innerHTML = items.map(item => `<article><b>${esc(item.title)}</b><br><small>${esc(statusText[item.status] || item.status)}${item.points_cost ? ' · 已扣 ' + esc(item.points_cost) + ' 积分' : ''}</small></article>`).join('');
+      } catch {
+        mineEl.textContent = '我的购买暂时读不到。';
+      }
+    }
+
+    document.querySelectorAll('input[name="mode"]').forEach(input => {
+      input.onchange = () => {
+        const duration = form.mode.value === 'duration';
+        document.getElementById('duration-field').hidden = !duration;
+        document.getElementById('impression-field').hidden = duration;
+      };
+    });
+
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      msg.textContent = '';
+      const mode = form.mode.value;
+      const body = {
+        title: form.title.value.trim(),
+        target_url: form.target_url.value.trim(),
+        image_url: form.image_url.value.trim(),
+        mode,
+      };
+      if (mode === 'duration') body.duration_seconds = Number(document.getElementById('hours').value) * 3600;
+      else body.impression_limit = Number(document.getElementById('times').value);
+      try {
+        const r = await fetch(API + '/v1/ads', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await r.json().catch(() => ({}));
+        if (r.status === 401) {
+          msg.textContent = data.message || '请先登录';
+          document.querySelector('.nav-auth-btn')?.click();
+          return;
+        }
+        if (r.status === 409) {
+          msg.textContent = data.message || '广告单价还没定，已记下购买，没有扣积分，也不会展示';
+          loadMine();
+          return;
+        }
+        if (!r.ok) {
+          msg.textContent = data.message || '购买没有成功';
+          return;
+        }
+        msg.textContent = data.charged ? '已扣星梦积分，这条广告会在首页、博客和这里展示。' : '已记下，没有扣积分。';
+        form.reset();
+        form.querySelector('input[value="duration"]').checked = true;
+        document.getElementById('duration-field').hidden = false;
+        document.getElementById('impression-field').hidden = true;
+        loadBoard();
+        loadMine();
+      } catch {
+        msg.textContent = '网络不通，购买没有提交。';
+      }
+    };
+
+    loadBoard();
+    loadRates();
+    loadMine();
+  })();
+  </script>
+</body>
+</html>
