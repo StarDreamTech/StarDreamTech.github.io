@@ -110,6 +110,22 @@
     let state = { setId: 0, q: '', page: 1 };
 
     function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    function plainSummary(raw){
+      let s = String(raw ?? '');
+      s = s.replace(/!\[[^\]]*]\([^)]*\)/g, ' ');
+      s = s.replace(/\[([^\]\n]+)\]\(([^)\n]+)\)/g, (_, label, href) => {
+        const text = String(label).trim();
+        if (!text || text === String(href).trim() || /^https?:\/\//i.test(text)) return ' ';
+        return ' ' + text + ' ';
+      });
+      s = s.replace(/(?:Article|Comments)\s+URL\s*:\s*/gi, ' ');
+      s = s.replace(/Points\s*:\s*\d+/gi, ' ');
+      s = s.replace(/#\s*Comments\s*:\s*\d+/gi, ' ');
+      s = s.replace(/https?:\/\/\S+/gi, ' ');
+      s = s.replace(/<[^>\n]{0,200}>?/g, ' ');
+      s = s.replace(/(\S{2,})(?:\s+\1\b)+/g, '$1');
+      return s.replace(/\s+/g, ' ').trim();
+    }
     function fmtDate(iso){try{return new Date(iso).toLocaleDateString('zh-CN')}catch{return ''}}
     const vid = (() => { try { let v = localStorage.getItem('sdt_vid'); if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)); localStorage.setItem('sdt_vid', v); } return v; } catch { return 'anon'; } })();
     function track(eventType, target = '', meta = {}) {
@@ -204,7 +220,7 @@
           ${(data.posts || []).map(p => `
             <article class="card" data-post="${p.id}">
               <h2>${esc(p.title)}</h2>
-              <p>${esc(p.summary || '点击阅读全文…')}</p>
+              <p>${esc(plainSummary(p.summary) || '点击阅读全文…')}</p>
               <div class="meta"><span>${fmtDate(p.created_at)} · ${esc(p.privacy === 'public' ? '公开' : (p.privacy || '公开'))}</span><span>阅读 ${p.visit_count || 0}</span></div>
             </article>
           `).join('') || '<p style="color:var(--ink-2)">暂无匹配文章。</p>'}
