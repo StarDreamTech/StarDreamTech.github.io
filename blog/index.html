@@ -112,7 +112,7 @@
     function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
     function plainSummary(raw){
       let s = String(raw ?? '');
-      s = s.replace(/!\[[^\]]*]\([^)]*\)/g, ' ');
+      s = s.replace(/!\[[^\]]*]\([^)\n]*\)?/g, ' ');
       s = s.replace(/\[([^\]\n]+)\]\(([^)\n]+)\)/g, (_, label, href) => {
         const text = String(label).trim();
         if (!text || text === String(href).trim() || /^https?:\/\//i.test(text)) return ' ';
