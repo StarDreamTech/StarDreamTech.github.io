@@ -616,7 +616,7 @@
       <div class="sdt-split">
         <aside class="sdt-side">
           <button type="button" class="sdt-side-tab ${activeTab==='profile'?'is-active':''}" data-ptab="profile">👤 ${isEn?'Profile':'基本资料'}</button>
-          <button type="button" class="sdt-side-tab ${activeTab==='points'?'is-active':''}" data-ptab="points">💎 ${isEn?'Points':'积分钱包'}</button>
+          <button type="button" class="sdt-side-tab ${activeTab==='points'?'is-active':''}" data-ptab="points">🪙 ${isEn?'Coins':'星梦币'}</button>
           <button type="button" class="sdt-side-tab ${activeTab==='security'?'is-active':''}" data-ptab="security">🔐 ${isEn?'Security':'账号安全'}</button>
           <button type="button" class="sdt-side-tab ${activeTab==='promo'?'is-active':''}" data-ptab="promo">🔗 ${isEn?'Refer':'推广'}</button>
           <button type="button" class="sdt-side-tab ${activeTab==='prefs'?'is-active':''}" data-ptab="prefs">⚙️ ${isEn?'Prefs':'偏好设置'}</button>
@@ -669,13 +669,35 @@
           ` : activeTab === 'points' ? `
             <div class="sdt-points-card">
               <div>
-                <div style="font-size:12px;color:var(--sdt-ink2)">${isEn?'StarDream Unified Points':'星梦通用积分（全站通用）'}</div>
-                <div class="sdt-points-val" id="sdt-pts-balance">…</div>
-                <div style="font-size:11.5px;color:var(--sdt-ink2);margin-top:4px" id="sdt-pts-sub">可用于星门中转站、星锁 Cloud、爬虫百战成神等全生态服务</div>
+                <div style="font-size:12px;color:var(--sdt-ink2);display:flex;align-items:center;gap:6px">
+                  <span>${isEn?'StarDream Coin (1 RMB = 1 Coin)':'星梦币（1 RMB = 1 星梦币 · 全站通用）'}</span>
+                  <span class="sdt-badge" id="sdt-pts-disc" style="display:none"></span>
+                </div>
+                <div class="sdt-points-val" style="margin-top:4px">
+                  <svg class="sdt-coin-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="sdCoinRim" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#fef08a"/>
+                        <stop offset="50%" stop-color="#f59e0b"/>
+                        <stop offset="100%" stop-color="#d97706"/>
+                      </linearGradient>
+                      <linearGradient id="sdCoinCore" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#3f7ef7"/>
+                        <stop offset="100%" stop-color="#7c5cff"/>
+                      </linearGradient>
+                    </defs>
+                    <circle cx="32" cy="32" r="30" fill="url(#sdCoinRim)"/>
+                    <circle cx="32" cy="32" r="24" fill="#0f172a"/>
+                    <path fill="url(#sdCoinCore)" d="M32 11l5.6 11.4 12.6 1.8-9.1 8.9 2.2 12.5L32 39.7l-11.3 5.9 2.2-12.5-9.1-8.9 12.6-1.8z"/>
+                    <path fill="#fff" d="M33.2 26.2l-3.4 11.8c-.2.6-.8.9-1.4.7-.6-.2-.9-.8-.7-1.4l3.4-11.8c.2-.6.8-.9 1.4-.7.6.2.9.8.7 1.4zm4.8 3.2l2.9 2.9c.4.4.4 1.1 0 1.5l-2.9 2.9c-.4.4-1.1.4-1.5 0s-.4-1.1 0-1.5l2.1-2.1-2.1-2.1c-.4-.4-.4-1.1 0-1.5s1.1-.5 1.5-.1zm-12 0c.4-.4 1.1-.4 1.5 0s.4 1.1 0 1.5L25.4 33l2.1 2.1c.4.4.4 1.1 0 1.5s-1.1.4-1.5 0l-2.9-2.9c-.4-.4-.4-1.1 0-1.5l2.9-2.8z"/>
+                  </svg>
+                  <span id="sdt-pts-balance">…</span>
+                </div>
+                <div style="font-size:11.5px;color:var(--sdt-ink2);margin-top:4px" id="sdt-pts-sub">支持微精度小数扣费 · 可用于星门中转站、星锁 Cloud 与爬虫百战成神</div>
               </div>
               <button type="button" class="sdt-btn sdt-btn-primary sdt-btn-sm" id="sdt-checkin-btn" disabled>加载中…</button>
             </div>
-            <div style="font-size:12.5px;font-weight:600;color:var(--sdt-ink2)">最近积分明细</div>
+            <div style="font-size:12.5px;font-weight:600;color:var(--sdt-ink2)">最近星梦币明细</div>
             <div class="sdt-tx-list" id="sdt-tx-list"><div style="color:var(--sdt-ink2);font-size:12.5px">加载明细中…</div></div>
           ` : activeTab === 'security' ? `
             <div class="sdt-pwd-box" id="sdt-ident-box">
@@ -815,24 +837,35 @@
     if (activeTab === 'points') {
       const balEl = dialog.querySelector('#sdt-pts-balance');
       const subEl = dialog.querySelector('#sdt-pts-sub');
+      const discEl = dialog.querySelector('#sdt-pts-disc');
       const chkBtn = dialog.querySelector('#sdt-checkin-btn');
       const txEl = dialog.querySelector('#sdt-tx-list');
       async function loadPoints() {
         try {
           const p = await api('/v1/points/me');
-          balEl.textContent = `${p.balance} 积分`;
-          subEl.textContent = `累计获得 ${p.total_earned} · 累计消耗 ${p.total_spent} · 全站通用`;
-          chkBtn.disabled = !!p.checked_in_today;
-          chkBtn.textContent = p.checked_in_today ? '✓ 今日已签到' : `每日签到 +${p.daily_reward || 10}`;
+          balEl.textContent = `${p.balance_display || '0.00'} 星梦币`;
+          subEl.textContent = `累计获得 ${p.total_earned || '0.00'} · 累计消耗 ${p.total_spent || '0.00'} · 支持小数点后 6 位精度`;
+          if (p.member_discount && p.member_discount < 1) {
+            discEl.style.display = 'inline-flex';
+            discEl.textContent = `会员消费 ${Math.round(p.member_discount * 100) / 10} 折`;
+          }
+          if (!p.can_checkin) {
+            chkBtn.disabled = true;
+            chkBtn.textContent = '会员专属签到';
+            chkBtn.title = '开通星梦月卡会员即可解锁每日签到领星梦币';
+          } else {
+            chkBtn.disabled = !!p.checked_in_today;
+            chkBtn.textContent = p.checked_in_today ? '✓ 今日已签到' : `会员签到 +${p.daily_reward || '0.10'}`;
+          }
           const txs = p.transactions || [];
           txEl.innerHTML = txs.length ? txs.map(t => `
             <div class="sdt-tx-row">
               <div><div style="font-weight:500">${esc(t.note || t.source)}</div><div style="font-size:11px;color:var(--sdt-ink2)">${new Date(t.created_at).toLocaleString('zh-CN',{hour12:false})}</div></div>
-              <div style="font-weight:700;color:${t.delta>=0?'#22c55e':'#f87171'}">${t.delta>=0?'+':''}${t.delta}</div>
+              <div style="font-weight:700;color:${t.delta>=0?'#22c55e':'#f87171'}">${t.delta>=0?'+':''}${esc(t.delta_display || t.delta)}</div>
             </div>
-          `).join('') : '<div style="color:var(--sdt-ink2);font-size:12.5px">暂无积分记录，点右上角每日签到领取首批积分吧！</div>';
+          `).join('') : '<div style="color:var(--sdt-ink2);font-size:12.5px">暂无星梦币明细（1 RMB = 1 星梦币，支持直充与会员赠送）。</div>';
         } catch (err) {
-          balEl.textContent = '0 积分';
+          balEl.textContent = '0.00 星梦币';
           txEl.innerHTML = `<div style="color:var(--sdt-ink2);font-size:12.5px">${esc(err.message || '加载失败')}</div>`;
         }
       }
@@ -840,7 +873,7 @@
         chkBtn.disabled = true; showMsg(msgEl, '', false);
         try {
           const r = await api('/v1/points/checkin', { method: 'POST' });
-          showMsg(msgEl, `签到成功！获得 +${r.reward} 星梦积分`, false);
+          showMsg(msgEl, `签到成功！获得 +${r.reward} 星梦币`, false);
           loadPoints();
         } catch (err) { showMsg(msgEl, err.message || T.netErr, true); loadPoints(); }
       });

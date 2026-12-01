@@ -174,11 +174,22 @@ dialog.sdt-auth-dialog::backdrop{
 .sdt-ident-name{display:inline-flex;align-items:center;gap:8px;font-weight:500;white-space:nowrap}
 .sdt-ident-name svg{width:18px;height:18px;flex-shrink:0}
 .sdt-points-card{
-  padding:16px;border-radius:14px;border:1px solid rgba(111,86,232,.32);
-  background:linear-gradient(135deg,rgba(111,86,232,.14),rgba(76,139,245,.1));
+  padding:16px;border-radius:14px;border:1px solid rgba(251,191,36,.38);
+  background:linear-gradient(135deg,rgba(251,191,36,.12),rgba(111,86,232,.14),rgba(76,139,245,.1));
   display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  position:relative;overflow:hidden;
 }
-.sdt-points-val{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.sdt-coin-wrap{display:inline-flex;align-items:center;gap:8px}
+.sdt-coin-svg{
+  width:28px;height:28px;flex-shrink:0;
+  filter:drop-shadow(0 0 8px rgba(251,191,36,.55));
+  animation:sdt-coin-glow 2.6s ease-in-out infinite;
+}
+@keyframes sdt-coin-glow{
+  0%,100%{filter:drop-shadow(0 0 6px rgba(251,191,36,.45));transform:scale(1)}
+  50%{filter:drop-shadow(0 0 13px rgba(251,191,36,.85));transform:scale(1.06)}
+}
+.sdt-points-val{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.15;display:flex;align-items:center;gap:8px}
 .sdt-tx-list{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto}
 .sdt-tx-row{
   display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;
