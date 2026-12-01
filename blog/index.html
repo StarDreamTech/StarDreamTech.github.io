@@ -66,6 +66,16 @@
     .md a{color:#8b73ff;text-decoration:underline}
     .back{display:inline-flex;align-items:center;gap:6px;margin-bottom:16px;color:var(--ink-2);font-size:13.5px;cursor:pointer}
     .back:hover{color:var(--ink)}
+    .promo{margin:0 0 18px}
+    .promo-card{display:block;padding:18px 18px 16px;border-radius:20px;border:1px solid var(--border);background:linear-gradient(165deg,rgba(139,115,255,.18),transparent 46%),var(--glass);box-shadow:0 12px 28px rgba(8,6,24,.18),inset 0 1px 0 rgba(255,255,255,.14)}
+    [data-theme="light"] .promo-card{background:linear-gradient(165deg,rgba(124,92,255,.14),transparent 46%),linear-gradient(180deg,#fff,#f7f4ff)}
+    .promo-card:hover{border-color:var(--card-hover-border)}
+    .promo-kicker{display:inline-block;margin-bottom:8px;padding:2px 9px;border-radius:999px;background:rgba(139,115,255,.16);color:var(--ink);font-size:12px}
+    .promo-card h2{margin:0 0 8px;font-size:20px}
+    .promo-card p{margin:0;color:var(--ink-2);font-size:14px}
+    .promo-code{margin-top:10px !important;color:var(--ink) !important}
+    .promo-code b{font-family:var(--mono);letter-spacing:.02em}
+    .promo-note{margin-top:6px !important;font-size:13px !important}
   </style>
 </head>
 <body>
@@ -189,6 +199,15 @@
           <button class="pill ${state.setId===0?'is-active':''}" data-set="0">全部文章</button>
           ${sets.map(s => `<button class="pill ${state.setId===s.id?'is-active':''}" data-set="${s.id}">${esc(s.title)} (${s.post_count})</button>`).join('')}
         </div>
+        <aside class="promo" aria-label="推广">
+          <a class="promo-card" href="https://www.dynadot.com/zh/" target="_blank" rel="noopener sponsored">
+            <span class="promo-kicker">推广 · 域名</span>
+            <h2>Dynadot</h2>
+            <p>老牌域名注册商。选人民币可以用支付宝或银联。Cloudflare 的账单是银行卡或 PayPal，没有支付宝。域名买好后，把解析交给 Cloudflare 即可。</p>
+            <p class="promo-code">推荐码 <b>728a6t8j6s7bF9V</b></p>
+            <p class="promo-note">注册新账号时填上。首单满 9.99 美元，双方各得 5 美元账户余额。</p>
+          </a>
+        </aside>
         <div class="grid">
           ${(data.posts || []).map(p => `
             <article class="card" data-post="${p.id}">
