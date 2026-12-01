@@ -66,16 +66,13 @@
     .md a{color:#8b73ff;text-decoration:underline}
     .back{display:inline-flex;align-items:center;gap:6px;margin-bottom:16px;color:var(--ink-2);font-size:13.5px;cursor:pointer}
     .back:hover{color:var(--ink)}
-    .promo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 18px}
+    .promo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:22px 0 0}
     @media (max-width:720px){.promo{grid-template-columns:1fr}}
-    .promo-card{position:relative;display:block;overflow:hidden;padding:18px 18px 16px;border-radius:20px;border:1px solid var(--border);background:linear-gradient(165deg,rgba(139,115,255,.18),transparent 46%),var(--glass);box-shadow:0 12px 28px rgba(8,6,24,.18),inset 0 1px 0 rgba(255,255,255,.14);transition:.18s}
-    .promo-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#7c5cff,#e879f9 48%,#38bdf8)}
-    [data-theme="light"] .promo-card{background:linear-gradient(165deg,rgba(124,92,255,.14),transparent 46%),linear-gradient(180deg,#fff,#f7f4ff);box-shadow:.4rem .45rem .9rem rgba(176,168,210,.5),-.28rem -.28rem .75rem #fff}
-    .promo-card:hover{border-color:var(--card-hover-border);transform:translateY(-3px)}
-    .promo-kicker{display:inline-block;margin-bottom:8px;padding:2px 9px;border-radius:999px;background:rgba(139,115,255,.16);color:var(--ink);font-size:12px}
-    .promo-card h2{margin:0 0 8px;font-size:20px}
-    .promo-card p{margin:0;color:var(--ink-2);font-size:14px}
-    .promo-note{margin-top:6px !important;font-size:13px !important}
+    .promo-slim{display:flex;align-items:center;gap:8px;min-width:0;min-height:36px;padding:6px 12px;border-radius:12px;border:1px solid var(--border);background:var(--chip-bg);color:var(--ink-2);font-size:13px}
+    .promo-slim:hover{border-color:var(--card-hover-border);color:var(--ink)}
+    .promo-slim b{flex:none;color:var(--ink);font-weight:650}
+    .promo-slim em{min-width:0;overflow:hidden;font-style:normal;text-overflow:ellipsis;white-space:nowrap}
+    .promo-kicker{flex:none;padding:1px 7px;border-radius:999px;background:rgba(139,115,255,.16);color:var(--ink);font-size:11px}
   </style>
 </head>
 <body>
@@ -87,7 +84,6 @@
       <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
       <a data-sdt="lock" href="https://lock.stardreamfly.com/console">星锁 Cloud</a>
       <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
-      <a href="https://github.com/tailscale/tailscale" target="_blank" rel="noopener">Tailscale</a>
     </nav>
     <div class="nav-links sdt-tools">
       <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
@@ -199,20 +195,6 @@
           <button class="pill ${state.setId===0?'is-active':''}" data-set="0">全部文章</button>
           ${sets.map(s => `<button class="pill ${state.setId===s.id?'is-active':''}" data-set="${s.id}">${esc(s.title)} (${s.post_count})</button>`).join('')}
         </div>
-        <aside class="promo" aria-label="推广">
-          <a class="promo-card" href="https://www.dynadot.com/?s728a6t8j6s7bF9V" target="_blank" rel="noopener sponsored">
-            <span class="promo-kicker">站长在用 · 域名</span>
-            <h2>Dynadot</h2>
-            <p>站长的域名就放在这里，自己用顺了，才拿来推荐。选人民币可以用支付宝或银联。Cloudflare 的账单没有支付宝，域名买好后，把解析交给它即可。</p>
-            <p class="promo-note">点这张卡就带上推荐。首单满 9.99 美元，双方各得 5 美元账户余额。</p>
-          </a>
-          <a class="promo-card" href="https://my.racknerd.com/aff.php?aff=22386" target="_blank" rel="noopener sponsored">
-            <span class="promo-kicker">站长在用 · 服务器</span>
-            <h2>RackNerd</h2>
-            <p>星梦启航就跑在这台上。站长自己买来用的，才放上来。年付 KVM：1 GB 15.98 美元，2.5 GB 27.98，4 GB 47.98，6 GB 74.98，8 GB 94.98。都带 root 和独立 IPv4，付款后开通。</p>
-            <p class="promo-note">这批标价，不停服就按买的价格续。以结账页为准。</p>
-          </a>
-        </aside>
         <div class="grid">
           ${(data.posts || []).map(p => `
             <article class="card" data-post="${p.id}">
@@ -227,6 +209,18 @@
           <span style="color:var(--ink-2);font-size:13px">${state.page} / ${totalPages}</span>
           <button class="btn" id="next-p" ${state.page>=totalPages?'disabled':''}>下一页</button>
         </div>
+        <aside class="promo" aria-label="推广">
+          <a class="promo-slim" href="https://www.dynadot.com/?s728a6t8j6s7bF9V" target="_blank" rel="noopener sponsored">
+            <span class="promo-kicker">域名</span>
+            <b>Dynadot</b>
+            <em>站长在用。点开即带推荐，支付宝可付。</em>
+          </a>
+          <a class="promo-slim" href="https://my.racknerd.com/aff.php?aff=22386" target="_blank" rel="noopener sponsored">
+            <span class="promo-kicker">服务器</span>
+            <b>RackNerd</b>
+            <em>星梦启航就跑在这。1 GB 年付 15.98 美元起。</em>
+          </a>
+        </aside>
       `;
 
       document.getElementById('blog-search-form').onsubmit = e => {
