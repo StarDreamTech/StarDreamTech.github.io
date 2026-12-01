@@ -184,7 +184,6 @@
     return normalizeRef(readCookie('sdt_ref'));
   }
   function writeRefCookie(code) {
-    if (currentRef()) return;
     const host = location.hostname;
     const domain = (host === 'stardreamfly.com' || host.endsWith('.stardreamfly.com')) ? '; Domain=.stardreamfly.com' : '';
     const secure = location.protocol === 'https:' ? '; Secure' : '';
