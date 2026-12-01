@@ -73,11 +73,6 @@
     .promo-kicker{display:inline-block;margin-bottom:8px;padding:2px 9px;border-radius:999px;background:rgba(139,115,255,.16);color:var(--ink);font-size:12px}
     .promo-card h2{margin:0 0 8px;font-size:20px}
     .promo-card p{margin:0;color:var(--ink-2);font-size:14px}
-    .promo-main{display:block;color:inherit;text-decoration:none}
-    .promo-code{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px !important;color:var(--ink) !important}
-    .promo-code b{font-family:var(--mono);letter-spacing:.02em}
-    .promo-copy{flex:none;height:30px;padding:0 12px;border:1px solid var(--border);border-radius:999px;background:rgba(139,115,255,.18);color:var(--ink);font-size:13px;font-weight:650;cursor:pointer}
-    .promo-copy:hover,.promo-copy.is-on{border-color:var(--card-hover-border);background:rgba(139,115,255,.3)}
     .promo-note{margin-top:6px !important;font-size:13px !important}
   </style>
 </head>
@@ -203,15 +198,12 @@
           ${sets.map(s => `<button class="pill ${state.setId===s.id?'is-active':''}" data-set="${s.id}">${esc(s.title)} (${s.post_count})</button>`).join('')}
         </div>
         <aside class="promo" aria-label="推广">
-          <article class="promo-card">
-            <a class="promo-main" href="https://www.dynadot.com/zh/" target="_blank" rel="noopener sponsored">
-              <span class="promo-kicker">推广 · 域名</span>
-              <h2>Dynadot</h2>
-              <p>老牌域名注册商。选人民币可以用支付宝或银联。Cloudflare 的账单是银行卡或 PayPal，没有支付宝。域名买好后，把解析交给 Cloudflare 即可。</p>
-            </a>
-            <p class="promo-code"><span>推荐码 <b>728a6t8j6s7bF9V</b></span><button type="button" class="promo-copy" data-copy="728a6t8j6s7bF9V">复制</button></p>
-            <p class="promo-note">点复制，到注册页粘贴。首单满 9.99 美元，双方各得 5 美元账户余额。</p>
-          </article>
+          <a class="promo-card" href="https://www.dynadot.com/?s728a6t8j6s7bF9V" target="_blank" rel="noopener sponsored">
+            <span class="promo-kicker">推广 · 域名</span>
+            <h2>Dynadot</h2>
+            <p>老牌域名注册商。选人民币可以用支付宝或银联。Cloudflare 的账单是银行卡或 PayPal，没有支付宝。域名买好后，把解析交给 Cloudflare 即可。</p>
+            <p class="promo-note">点这张卡就带上推荐码 728a6t8j6s7bF9V。首单满 9.99 美元，双方各得 5 美元账户余额。</p>
+          </a>
           <a class="promo-card" href="https://my.racknerd.com/aff.php?aff=22386" target="_blank" rel="noopener sponsored">
             <span class="promo-kicker">推广 · 服务器</span>
             <h2>RackNerd</h2>
@@ -235,26 +227,6 @@
         </div>
       `;
 
-      app.querySelectorAll('.promo-copy').forEach(btn => {
-        btn.onclick = async (event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          const code = btn.dataset.copy || '';
-          const area = document.createElement('textarea');
-          area.value = code;
-          area.setAttribute('readonly', '');
-          area.style.position = 'fixed';
-          area.style.left = '-9999px';
-          document.body.appendChild(area);
-          area.select();
-          const ok = document.execCommand('copy');
-          area.remove();
-          if (!ok) return;
-          btn.textContent = '已复制';
-          btn.classList.add('is-on');
-          setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('is-on'); }, 1600);
-        };
-      });
       document.getElementById('blog-search-form').onsubmit = e => {
         e.preventDefault();
         state.q = document.getElementById('blog-q').value.trim();
