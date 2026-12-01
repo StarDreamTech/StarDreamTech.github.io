@@ -30,6 +30,8 @@
     submitReset: 'Reset password & sign in',
     submitting: 'Please wait…',
     forgotPwd: 'Forgot password?',
+    inviteLabel: 'Invite code (optional)',
+    invitePlaceholder: 'Filled in from a referral link',
     backToLogin: '← Back to sign in',
     codeSent: 'Verification code sent. Check your inbox (valid for 5 min).',
     resetCodeSent: 'Password reset code sent. Check your inbox (valid for 5 min).',
@@ -104,6 +106,8 @@
     submitReset: '重置密码并登录',
     submitting: '处理中…',
     forgotPwd: '忘记密码？',
+    inviteLabel: '邀请码（选填）',
+    invitePlaceholder: '从推荐链接打开会自动填上',
     backToLogin: '← 返回登录',
     codeSent: '验证码已发送至邮箱（5 分钟内有效），请注意查收。',
     resetCodeSent: '重置密码验证码已发送至邮箱（5 分钟内有效），请注意查收。',
@@ -162,9 +166,65 @@
   const GITHUB_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-1.04-.01-1.88-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.7.12 2.5.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.02 10.02 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"/></svg>';
   const GOOGLE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.64v3.02h3.88c2.27-2.09 3.54-5.17 3.54-8.9Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.88-3.02c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.96H1.27v3.12A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.28 14.26A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.26V6.62H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.38l4.01-3.12Z"/><path fill="#EA4335" d="M12 4.78c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.62l4.01 3.12C6.23 6.89 8.88 4.78 12 4.78Z"/></svg>';
 
+  function readCookie(name) {
+    const prefix = name + '=';
+    const parts = document.cookie ? document.cookie.split('; ') : [];
+    for (const part of parts) {
+      if (part.startsWith(prefix)) return decodeURIComponent(part.slice(prefix.length));
+    }
+    return '';
+  }
+  function normalizeRef(raw) {
+    const code = String(raw || '').trim().toLowerCase();
+    if (code.length < 3 || code.length > 32 || code.includes('--')) return '';
+    if (!/^[a-z0-9](?:[a-z0-9-]{1,30}[a-z0-9])?$/.test(code)) return '';
+    return code;
+  }
+  function currentRef() {
+    return normalizeRef(readCookie('sdt_ref'));
+  }
+  function writeRefCookie(code) {
+    if (currentRef()) return;
+    const host = location.hostname;
+    const domain = (host === 'stardreamfly.com' || host.endsWith('.stardreamfly.com')) ? '; Domain=.stardreamfly.com' : '';
+    const secure = location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `sdt_ref=${encodeURIComponent(code)}; Max-Age=${30 * 24 * 3600}; Path=/; SameSite=Lax${domain}${secure}`;
+  }
+  function captureRef() {
+    const params = new URLSearchParams(location.search);
+    const pathMatch = location.pathname.match(/^\/r\/([^/]+)\/?$/);
+    const code = normalizeRef(params.get('ref') || params.get('invite') || (pathMatch ? pathMatch[1] : ''));
+    const hadParam = params.has('ref') || params.has('invite') || !!pathMatch;
+    if (!code) {
+      if (hadParam) {
+        params.delete('ref');
+        params.delete('invite');
+        const qs = params.toString();
+        history.replaceState(null, '', (pathMatch ? '/' : location.pathname) + (qs ? '?' + qs : '') + location.hash);
+      }
+      return;
+    }
+    writeRefCookie(code);
+    const path = location.pathname + location.search;
+    params.delete('ref');
+    params.delete('invite');
+    const qs = params.toString();
+    history.replaceState(null, '', (pathMatch ? '/' : location.pathname) + (qs ? '?' + qs : '') + location.hash);
+    fetch(API_BASE + '/v1/referrals/land', {
+      method: 'POST',
+      credentials: 'include',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, path }),
+    }).catch(() => {});
+  }
+  captureRef();
+
   function oauthStartURL(provider, mode = 'login') {
     const ret = encodeURIComponent(window.location.origin + window.location.pathname);
-    return `${API_BASE}/v1/auth/oauth/${provider}/start?mode=${mode}&return_to=${ret}`;
+    const ref = currentRef();
+    const refQ = ref ? `&ref=${encodeURIComponent(ref)}` : '';
+    return `${API_BASE}/v1/auth/oauth/${provider}/start?mode=${mode}&return_to=${ret}${refQ}`;
   }
 
   const navLinks = document.querySelector('.nav-links');
@@ -347,6 +407,10 @@
               <button type="button" class="sdt-btn" id="sdt-send-btn">${esc(T.sendCode)}</button>
             </div>
           </div>
+          <div class="sdt-field">
+            <label for="sdt-invite">${esc(T.inviteLabel)}</label>
+            <input id="sdt-invite" class="sdt-input" type="text" maxlength="32" autocomplete="off" value="${esc(currentRef())}" placeholder="${esc(T.invitePlaceholder)}">
+          </div>
         `}
         <div class="sdt-msg" id="sdt-login-msg" role="status"></div>
         <button type="submit" class="sdt-btn sdt-btn-primary" id="sdt-login-submit">${esc(isPwd ? T.submitPwdLogin : T.submitLogin)}</button>
@@ -400,6 +464,7 @@
         e.preventDefault();
         const email = emailInput.value.trim();
         const code = codeInput.value.trim();
+        const invite = dialog.querySelector('#sdt-invite')?.value?.trim() || '';
         if (!email || !code) return;
         showMsg(msgEl, '', false);
         submitBtn.disabled = true;
@@ -408,7 +473,7 @@
           const res = await api('/v1/auth/email/verify', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, code }),
+            body: JSON.stringify({ email, code, invite_code: invite }),
           });
           currentUser = res.user;
           renderNav();
@@ -554,6 +619,7 @@
           <button type="button" class="sdt-side-tab ${activeTab==='profile'?'is-active':''}" data-ptab="profile">👤 ${isEn?'Profile':'基本资料'}</button>
           <button type="button" class="sdt-side-tab ${activeTab==='points'?'is-active':''}" data-ptab="points">💎 ${isEn?'Points':'积分钱包'}</button>
           <button type="button" class="sdt-side-tab ${activeTab==='security'?'is-active':''}" data-ptab="security">🔐 ${isEn?'Security':'账号安全'}</button>
+          <button type="button" class="sdt-side-tab ${activeTab==='promo'?'is-active':''}" data-ptab="promo">🔗 ${isEn?'Refer':'推广'}</button>
           <button type="button" class="sdt-side-tab ${activeTab==='prefs'?'is-active':''}" data-ptab="prefs">⚙️ ${isEn?'Prefs':'偏好设置'}</button>
         </aside>
         <div class="sdt-main" id="sdt-profile-body">
@@ -637,6 +703,8 @@
               <button type="button" class="sdt-btn sdt-btn-sm sdt-btn-danger" id="sdt-logout-btn">${esc(T.signOut)}</button>
               <button type="button" class="sdt-btn sdt-btn-sm sdt-btn-danger" id="sdt-logout-all-btn">${esc(T.signOutAll)}</button>
             </div>
+          ` : activeTab === 'promo' ? `
+            <div id="sdt-ref-box"><div style="color:var(--sdt-ink2);font-size:12.5px">${isEn ? 'Loading your link…' : '正在读取推荐链接…'}</div></div>
           ` : `
             <div class="sdt-pref-card">
               <div>
@@ -833,6 +901,76 @@
           });
         });
       }).catch(() => dialog.querySelector('#sdt-ident-box')?.remove());
+    }
+
+    if (activeTab === 'promo') {
+      const box = dialog.querySelector('#sdt-ref-box');
+      const paint = (view) => {
+        const slugOn = !!view.promo_enabled;
+        box.innerHTML = `
+          <div style="font-size:13.5px;font-weight:600">${isEn ? 'Your referral link' : '你的推荐链接'}</div>
+          <p class="sdt-modal-sub">${isEn ? 'Share this link. New sign-ups, including Google, keep the source. Turn promotion on to use your own suffix.' : '把这条链接发出去。别人打开后，邮箱注册和谷歌登录都会记下是从你这里来的。开启推广后，可以换成自己的后缀。'}</p>
+          <div class="sdt-row">
+            <input id="sdt-ref-link" class="sdt-input" type="text" readonly value="${esc(view.link)}">
+            <button type="button" class="sdt-btn" id="sdt-ref-copy">${isEn ? 'Copy' : '复制链接'}</button>
+          </div>
+          <div class="sdt-pref-card">
+            <div>
+              <div style="font-weight:600;font-size:13.5px">${isEn ? 'Promotion' : '开启推广'}</div>
+              <div style="font-size:12px;color:var(--sdt-ink2);margin-top:3px">${isEn ? `Opens ${view.hits} · Sign-ups ${view.signups}` : `打开 ${view.hits} 次 · 带来注册 ${view.signups} 人`}</div>
+            </div>
+            <input id="sdt-ref-on" type="checkbox" ${slugOn ? 'checked' : ''} style="width:18px;height:18px;margin-top:2px;cursor:pointer;flex-shrink:0">
+          </div>
+          <div class="sdt-field" id="sdt-ref-slug-wrap" style="${slugOn ? '' : 'display:none'}">
+            <label for="sdt-ref-slug">${isEn ? 'Custom suffix' : '自定义后缀'}</label>
+            <input id="sdt-ref-slug" class="sdt-input" type="text" maxlength="32" autocomplete="off" value="${esc(view.slug || '')}" placeholder="${isEn ? '3–32 letters, numbers, or hyphens' : '3 到 32 位小写字母、数字或短横线'}">
+          </div>
+          <button type="button" class="sdt-btn sdt-btn-primary" id="sdt-ref-save">${isEn ? 'Save' : '保存'}</button>
+        `;
+        box.querySelector('#sdt-ref-on').addEventListener('change', (e) => {
+          box.querySelector('#sdt-ref-slug-wrap').style.display = e.target.checked ? '' : 'none';
+        });
+        box.querySelector('#sdt-ref-copy').addEventListener('click', async () => {
+          const input = box.querySelector('#sdt-ref-link');
+          input.focus();
+          input.select();
+          let ok = false;
+          try {
+            if (navigator.clipboard && window.isSecureContext) {
+              await navigator.clipboard.writeText(input.value);
+              ok = true;
+            }
+          } catch {}
+          if (!ok) {
+            try { ok = document.execCommand('copy'); } catch {}
+          }
+          showMsg(msgEl, ok ? (isEn ? 'Link copied.' : '链接已复制。') : (isEn ? 'Link selected. Press Command+C.' : '链接已选中，按 Command+C 复制。'), false);
+        });
+        box.querySelector('#sdt-ref-save').addEventListener('click', async () => {
+          const btn = box.querySelector('#sdt-ref-save');
+          const enabled = box.querySelector('#sdt-ref-on').checked;
+          const slug = box.querySelector('#sdt-ref-slug').value.trim();
+          const payload = { promo_enabled: enabled };
+          if (enabled) payload.slug = slug;
+          btn.disabled = true;
+          showMsg(msgEl, '', false);
+          try {
+            const next = await api('/v1/me/referral', {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+            });
+            paint(next);
+            showMsg(dialog.querySelector('#sdt-profile-msg'), isEn ? 'Referral link saved.' : '推荐链接已保存。', false);
+          } catch (err) {
+            showMsg(msgEl, err.message || T.netErr, true);
+            btn.disabled = false;
+          }
+        });
+      };
+      api('/v1/me/referral').then(paint).catch((err) => {
+        box.innerHTML = `<div style="color:var(--sdt-ink2);font-size:12.5px">${esc(err.message || T.netErr)}</div>`;
+      });
     }
 
     if (activeTab === 'prefs') {
