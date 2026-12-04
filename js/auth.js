@@ -229,6 +229,15 @@
   const navLinks = document.querySelector('.nav-links');
   if (!navLinks) return;
 
+  const bellBtn = document.createElement('button');
+  bellBtn.type = 'button';
+  bellBtn.className = 'sdt-bell-btn';
+  bellBtn.style.display = 'none';
+  bellBtn.setAttribute('aria-label', isEn ? 'Inbox' : '站内信与公告');
+  bellBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="sdt-bell-dot" style="display:none">0</span>`;
+  bellBtn.addEventListener('click', () => openProfileModal('inbox'));
+  navLinks.appendChild(bellBtn);
+
   const navBtn = document.createElement('button');
   navBtn.type = 'button';
   navBtn.className = 'nav-auth-btn';
@@ -236,6 +245,38 @@
   navLinks.appendChild(navBtn);
 
   const dialog = document.createElement('dialog');
+
+  // ---- 条款同意：注册/登录（含 Google、GitHub）前必须勾选；记住在本机，换设备需重新勾选 ----
+  const TERMS_URL = 'https://stardreamfly.com/terms/';
+  const TERMS_KEY = 'sdt_terms_agreed_v1';
+  function termsAgreed() {
+    try { return localStorage.getItem(TERMS_KEY) === '1'; } catch (_) { return false; }
+  }
+  function bindTermsGuard() {
+    const box = dialog.querySelector('#sdt-agree');
+    if (!box) return;
+    box.addEventListener('change', () => {
+      try { box.checked ? localStorage.setItem(TERMS_KEY, '1') : localStorage.removeItem(TERMS_KEY); } catch (_) {}
+      box.closest('.sdt-agree')?.classList.remove('is-shake');
+    });
+    if (dialog.dataset.termsBound) return;
+    dialog.dataset.termsBound = '1';
+    const block = e => {
+      const agree = dialog.querySelector('#sdt-agree');
+      if (!agree || agree.checked) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const row = agree.closest('.sdt-agree');
+      row?.classList.remove('is-shake'); void row?.offsetWidth; row?.classList.add('is-shake');
+      showMsg(dialog.querySelector('#sdt-login-msg'), isEn ? 'Please agree to the Terms first.' : '请先阅读并勾选同意用户条款', true);
+    };
+    dialog.addEventListener('click', e => {
+      if (e.target.closest && e.target.closest('#sdt-send-btn, .sdt-oauth-btn')) block(e);
+    }, true);
+    dialog.addEventListener('submit', e => {
+      if (e.target.id === 'sdt-login-form') block(e);
+    }, true);
+  }
   dialog.className = 'sdt-auth-dialog';
   dialog.setAttribute('aria-modal', 'true');
   document.body.appendChild(dialog);
@@ -252,13 +293,34 @@
     const s = (u?.nickname || u?.handle || u?.email || 'S').trim();
     return [...s][0]?.toUpperCase() || 'S';
   }
+  function updateBellDot(count) {
+    const dot = bellBtn.querySelector('.sdt-bell-dot');
+    if (!dot) return;
+    if (count > 0) {
+      dot.textContent = count > 99 ? '99+' : String(count);
+      dot.style.display = '';
+    } else {
+      dot.style.display = 'none';
+    }
+  }
+  async function refreshBell() {
+    if (!currentUser) { bellBtn.style.display = 'none'; return; }
+    bellBtn.style.display = 'inline-flex';
+    try {
+      const d = await api('/v1/notifications?limit=1');
+      updateBellDot(d.unread_count || 0);
+    } catch {}
+  }
   function renderNav() {
     if (!currentUser) {
+      bellBtn.style.display = 'none';
       navBtn.classList.remove('is-authed');
       navBtn.innerHTML = `<span>${esc(T.signIn)}</span>`;
       navBtn.setAttribute('aria-label', T.signIn);
       return;
     }
+    bellBtn.style.display = 'inline-flex';
+    refreshBell();
     navBtn.classList.add('is-authed');
     const av = currentUser.avatar_url
       ? `<img src="${esc(currentUser.avatar_url)}" alt="">`
@@ -293,10 +355,67 @@
     return sdkLoadedPromise;
   }
 
+  // Global reusable StarDream Toast (shared across all StarDream sites & services, top-layer safe above <dialog>)
+  function getToastHost() {
+    let host = document.getElementById('sdt-toast-host');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'sdt-toast-host';
+      host.className = 'sdt-toast-host';
+      if (typeof host.showPopover === 'function') {
+        host.setAttribute('popover', 'manual');
+      }
+      document.body.appendChild(host);
+    }
+    if (typeof host.showPopover === 'function') {
+      try { if (!host.matches(':popover-open')) host.showPopover(); } catch {}
+    }
+    return host;
+  }
+
+  function showToast(text, type) {
+    const msg = String(text || '').trim();
+    if (!msg) return;
+    const kind = (type === 'error' || type === 'warning' || type === 'info') ? type : 'success';
+    const host = getToastHost();
+    const item = document.createElement('div');
+    item.className = 'sdt-toast is-' + kind;
+    const iconSvg = kind === 'error'
+      ? '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><path d="M12.5 7.5l-5 5m0-5l5 5" stroke-linecap="round"/></svg>'
+      : kind === 'warning'
+        ? '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3L2.5 16.5h15L10 3z" stroke-linejoin="round"/><path d="M10 8v4m0 2.5h.01" stroke-linecap="round"/></svg>'
+        : kind === 'info'
+          ? '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><path d="M10 9v5m0-8h.01" stroke-linecap="round"/></svg>'
+          : '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><path d="M6.8 10.3l2.2 2.2 4.4-4.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    item.innerHTML = `<span class="sdt-toast-ico">${iconSvg}</span><span class="sdt-toast-text">${esc(msg)}</span><button type="button" class="sdt-toast-x" aria-label="关闭">&times;</button>`;
+    const remove = () => {
+      if (!item.parentNode) return;
+      item.classList.add('is-leaving');
+      setTimeout(() => item.remove(), 180);
+    };
+    item.querySelector('.sdt-toast-x').addEventListener('click', remove);
+    host.appendChild(item);
+    while (host.children.length > 4) host.firstElementChild.remove();
+    setTimeout(remove, kind === 'error' ? 5600 : 3600);
+  }
+
+  window.StarDreamToast = {
+    show: showToast,
+    success: (m) => showToast(m, 'success'),
+    error: (m) => showToast(m, 'error'),
+    warning: (m) => showToast(m, 'warning'),
+    info: (m) => showToast(m, 'info'),
+  };
+  window.StarDreamAuth = Object.assign(window.StarDreamAuth || {}, { toast: showToast });
+
   function showMsg(el, text, isErr) {
-    if (!el) return;
-    el.textContent = text || '';
-    el.className = 'sdt-msg' + (text ? (' is-show ' + (isErr ? 'is-err' : 'is-ok')) : '');
+    if (el) {
+      el.textContent = '';
+      el.className = 'sdt-msg';
+    }
+    if (text) {
+      showToast(text, isErr ? 'error' : 'success');
+    }
   }
 
   // Shared StarLock-protected email code sender (used by both login code & forgot-password reset code)
@@ -411,6 +530,10 @@
             <input id="sdt-invite" class="sdt-input" type="text" maxlength="32" autocomplete="off" value="${esc(currentRef())}" placeholder="${esc(T.invitePlaceholder)}">
           </div>
         `}
+        <label class="sdt-agree">
+          <input id="sdt-agree" type="checkbox" ${termsAgreed() ? 'checked' : ''}>
+          <span>${isEn ? 'I have read and agree to the <a href="'+TERMS_URL+'" target="_blank" rel="noopener">StarDream Terms &amp; Privacy</a>' : '我已阅读并同意<a href="'+TERMS_URL+'" target="_blank" rel="noopener">《星梦用户条款与隐私说明》</a>'}</span>
+        </label>
         <div class="sdt-msg" id="sdt-login-msg" role="status"></div>
         <button type="submit" class="sdt-btn sdt-btn-primary" id="sdt-login-submit">${esc(isPwd ? T.submitPwdLogin : T.submitLogin)}</button>
         ${!isPwd ? `<div class="sdt-link-row"><span></span><button type="button" class="sdt-text-btn" id="sdt-forgot-btn">${esc(T.forgotPwd)}</button></div>` : ''}
@@ -424,6 +547,7 @@
       </form>`;
 
     dialog.querySelector('.sdt-modal-close').addEventListener('click', () => dialog.close());
+    bindTermsGuard();
     dialog.querySelectorAll('.sdt-tab').forEach(tab => {
       tab.addEventListener('click', () => {
         const cur = (dialog.querySelector('#sdt-email') || dialog.querySelector('#sdt-ident'))?.value?.trim() || '';
@@ -475,7 +599,7 @@
             body: JSON.stringify({ email, code, invite_code: invite }),
           });
           currentUser = res.user;
-          renderNav();
+        renderNav();
           if (res.is_new_user) openProfileModal();
           else dialog.close();
         } catch (err) {
@@ -504,7 +628,7 @@
             body: JSON.stringify({ identifier, password }),
           });
           currentUser = res.user;
-          renderNav();
+        renderNav();
           dialog.close();
         } catch (err) {
           showMsg(msgEl, err.message || T.netErr, true);
@@ -587,7 +711,7 @@
           body: JSON.stringify({ email, code, new_password }),
         });
         currentUser = res.user;
-        renderNav();
+      renderNav();
         dialog.close();
       } catch (err) {
         showMsg(msgEl, err.message || T.netErr, true);
@@ -600,13 +724,61 @@
     emailInput.focus();
   }
 
-  function openProfileModal(activeTab = 'profile') {
+  const VALID_PROFILE_TABS = new Set(['profile', 'points', 'inbox', 'security', 'promo', 'prefs']);
+  const VALID_POINTS_SUBTABS = new Set(['topup', 'vip', 'cdk', 'tx']);
+
+  function parseModalHash() {
+    const h = String(window.location.hash || '');
+    const m = h.match(/^#sdt=([a-z]+)(?::([a-z]+))?$/i);
+    if (!m) return null;
+    const tab = m[1].toLowerCase();
+    const sub = (m[2] || '').toLowerCase();
+    if (!VALID_PROFILE_TABS.has(tab)) return null;
+    return { tab, sub: VALID_POINTS_SUBTABS.has(sub) ? sub : '' };
+  }
+
+  function syncModalHash(tab, sub) {
+    try {
+      const tag = '#sdt=' + tab + (tab === 'points' && sub ? ':' + sub : '');
+      if (window.location.hash !== tag) {
+        history.replaceState(null, '', window.location.pathname + window.location.search + tag);
+      }
+    } catch {}
+  }
+
+  function clearModalHash() {
+    try {
+      if (parseModalHash()) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    } catch {}
+  }
+
+  function openProfileModal(activeTab = 'profile', activeSubTab = '') {
+    if (!VALID_PROFILE_TABS.has(activeTab)) activeTab = 'profile';
+    const subTab = activeTab === 'points' ? (VALID_POINTS_SUBTABS.has(activeSubTab) ? activeSubTab : 'topup') : '';
+    syncModalHash(activeTab, subTab);
     if (!currentUser) { openLoginModal(); return; }
     dialog.classList.add('is-wide');
     const u = currentUser;
     const av = u.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="">` : esc(initials(u));
-    const vipBadge = u.vip_tier && u.vip_tier !== 'none' ? `<span class="sdt-badge">${esc(u.vip_tier.toUpperCase())}</span>` : '';
-    const roleBadge = u.role && u.role !== 'user' ? `<span class="sdt-badge">${esc(u.role.toUpperCase())}</span>` : '';
+    const shieldSvg = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5.5v6.2c0 5 3.4 9.2 8 10.3 4.6-1.1 8-5.3 8-10.3V5.5L12 2zm-1.1 13.4-3-3 1.3-1.3 1.7 1.7 4-4 1.3 1.3-5.3 5.3z"/></svg>`;
+    const crownSvg = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17h18v2H3v-2zm0-2 2-9 5 4 2-6 2 6 5-4 2 9H3z"/></svg>`;
+    const sparkSvg = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 6.8L21 11l-6.4 2.2L12 20l-2.6-6.8L3 11l6.4-2.2L12 2z"/></svg>`;
+    let vipBadge = '';
+    if (u.vip_tier === 'max_vip') {
+      vipBadge += `<span class="sdt-badge-lux sdt-badge-max">${crownSvg}<span>MAX VIP</span></span>`;
+    } else if (u.vip_tier === 'pro_vip') {
+      vipBadge += `<span class="sdt-badge-lux sdt-badge-pro">${sparkSvg}<span>PRO VIP</span></span>`;
+    }
+    if (u.legacy_vip_tier === 'legacy_80') {
+      vipBadge += `<span class="sdt-badge-lux sdt-badge-legacy">${sparkSvg}<span>绝版永久 · 8折</span></span>`;
+    } else if (u.legacy_vip_tier === 'legacy_85' || u.is_legacy_vip || u.vip_tier === 'free_vip') {
+      vipBadge += `<span class="sdt-badge-lux sdt-badge-legacy">${sparkSvg}<span>绝版永久 · 85折</span></span>`;
+    }
+    const roleBadge = (u.role === 'admin' || u.role === 'super_admin')
+      ? `<span class="sdt-badge-lux sdt-badge-admin">${shieldSvg}<span>${u.role === 'super_admin' ? 'SUPER ADMIN' : 'ADMIN'}</span></span>`
+      : '';
 
     dialog.innerHTML = `
       <div class="sdt-modal-head">
@@ -615,28 +787,38 @@
       </div>
       <div class="sdt-split">
         <aside class="sdt-side">
-          <button type="button" class="sdt-side-tab ${activeTab==='profile'?'is-active':''}" data-ptab="profile">👤 ${isEn?'Profile':'基本资料'}</button>
-          <button type="button" class="sdt-side-tab ${activeTab==='points'?'is-active':''}" data-ptab="points">🪙 ${isEn?'Coins':'星梦币'}</button>
-          <button type="button" class="sdt-side-tab ${activeTab==='security'?'is-active':''}" data-ptab="security">🔐 ${isEn?'Security':'账号安全'}</button>
-          <button type="button" class="sdt-side-tab ${activeTab==='promo'?'is-active':''}" data-ptab="promo">🔗 ${isEn?'Refer':'推广'}</button>
-          <button type="button" class="sdt-side-tab ${activeTab==='prefs'?'is-active':''}" data-ptab="prefs">⚙️ ${isEn?'Prefs':'偏好设置'}</button>
+          <button type="button" class="sdt-side-tab ${activeTab==='profile'?'is-active':''}" data-ptab="profile"><svg class="sdt-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>${isEn?'Profile':'基本资料'}</span></button>
+          <button type="button" class="sdt-side-tab ${activeTab==='points'?'is-active':''}" data-ptab="points"><svg class="sdt-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7.5 1.35 2.75 3.05.44-2.2 2.14.52 3.03L12 14.43l-2.72 1.43.52-3.03-2.2-2.14 3.05-.44z"/></svg><span>${isEn?'Coins':'星梦币'}</span></button>
+          <button type="button" class="sdt-side-tab ${activeTab==='inbox'?'is-active':''}" data-ptab="inbox"><svg class="sdt-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>${isEn?'Inbox':'站内信'}</span></button>
+          <button type="button" class="sdt-side-tab ${activeTab==='security'?'is-active':''}" data-ptab="security"><svg class="sdt-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v6c0 4.6 3 7.9 7 9 4-1.1 7-4.4 7-9V6z"/><path d="m9.5 12 1.7 1.7 3.5-3.6"/></svg><span>${isEn?'Security':'账号安全'}</span></button>
+          <button type="button" class="sdt-side-tab ${activeTab==='promo'?'is-active':''}" data-ptab="promo"><svg class="sdt-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>${isEn?'Refer':'推广'}</span></button>
+          <button type="button" class="sdt-side-tab ${activeTab==='prefs'?'is-active':''}" data-ptab="prefs"><svg class="sdt-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>${isEn?'Prefs':'偏好设置'}</span></button>
+          ${(u.role === 'admin' || u.role === 'super_admin') ? `
+            <div class="sdt-side-sep"></div>
+            <a class="sdt-side-tab sdt-side-admin" href="https://api.stardreamfly.com/admin" target="_blank" rel="noopener"><svg class="sdt-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg><span>${isEn?'Admin ↗':'管理后台 ↗'}</span></a>
+          ` : ''}
         </aside>
         <div class="sdt-main" id="sdt-profile-body">
           <div class="sdt-msg" id="sdt-profile-msg" role="status"></div>
 
           ${activeTab === 'profile' ? `
             <div class="sdt-profile-hero">
-              <div class="sdt-avatar-lg" id="sdt-avatar-preview">${av}</div>
+              <button type="button" class="sdt-avatar-lg sdt-avatar-editable" id="sdt-avatar-trigger" title="点击更换头像（支持动态 SVG）" aria-label="更换头像">
+                <span class="sdt-avatar-inner" id="sdt-avatar-preview">${av}</span>
+                <span class="sdt-avatar-mask" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                  <span>更换</span>
+                </span>
+              </button>
               <div class="sdt-profile-meta">
                 <div class="sdt-meta-badges">
                   <span class="sdt-badge">UID #${esc(u.id)}</span>
                   ${roleBadge}${vipBadge}
                 </div>
                 <div class="sdt-meta-line">${esc(u.email || '@' + u.handle)}</div>
-                <div class="sdt-avatar-actions">
-                  <button type="button" class="sdt-btn sdt-btn-sm" id="sdt-avatar-upload-btn">${esc(T.uploadAvatar)}</button>
-                  ${u.avatar_url ? `<button type="button" class="sdt-btn sdt-btn-sm" id="sdt-avatar-reset-btn">${esc(T.resetAvatar)}</button>` : ''}
-                  <input type="file" id="sdt-avatar-file" accept="image/png,image/jpeg" hidden>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:5px">
+                  <a class="sdt-btn sdt-btn-sm" href="https://stardreamfly.com/u/@${encodeURIComponent(u.handle)}" target="_blank" rel="noopener" style="text-decoration:none">我的公开主页 ↗</a>
+                  <span class="sdt-meta-hint" style="margin-top:0">点击头像可更换 · 支持动态 SVG</span>
                 </div>
               </div>
             </div>
@@ -673,33 +855,137 @@
                   <span>${isEn?'StarDream Coin (1 RMB = 1 Coin)':'星梦币（1 RMB = 1 星梦币 · 全站通用）'}</span>
                   <span class="sdt-badge" id="sdt-pts-disc" style="display:none"></span>
                 </div>
-                <div class="sdt-points-val" style="margin-top:4px">
-                  <svg class="sdt-coin-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="sdCoinRim" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#fef08a"/>
-                        <stop offset="50%" stop-color="#f59e0b"/>
-                        <stop offset="100%" stop-color="#d97706"/>
-                      </linearGradient>
-                      <linearGradient id="sdCoinCore" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#3f7ef7"/>
-                        <stop offset="100%" stop-color="#7c5cff"/>
-                      </linearGradient>
-                    </defs>
-                    <circle cx="32" cy="32" r="30" fill="url(#sdCoinRim)"/>
-                    <circle cx="32" cy="32" r="24" fill="#0f172a"/>
-                    <path fill="url(#sdCoinCore)" d="M32 11l5.6 11.4 12.6 1.8-9.1 8.9 2.2 12.5L32 39.7l-11.3 5.9 2.2-12.5-9.1-8.9 12.6-1.8z"/>
-                    <path fill="#fff" d="M33.2 26.2l-3.4 11.8c-.2.6-.8.9-1.4.7-.6-.2-.9-.8-.7-1.4l3.4-11.8c.2-.6.8-.9 1.4-.7.6.2.9.8.7 1.4zm4.8 3.2l2.9 2.9c.4.4.4 1.1 0 1.5l-2.9 2.9c-.4.4-1.1.4-1.5 0s-.4-1.1 0-1.5l2.1-2.1-2.1-2.1c-.4-.4-.4-1.1 0-1.5s1.1-.5 1.5-.1zm-12 0c.4-.4 1.1-.4 1.5 0s.4 1.1 0 1.5L25.4 33l2.1 2.1c.4.4.4 1.1 0 1.5s-1.1.4-1.5 0l-2.9-2.9c-.4-.4-.4-1.1 0-1.5l2.9-2.8z"/>
-                  </svg>
+                <div class="sdt-points-val" style="margin-top:8px">
+                  <span class="sdt-coin-stage" aria-hidden="true">
+                    <span class="sdt-coin-halo"></span>
+                    <svg class="sdt-coin-svg" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                        <linearGradient id="sdCoinRim" x1="10" y1="6" x2="70" y2="74" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#fffbeb"/>
+                          <stop offset="24%" stop-color="#fde047"/>
+                          <stop offset="56%" stop-color="#f59e0b"/>
+                          <stop offset="84%" stop-color="#b45309"/>
+                          <stop offset="100%" stop-color="#fef08a"/>
+                        </linearGradient>
+                        <linearGradient id="sdCoinBevel" x1="70" y1="10" x2="10" y2="70" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#fef9c3"/>
+                          <stop offset="50%" stop-color="#d97706"/>
+                          <stop offset="100%" stop-color="#fef08a"/>
+                        </linearGradient>
+                        <radialGradient id="sdCoinCosmos" cx="34%" cy="28%" r="74%">
+                          <stop offset="0%" stop-color="#4f46e5"/>
+                          <stop offset="46%" stop-color="#1e1b4b"/>
+                          <stop offset="100%" stop-color="#090d1f"/>
+                        </radialGradient>
+                        <linearGradient id="sdStarLight" x1="20" y1="16" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#ffffff"/>
+                          <stop offset="35%" stop-color="#fef08a"/>
+                          <stop offset="100%" stop-color="#f59e0b"/>
+                        </linearGradient>
+                        <linearGradient id="sdStarShade" x1="40" y1="22" x2="56" y2="62" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#fbbf24"/>
+                          <stop offset="100%" stop-color="#b45309"/>
+                        </linearGradient>
+                        <linearGradient id="sdOrbit" x1="14" y1="54" x2="66" y2="26" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="rgba(125,211,252,0)"/>
+                          <stop offset="35%" stop-color="#7dd3fc"/>
+                          <stop offset="68%" stop-color="#fde047"/>
+                          <stop offset="100%" stop-color="rgba(253,224,71,0)"/>
+                        </linearGradient>
+                        <linearGradient id="sdCoinSheen" x1="0" y1="0" x2="1" y2="0.4">
+                          <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
+                          <stop offset="50%" stop-color="rgba(255,255,255,0.68)"/>
+                          <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+                        </linearGradient>
+                        <clipPath id="sdCoinClip">
+                          <circle cx="40" cy="40" r="36"/>
+                        </clipPath>
+                      </defs>
+                      <!-- 外金圈与精雕齿纹 -->
+                      <circle cx="40" cy="40" r="37" fill="url(#sdCoinRim)"/>
+                      <circle cx="40" cy="40" r="33.2" fill="none" stroke="rgba(120,53,15,0.45)" stroke-width="1.3" stroke-dasharray="2.4 2.4"/>
+                      <circle cx="40" cy="40" r="30.6" fill="url(#sdCoinBevel)"/>
+                      <!-- 星夜深空币面 -->
+                      <circle cx="40" cy="40" r="28.4" fill="url(#sdCoinCosmos)"/>
+                      <circle cx="40" cy="40" r="26.2" fill="none" stroke="rgba(254,240,138,0.28)" stroke-width="0.9"/>
+                      <!-- 背景星尘与星轨环 -->
+                      <circle cx="24" cy="24" r="1.2" fill="#e0f2fe" opacity="0.85"/>
+                      <circle cx="57" cy="26" r="1" fill="#fef08a" opacity="0.9"/>
+                      <circle cx="54" cy="56" r="1.2" fill="#c4b5fd" opacity="0.8"/>
+                      <ellipse cx="40" cy="40" rx="23" ry="9.5" transform="rotate(-26 40 40)" fill="none" stroke="url(#sdOrbit)" stroke-width="1.6" opacity="0.85"/>
+                      <!-- 立体切面星梦之星（亮面+暗面浮雕 + 标志性 </> 代码徽标） -->
+                      <path fill="url(#sdStarLight)" d="M40 16.5L45.4 31.8L61 36.2L47.8 45.2L51.5 60.5L40 51.8L28.5 60.5L32.2 45.2L19 36.2L34.6 31.8Z"/>
+                      <path fill="url(#sdStarShade)" d="M40 16.5L45.4 31.8L61 36.2L47.8 45.2L51.5 60.5L40 51.8V39.5Z" opacity="0.58"/>
+                      <g fill="none" stroke="#1e1b4b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M35.5 36.5L31.5 40L35.5 43.5"/>
+                        <path d="M44.5 36.5L48.5 40L44.5 43.5"/>
+                        <path d="M41.6 35.4L38.4 44.6"/>
+                      </g>
+                      <g fill="none" stroke="#ffffff" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" opacity="0.88" transform="translate(-0.4,-0.4)">
+                        <path d="M35.5 36.5L31.5 40L35.5 43.5"/>
+                        <path d="M44.5 36.5L48.5 40L44.5 43.5"/>
+                        <path d="M41.6 35.4L38.4 44.6"/>
+                      </g>
+                      <!-- 镜面扫光 -->
+                      <g clip-path="url(#sdCoinClip)">
+                        <rect class="sdt-coin-sheen-bar" x="-48" y="-12" width="32" height="104" transform="skewX(-22)" fill="url(#sdCoinSheen)"/>
+                      </g>
+                    </svg>
+                    <svg class="sdt-sparkle sdt-sp-1" viewBox="0 0 16 16" fill="#fef08a"><path d="M8 0l1.9 6.1L16 8l-6.1 1.9L8 16l-1.9-6.1L0 8l6.1-1.9z"/></svg>
+                    <svg class="sdt-sparkle sdt-sp-2" viewBox="0 0 16 16" fill="#7dd3fc"><path d="M8 0l1.9 6.1L16 8l-6.1 1.9L8 16l-1.9-6.1L0 8l6.1-1.9z"/></svg>
+                    <svg class="sdt-sparkle sdt-sp-3" viewBox="0 0 16 16" fill="#fcd34d"><path d="M8 0l1.9 6.1L16 8l-6.1 1.9L8 16l-1.9-6.1L0 8l6.1-1.9z"/></svg>
+                  </span>
                   <span id="sdt-pts-balance">…</span>
                 </div>
                 <div style="font-size:11.5px;color:var(--sdt-ink2);margin-top:4px" id="sdt-pts-sub">支持微精度小数扣费 · 可用于星门中转站、星锁 Cloud 与爬虫百战成神</div>
               </div>
-              <button type="button" class="sdt-btn sdt-btn-primary sdt-btn-sm" id="sdt-checkin-btn" disabled>加载中…</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="sdt-btn sdt-btn-primary sdt-btn-sm" id="sdt-checkin-btn" disabled>加载中…</button>
+                <button type="button" class="sdt-btn sdt-btn-sm" id="sdt-sync-pay-btn">同步充值到账</button>
+              </div>
             </div>
-            <div style="font-size:12.5px;font-weight:600;color:var(--sdt-ink2)">最近星梦币明细</div>
-            <div class="sdt-tx-list" id="sdt-tx-list"><div style="color:var(--sdt-ink2);font-size:12.5px">加载明细中…</div></div>
+            <div class="sdt-subtabs" id="sdt-pts-subtabs" role="tablist">
+              <button type="button" class="sdt-subtab is-active" data-subtab="topup">充值星梦币</button>
+              <button type="button" class="sdt-subtab" data-subtab="vip">开通会员</button>
+              <button type="button" class="sdt-subtab" data-subtab="cdk">卡密兑换</button>
+              <button type="button" class="sdt-subtab" data-subtab="tx">收支明细</button>
+            </div>
+            <div class="sdt-subpanel is-active" data-subpanel="topup">
+              <div class="sdt-billing-notice" id="sdt-billing-notice">支付页仅显示基础 1:1 面额，满 50 元常规 +6% 加赠及首充 +66%（最高封顶赠 66 星梦币）将在支付成功后由星梦平台自动实时补发到账。</div>
+              <div style="font-size:12.5px;font-weight:650;color:var(--sdt-ink);margin-top:10px;margin-bottom:8px">支付宝直充星梦币（OPCPay · 1 RMB = 1 星梦币）</div>
+              <div class="sdt-pkg-grid" id="sdt-pkg-grid"><div style="color:var(--sdt-ink2);font-size:12.5px">加载档位中…</div></div>
+            </div>
+            <div class="sdt-subpanel" data-subpanel="vip">
+              <div style="font-size:12.5px;font-weight:650;color:var(--sdt-ink);margin-bottom:8px">星梦全平台会员（星梦币一键开通，不影响首充福利）</div>
+              <div class="sdt-plan-grid" id="sdt-plan-grid"><div style="color:var(--sdt-ink2);font-size:12.5px">加载会员方案中…</div></div>
+            </div>
+            <div class="sdt-subpanel" data-subpanel="cdk">
+              <div class="sdt-pwd-box" style="display:flex;flex-direction:column;gap:10px">
+                <div style="font-size:13px;font-weight:650;color:var(--sdt-ink)">CDK / 卡密兑换（星梦币或 Pro / Max 会员）</div>
+                <div style="font-size:12px;color:var(--sdt-ink2);line-height:1.6">输入星梦官方活动或管理员发放的卡密，兑换后星梦币或会员时长将立即生效并发送站内信通知。</div>
+                <div class="sdt-row">
+                  <input id="sdt-cdk-input" class="sdt-input" type="text" maxlength="48" placeholder="输入卡密，如 SD-XXXX-XXXX-XXXX" autocomplete="off">
+                  <button type="button" class="sdt-btn sdt-btn-primary sdt-btn-sm" id="sdt-cdk-btn" style="height:40px;padding:0 16px">立即兑换</button>
+                </div>
+              </div>
+            </div>
+            <div class="sdt-subpanel" data-subpanel="tx">
+              <div style="font-size:12.5px;font-weight:600;color:var(--sdt-ink2);margin-bottom:8px">最近星梦币明细</div>
+              <div class="sdt-tx-list" id="sdt-tx-list"><div style="color:var(--sdt-ink2);font-size:12.5px">加载明细中…</div></div>
+            </div>
+          ` : activeTab === 'inbox' ? `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+              <div class="sdt-svc-filters" id="sdt-inbox-filters">
+                <button type="button" class="sdt-svc-pill is-active" data-svc="all">全部服务号</button>
+                <button type="button" class="sdt-svc-pill" data-svc="vip">会员与财务</button>
+                <button type="button" class="sdt-svc-pill" data-svc="security">安全中心</button>
+                <button type="button" class="sdt-svc-pill" data-svc="official">官方公告</button>
+              </div>
+              <button type="button" class="sdt-btn sdt-btn-sm" id="sdt-inbox-readall">全部已读</button>
+            </div>
+            <div class="sdt-svc-feed" id="sdt-inbox-list"><div style="color:var(--sdt-ink2);font-size:12.5px">加载服务号消息中…</div></div>
           ` : activeTab === 'security' ? `
+            <div id="sdt-unbind-captcha-slot"></div>
             <div class="sdt-pwd-box" id="sdt-ident-box">
               <div style="font-size:13.5px;font-weight:600;margin-bottom:10px">${esc(T.oauthSection)}</div>
               <div class="sdt-ident-list" id="sdt-ident-list"><div style="color:var(--sdt-ink2);font-size:12.5px">加载中…</div></div>
@@ -734,6 +1020,10 @@
               </div>
               <input id="sdt-show-nsfw" type="checkbox" ${u.show_nsfw ? 'checked' : ''} style="width:18px;height:18px;margin-top:2px;cursor:pointer;flex-shrink:0">
             </div>
+            <label class="sdt-agree" id="sdt-nsfw-agree-row" ${u.show_nsfw ? '' : 'hidden'}>
+              <input id="sdt-nsfw-agree" type="checkbox" ${u.show_nsfw ? 'checked' : ''}>
+              <span>${isEn ? 'I confirm I am 18 or older and agree to the <a href="'+TERMS_URL+'#adult" target="_blank" rel="noopener">18+ content terms</a>.' : '我确认已年满 18 周岁，并同意<a href="'+TERMS_URL+'#adult" target="_blank" rel="noopener">《18+ 内容条款》</a>，自愿查看且自行承担相应责任。'}</span>
+            </label>
             <button type="button" class="sdt-btn sdt-btn-primary" id="sdt-pref-save-btn">${isEn?'Save Preferences':'保存偏好设置'}</button>
           `}
         </div>
@@ -746,32 +1036,206 @@
     });
 
     if (activeTab === 'profile') {
-      const fileInput = dialog.querySelector('#sdt-avatar-file');
-      const uploadBtn = dialog.querySelector('#sdt-avatar-upload-btn');
-      const resetBtn = dialog.querySelector('#sdt-avatar-reset-btn');
+      const avTrigger = dialog.querySelector('#sdt-avatar-trigger');
 
-      uploadBtn.addEventListener('click', () => fileInput.click());
-      fileInput.addEventListener('change', async () => {
-        const f = fileInput.files?.[0];
-        if (!f) return;
-        showMsg(msgEl, '', false); uploadBtn.disabled = true;
+      const SVG_PRESETS = [
+        {
+          name: '星轨脉冲',
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="bg" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#4f46e5"/><stop offset="60%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#090d1f"/></radialGradient><linearGradient id="st" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><rect width="120" height="120" rx="60" fill="url(#bg)"/><ellipse cx="60" cy="60" rx="44" ry="18" fill="none" stroke="#7dd3fc" stroke-width="2.5" opacity="0.8"><animateTransform attributeName="transform" type="rotate" from="0 60 60" to="360 60 60" dur="7s" repeatCount="indefinite"/></ellipse><ellipse cx="60" cy="60" rx="44" ry="18" fill="none" stroke="#c084fc" stroke-width="2" opacity="0.7"><animateTransform attributeName="transform" type="rotate" from="60 60 60" to="-300 60 60" dur="10s" repeatCount="indefinite"/></ellipse><path fill="url(#st)" d="M60 28l7.5 21 22 4-17.5 13 5.5 22L60 75 42.5 88 48 66 30.5 53l22-4z"><animateTransform attributeName="transform" type="scale" additive="sum" values="1;1.07;1" dur="2.6s" repeatCount="indefinite"/></path></svg>`,
+        },
+        {
+          name: '霓虹极光',
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="a" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6366f1"><animate attributeName="stop-color" values="#6366f1;#ec4899;#06b6d4;#6366f1" dur="6s" repeatCount="indefinite"/></stop><stop offset="100%" stop-color="#06b6d4"><animate attributeName="stop-color" values="#06b6d4;#8b5cf6;#f59e0b;#06b6d4" dur="6s" repeatCount="indefinite"/></stop></linearGradient></defs><rect width="120" height="120" rx="60" fill="url(#a)"/><circle cx="42" cy="40" r="24" fill="#ffffff" opacity="0.22"><animate attributeName="cx" values="42;76;42" dur="5s" repeatCount="indefinite"/></circle><circle cx="78" cy="78" r="28" fill="#0f172a" opacity="0.16"><animate attributeName="cy" values="78;44;78" dur="6s" repeatCount="indefinite"/></circle><path d="M60 32l6 18 18 6-18 6-6 18-6-18-18-6 18-6z" fill="#fff" opacity="0.92"/></svg>`,
+        },
+        {
+          name: '代码星核',
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="60" fill="#0f172a"/><circle cx="60" cy="60" r="46" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="14 8" opacity="0.85"><animateTransform attributeName="transform" type="rotate" from="0 60 60" to="360 60 60" dur="12s" repeatCount="indefinite"/></circle><circle cx="60" cy="60" r="36" fill="none" stroke="#a855f7" stroke-width="1.8" opacity="0.65"><animate attributeName="r" values="34;39;34" dur="2.4s" repeatCount="indefinite"/></circle><g fill="none" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M46 47L32 60l14 13"/><path d="M74 47l14 13-14 13"/><path d="M65 44L55 76" stroke="#38bdf8"/></g></svg>`,
+        },
+      ];
+
+      async function prepareAvatarPayload(file) {
+        const MAX_RAW = 20 * 1024 * 1024;
+        const MAX_SVG = 200 * 1024;
+        const MAX_RASTER_UPLOAD = 300 * 1024;
+        const isSvg = file.type === 'image/svg+xml' || /\.svg$/i.test(file.name || '');
+        if (isSvg) {
+          if (file.size > MAX_SVG) throw new Error('SVG 头像不能超过 200 KB');
+          return { blob: file, name: file.name || 'avatar.svg', note: '动态 SVG 头像已更新！' };
+        }
+        if (!file.type || !file.type.startsWith('image/')) {
+          throw new Error('请选择 PNG / JPG / WebP 或 SVG 图片');
+        }
+        if (file.size > MAX_RAW) throw new Error('原图不能超过 20 MB');
+        const needConvert = file.type !== 'image/png' && file.type !== 'image/jpeg';
+        if (file.size <= MAX_RASTER_UPLOAD && !needConvert) {
+          return { blob: file, name: file.name || 'avatar.png', note: T.avatarSaved };
+        }
+        const url = URL.createObjectURL(file);
         try {
-          const fd = new FormData(); fd.append('file', f);
-          const res = await api('/v1/me/avatar', { method: 'POST', body: fd });
-          currentUser = res.user; renderNav(); openProfileModal('profile');
-          showMsg(dialog.querySelector('#sdt-profile-msg'), T.avatarSaved, false);
-        } catch (err) { showMsg(msgEl, err.message || T.netErr, true); uploadBtn.disabled = false; }
-      });
-
-      if (resetBtn) {
-        resetBtn.addEventListener('click', async () => {
-          resetBtn.disabled = true;
-          try {
-            const res = await api('/v1/me/avatar', { method: 'DELETE' });
-            currentUser = res.user; renderNav(); openProfileModal('profile');
-          } catch (err) { showMsg(msgEl, err.message || T.netErr, true); resetBtn.disabled = false; }
-        });
+          const img = await new Promise((resolve, reject) => {
+            const im = new Image();
+            im.onload = () => resolve(im);
+            im.onerror = () => reject(new Error('无法解析该图片，请换一张 PNG / JPG / SVG'));
+            im.src = url;
+          });
+          const maxSide = 512;
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxSide || h > maxSide) {
+            const ratio = Math.min(maxSide / w, maxSide / h);
+            w = Math.max(1, Math.round(w * ratio));
+            h = Math.max(1, Math.round(h * ratio));
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const toBlob = (type, q) => new Promise(res => canvas.toBlob(res, type, q));
+          for (const q of [0.88, 0.78, 0.66, 0.52]) {
+            const b = await toBlob('image/jpeg', q);
+            if (b && b.size <= MAX_RASTER_UPLOAD) {
+              return { blob: b, name: 'avatar.jpg', note: `原图已自动压缩至 ${Math.round(b.size / 1024)} KB 并更新头像！` };
+            }
+          }
+          const fallback = await toBlob('image/jpeg', 0.45);
+          if (fallback && fallback.size <= 1.8 * 1024 * 1024) {
+            return { blob: fallback, name: 'avatar.jpg', note: `原图已自动压缩至 ${Math.round(fallback.size / 1024)} KB 并更新头像！` };
+          }
+          throw new Error('图片压缩后仍过大，请更换较小的图片');
+        } finally {
+          URL.revokeObjectURL(url);
+        }
       }
+
+      function openAvatarModal() {
+        dialog.querySelector('#sdt-av-overlay')?.remove();
+        let pendingFile = null;
+        let previewObjUrl = '';
+        const wrap = document.createElement('div');
+        wrap.id = 'sdt-av-overlay';
+        wrap.className = 'sdt-av-overlay';
+        wrap.innerHTML = `
+          <div class="sdt-av-sheet" role="dialog" aria-modal="true" aria-label="更换头像">
+            <div class="sdt-av-head">
+              <h4>更换头像</h4>
+              <button type="button" class="sdt-av-close" aria-label="关闭">&times;</button>
+            </div>
+            <div class="sdt-av-body">
+              <div class="sdt-av-stage">
+                <div class="sdt-av-preview" id="sdt-av-live">${av}</div>
+                <div class="sdt-av-tips">
+                  <div class="sdt-av-tip-title">支持静态图片与动态 SVG ✨</div>
+                  <div>• <b>PNG / JPG / WebP</b>：超过 300 KB 自动压缩为 512px 清晰头像</div>
+                  <div>• <b>动态 SVG</b>：支持 ≤ 200 KB 的 CSS / SMIL 动画，服务端自动安全消毒</div>
+                </div>
+              </div>
+              <div class="sdt-av-drop" id="sdt-av-drop" tabindex="0">
+                <input type="file" id="sdt-av-file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span id="sdt-av-drop-text">点击选择图片 / SVG，或将文件拖到这里</span>
+              </div>
+              <div class="sdt-av-presets-label">或一键选用动态 SVG 头像模板：</div>
+              <div class="sdt-av-presets">
+                ${SVG_PRESETS.map((p, idx) => `
+                  <button type="button" class="sdt-av-preset" data-preset="${idx}">
+                    <img src="data:image/svg+xml;utf8,${encodeURIComponent(p.svg)}" alt="${esc(p.name)}">
+                    <span>${esc(p.name)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="sdt-av-foot">
+              ${u.avatar_url ? `<button type="button" class="sdt-btn sdt-btn-sm sdt-btn-danger" id="sdt-av-reset">恢复默认</button>` : '<span></span>'}
+              <div style="display:flex;gap:8px">
+                <button type="button" class="sdt-btn sdt-btn-sm" id="sdt-av-cancel">取消</button>
+                <button type="button" class="sdt-btn sdt-btn-primary sdt-btn-sm" id="sdt-av-confirm" disabled>确认上传</button>
+              </div>
+            </div>
+          </div>
+        `;
+        dialog.appendChild(wrap);
+
+        const closeSheet = () => {
+          if (previewObjUrl) URL.revokeObjectURL(previewObjUrl);
+          wrap.remove();
+        };
+        const liveEl = wrap.querySelector('#sdt-av-live');
+        const dropEl = wrap.querySelector('#sdt-av-drop');
+        const dropText = wrap.querySelector('#sdt-av-drop-text');
+        const fileEl = wrap.querySelector('#sdt-av-file');
+        const confirmBtn = wrap.querySelector('#sdt-av-confirm');
+        const resetBtn = wrap.querySelector('#sdt-av-reset');
+
+        const selectFile = (file, labelText) => {
+          if (!file) return;
+          pendingFile = file;
+          if (previewObjUrl) URL.revokeObjectURL(previewObjUrl);
+          previewObjUrl = URL.createObjectURL(file);
+          liveEl.innerHTML = `<img src="${previewObjUrl}" alt="预览">`;
+          dropText.textContent = labelText || `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
+          confirmBtn.disabled = false;
+        };
+
+        wrap.addEventListener('click', e => { if (e.target === wrap) closeSheet(); });
+        wrap.querySelector('.sdt-av-close').addEventListener('click', closeSheet);
+        wrap.querySelector('#sdt-av-cancel').addEventListener('click', closeSheet);
+        dropEl.addEventListener('click', () => fileEl.click());
+        dropEl.addEventListener('dragover', e => { e.preventDefault(); dropEl.classList.add('is-drag'); });
+        dropEl.addEventListener('dragleave', () => dropEl.classList.remove('is-drag'));
+        dropEl.addEventListener('drop', e => {
+          e.preventDefault(); dropEl.classList.remove('is-drag');
+          const f = e.dataTransfer?.files?.[0];
+          if (f) selectFile(f);
+        });
+        fileEl.addEventListener('change', () => {
+          const f = fileEl.files?.[0];
+          if (f) selectFile(f);
+        });
+        wrap.querySelectorAll('[data-preset]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = SVG_PRESETS[Number(btn.dataset.preset)];
+            if (!p) return;
+            const blob = new Blob([p.svg], { type: 'image/svg+xml' });
+            blob.name = `preset-${btn.dataset.preset}.svg`;
+            selectFile(blob, `已选动态模板：${p.name} (SVG)`);
+          });
+        });
+
+        confirmBtn.addEventListener('click', async () => {
+          if (!pendingFile) return;
+          confirmBtn.disabled = true;
+          confirmBtn.textContent = '处理上传中…';
+          try {
+            const { blob, name, note } = await prepareAvatarPayload(pendingFile);
+            const fd = new FormData(); fd.append('file', blob, name);
+            const res = await api('/v1/me/avatar', { method: 'POST', body: fd });
+            closeSheet();
+            currentUser = res.user; renderNav(); openProfileModal('profile');
+            showMsg(dialog.querySelector('#sdt-profile-msg'), note, false);
+          } catch (err) {
+            showMsg(msgEl, err.message || T.netErr, true);
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = '确认上传';
+          }
+        });
+
+        if (resetBtn) {
+          resetBtn.addEventListener('click', async () => {
+            resetBtn.disabled = true;
+            try {
+              const res = await api('/v1/me/avatar', { method: 'DELETE' });
+              closeSheet();
+              currentUser = res.user; renderNav(); openProfileModal('profile');
+              showMsg(dialog.querySelector('#sdt-profile-msg'), '已恢复默认头像', false);
+            } catch (err) {
+              showMsg(msgEl, err.message || T.netErr, true);
+              resetBtn.disabled = false;
+            }
+          });
+        }
+      }
+
+      if (avTrigger) avTrigger.addEventListener('click', openAvatarModal);
 
       dialog.querySelectorAll('[data-edit-field]').forEach(btn => {
         const k = btn.dataset.editField;
@@ -839,10 +1303,13 @@
       const subEl = dialog.querySelector('#sdt-pts-sub');
       const discEl = dialog.querySelector('#sdt-pts-disc');
       const chkBtn = dialog.querySelector('#sdt-checkin-btn');
+      const syncBtn = dialog.querySelector('#sdt-sync-pay-btn');
+      const pkgGrid = dialog.querySelector('#sdt-pkg-grid');
+      const planGrid = dialog.querySelector('#sdt-plan-grid');
       const txEl = dialog.querySelector('#sdt-tx-list');
       async function loadPoints() {
         try {
-          const p = await api('/v1/points/me');
+          const [p, b] = await Promise.all([api('/v1/points/me'), api('/v1/billing/status').catch(() => null)]);
           balEl.textContent = `${p.balance_display || '0.00'} 星梦币`;
           subEl.textContent = `累计获得 ${p.total_earned || '0.00'} · 累计消耗 ${p.total_spent || '0.00'} · 支持小数点后 6 位精度`;
           if (p.member_discount && p.member_discount < 1) {
@@ -851,11 +1318,68 @@
           }
           if (!p.can_checkin) {
             chkBtn.disabled = true;
-            chkBtn.textContent = '会员专属签到';
-            chkBtn.title = '开通星梦月卡会员即可解锁每日签到领星梦币';
+            chkBtn.textContent = 'Pro/Max 盲盒签到';
+            chkBtn.title = '开通星梦 Pro 或 Max 会员即可解锁每日盲盒签到（旧版老会员享折扣但不含签到）';
           } else {
             chkBtn.disabled = !!p.checked_in_today;
-            chkBtn.textContent = p.checked_in_today ? '✓ 今日已签到' : `会员签到 +${p.daily_reward || '0.10'}`;
+            chkBtn.textContent = p.checked_in_today ? '✓ 今日已签到' : `盲盒签到 ${p.checkin_range || '0.08~0.30'}`;
+          }
+          if (b && b.topup_packages) {
+            const isFirst = !!b.is_first_topup;
+            pkgGrid.innerHTML = b.topup_packages.map(pk => {
+              const total = isFirst ? pk.first_total : pk.regular_total;
+              const tag = isFirst ? `首充 +${pk.first_bonus}` : (Number(pk.regular_bonus) > 0 ? `赠 +${pk.regular_bonus}` : '');
+              return `
+                <button type="button" class="sdt-pkg-card" data-topup-sku="${esc(pk.sku)}">
+                  <div class="sdt-pkg-top"><span class="sdt-pkg-price">¥${pk.price_rmb}</span>${tag ? `<span class="sdt-pkg-tag">${esc(tag)}</span>` : ''}</div>
+                  <div class="sdt-pkg-sub">实得 <b>${esc(total)}</b> 星梦币</div>
+                </button>
+              `;
+            }).join('');
+            pkgGrid.querySelectorAll('[data-topup-sku]').forEach(btn => {
+              btn.addEventListener('click', async () => {
+                btn.disabled = true; showMsg(msgEl, '正在创建支付宝收银台…', false);
+                try {
+                  const res = await api('/v1/billing/topup/checkout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sku: btn.dataset.topupSku, return_url: location.href }),
+                  });
+                  if (res.checkout_url) window.open(res.checkout_url, '_blank', 'noopener');
+                  showMsg(msgEl, '已打开支付宝收银台，支付完成后点「同步充值到账」或等待自动到账。', false);
+                } catch (err) {
+                  showMsg(msgEl, err.message || '创建订单失败', true);
+                } finally { btn.disabled = false; }
+              });
+            });
+          }
+          if (b && b.membership_plans) {
+            planGrid.innerHTML = b.membership_plans.map(pl => `
+              <div class="sdt-pkg-card" style="cursor:default">
+                <div class="sdt-pkg-top"><span style="font-weight:700;font-size:13.5px">${esc(pl.name)}</span><span class="sdt-pkg-price" style="font-size:15px">${pl.price_coins} 币</span></div>
+                <div class="sdt-pkg-sub">${esc(pl.highlight)}</div>
+                <div class="sdt-pkg-sub">每日盲盒签到 ${esc(pl.checkin_range)} 币</div>
+                <button type="button" class="sdt-btn sdt-btn-primary sdt-btn-sm" style="margin-top:6px" data-sub-sku="${esc(pl.sku)}">星梦币立即开通</button>
+              </div>
+            `).join('');
+            planGrid.querySelectorAll('[data-sub-sku]').forEach(btn => {
+              btn.addEventListener('click', async () => {
+                btn.disabled = true; showMsg(msgEl, '', false);
+                try {
+                  await api('/v1/billing/membership/subscribe', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sku: btn.dataset.subSku }),
+                  });
+                  showMsg(msgEl, '会员开通成功！赠币已自动入账。', false);
+                  const me = await api('/v1/me').catch(() => null);
+                  if (me && me.user) { currentUser = me.user; renderNav(); }
+                  loadPoints();
+                } catch (err) {
+                  showMsg(msgEl, err.message || '开通失败', true);
+                } finally { btn.disabled = false; }
+              });
+            });
           }
           const txs = p.transactions || [];
           txEl.innerHTML = txs.length ? txs.map(t => `
@@ -863,7 +1387,7 @@
               <div><div style="font-weight:500">${esc(t.note || t.source)}</div><div style="font-size:11px;color:var(--sdt-ink2)">${new Date(t.created_at).toLocaleString('zh-CN',{hour12:false})}</div></div>
               <div style="font-weight:700;color:${t.delta>=0?'#22c55e':'#f87171'}">${t.delta>=0?'+':''}${esc(t.delta_display || t.delta)}</div>
             </div>
-          `).join('') : '<div style="color:var(--sdt-ink2);font-size:12.5px">暂无星梦币明细（1 RMB = 1 星梦币，支持直充与会员赠送）。</div>';
+          `).join('') : '<div style="color:var(--sdt-ink2);font-size:12.5px">暂无星梦币明细（1 RMB = 1 星梦币，首次绑定 GitHub/Google 各送 1 币）。</div>';
         } catch (err) {
           balEl.textContent = '0.00 星梦币';
           txEl.innerHTML = `<div style="color:var(--sdt-ink2);font-size:12.5px">${esc(err.message || '加载失败')}</div>`;
@@ -873,11 +1397,163 @@
         chkBtn.disabled = true; showMsg(msgEl, '', false);
         try {
           const r = await api('/v1/points/checkin', { method: 'POST' });
-          showMsg(msgEl, `签到成功！获得 +${r.reward} 星梦币`, false);
+          showMsg(msgEl, `盲盒签到成功！拆出 +${r.reward} 星梦币`, false);
           loadPoints();
         } catch (err) { showMsg(msgEl, err.message || T.netErr, true); loadPoints(); }
       });
+      syncBtn.addEventListener('click', async () => {
+        syncBtn.disabled = true; showMsg(msgEl, '正在同步支付宝到账状态…', false);
+        try {
+          const r = await api('/v1/billing/topup/sync', { method: 'POST' });
+          if (r.credited_coins > 0) {
+            showMsg(msgEl, `同步成功！入账 ${r.credited_coins} 星梦币（含加赠 ${r.bonus_display || '0.00'}）`, false);
+          } else {
+            showMsg(msgEl, '暂无待入账的支付宝充值记录', false);
+          }
+          loadPoints(); refreshBell();
+        } catch (err) { showMsg(msgEl, err.message || '同步失败', true); }
+        finally { syncBtn.disabled = false; }
+      });
+      const cdkInput = dialog.querySelector('#sdt-cdk-input');
+      const cdkBtn = dialog.querySelector('#sdt-cdk-btn');
+      if (cdkBtn && cdkInput) {
+        cdkBtn.addEventListener('click', async () => {
+          const code = cdkInput.value.trim();
+          if (!code) { showMsg(msgEl, '请先输入卡密 CDK', true); return; }
+          cdkBtn.disabled = true; showMsg(msgEl, '', false);
+          try {
+            const r = await api('/v1/billing/cdk/redeem', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ code }),
+            });
+            cdkInput.value = '';
+            showMsg(msgEl, r.message || '卡密兑换成功！', false);
+            const me = await api('/v1/me').catch(() => null);
+            if (me && me.user) { currentUser = me.user; renderNav(); }
+            loadPoints(); refreshBell();
+          } catch (err) {
+            showMsg(msgEl, err.message || '兑换失败', true);
+          } finally { cdkBtn.disabled = false; }
+        });
+      }
+      const subTabsEl = dialog.querySelector('#sdt-pts-subtabs');
+      if (subTabsEl) {
+        const activateSub = (target) => {
+          subTabsEl.querySelectorAll('[data-subtab]').forEach(b => b.classList.toggle('is-active', b.dataset.subtab === target));
+          dialog.querySelectorAll('[data-subpanel]').forEach(p => p.classList.toggle('is-active', p.dataset.subpanel === target));
+          syncModalHash('points', target);
+        };
+        if (subTab && subTab !== 'topup') activateSub(subTab);
+        subTabsEl.querySelectorAll('[data-subtab]').forEach(btn => {
+          btn.addEventListener('click', () => activateSub(btn.dataset.subtab));
+        });
+      }
       loadPoints();
+    }
+
+    if (activeTab === 'inbox') {
+      const listEl = dialog.querySelector('#sdt-inbox-list');
+      const filtersEl = dialog.querySelector('#sdt-inbox-filters');
+      let curSvc = 'all';
+      let cachedItems = [];
+      const SVC_META = {
+        vip: {
+          name: '星梦会员服务',
+          cls: 'is-vip',
+          group: 'vip',
+          ico: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17h18v2H3v-2zm0-2 2-9 5 4 2-6 2 6 5-4 2 9H3z"/></svg>',
+        },
+        billing: {
+          name: '星梦财务管家',
+          cls: 'is-billing',
+          group: 'vip',
+          ico: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15v1h-2v-1a3.5 3.5 0 0 1-2.6-1.3l1.4-1.3a2 2 0 0 0 1.7.9c.9 0 1.4-.4 1.4-1s-.5-.9-1.8-1.2c-1.8-.4-2.9-1.1-2.9-2.6a2.6 2.6 0 0 1 2.3-2.5V6h2v1a3.3 3.3 0 0 1 2.2 1.1l-1.3 1.3a1.9 1.9 0 0 0-1.4-.7c-.8 0-1.3.4-1.3.9s.5.8 1.9 1.1c1.9.5 2.8 1.2 2.8 2.7a2.8 2.8 0 0 1-2.4 2.6z"/></svg>',
+        },
+        security: {
+          name: '星梦安全中心',
+          cls: 'is-security',
+          group: 'security',
+          ico: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 5.5v6.2c0 5 3.4 9.2 8 10.3 4.6-1.1 8-5.3 8-10.3V5.5L12 2zm-1.1 13.4-3-3 1.3-1.3 1.7 1.7 4-4 1.3 1.3-5.3 5.3z"/></svg>',
+        },
+        official: {
+          name: '星梦启航官方',
+          cls: 'is-official',
+          group: 'official',
+          ico: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.8L21 11l-6.4 2.2L12 20l-2.6-6.8L3 11l6.4-2.2L12 2z"/></svg>',
+        },
+      };
+      function classifySvc(n) {
+        const text = `${n.title || ''} ${n.content || ''}`;
+        if (n.user_id === 0 || n.kind === 'announcement') return SVC_META.official;
+        if (/会员|Pro|Max|续费|权益/.test(text)) return SVC_META.vip;
+        if (/绑定|解绑|密码|登录|安全/.test(text)) return SVC_META.security;
+        if (n.kind === 'billing' || /星梦币|充值|加赠|卡密|CDK|奖励|余额/.test(text)) return SVC_META.billing;
+        return SVC_META.official;
+      }
+      function paintInbox() {
+        const items = cachedItems.filter(n => curSvc === 'all' || classifySvc(n).group === curSvc);
+        listEl.innerHTML = items.length ? items.map(n => {
+          const svc = classifySvc(n);
+          const dt = new Date(n.created_at).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+          return `
+            <div class="sdt-svc-msg ${n.is_read ? '' : 'is-unread'}" data-nid="${n.id}">
+              <div class="sdt-svc-av ${svc.cls}">
+                ${svc.ico}
+                ${n.is_read ? '' : '<span class="sdt-svc-dot"></span>'}
+              </div>
+              <div class="sdt-svc-col">
+                <div class="sdt-svc-meta">
+                  <span class="sdt-svc-name">${svc.name}</span>
+                  <span class="sdt-svc-tag">官方</span>
+                  <span class="sdt-svc-time">${dt}</span>
+                </div>
+                <div class="sdt-svc-bubble">
+                  <div class="sdt-svc-title">${esc(n.title)}</div>
+                  <div class="sdt-svc-body">${esc(n.content)}</div>
+                  ${n.link ? `<a class="sdt-svc-link" href="${esc(n.link)}" target="_blank" rel="noopener">查看详情 ↗</a>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('') : '<div style="color:var(--sdt-ink2);font-size:12.5px;padding:12px 4px">该服务号暂无新消息。</div>';
+        listEl.querySelectorAll('[data-nid]').forEach(row => {
+          row.addEventListener('click', async () => {
+            if (!row.classList.contains('is-unread')) return;
+            row.classList.remove('is-unread');
+            row.querySelector('.sdt-svc-dot')?.remove();
+            const hit = cachedItems.find(x => String(x.id) === String(row.dataset.nid));
+            if (hit) hit.is_read = true;
+            try {
+              const r = await api('/v1/notifications/' + row.dataset.nid + '/read', { method: 'POST' });
+              updateBellDot(r.unread_count || 0);
+            } catch {}
+          });
+        });
+      }
+      async function loadInbox() {
+        try {
+          const d = await api('/v1/notifications?kind=all');
+          updateBellDot(d.unread_count || 0);
+          cachedItems = d.items || [];
+          paintInbox();
+        } catch (err) {
+          listEl.innerHTML = `<div style="color:var(--sdt-ink2);font-size:12.5px">${esc(err.message || '加载失败')}</div>`;
+        }
+      }
+      if (filtersEl) {
+        filtersEl.querySelectorAll('[data-svc]').forEach(b => {
+          b.addEventListener('click', () => {
+            curSvc = b.dataset.svc;
+            filtersEl.querySelectorAll('[data-svc]').forEach(x => x.classList.toggle('is-active', x.dataset.svc === curSvc));
+            paintInbox();
+          });
+        });
+      }
+      dialog.querySelector('#sdt-inbox-readall').addEventListener('click', async () => {
+        try { await api('/v1/notifications/read-all', { method: 'POST' }); loadInbox(); showMsg(msgEl, '已全部标为已读', false); } catch {}
+      });
+      loadInbox();
     }
 
     if (activeTab === 'security') {
@@ -924,9 +1600,63 @@
         }).join('');
         identListEl.querySelectorAll('[data-unbind]').forEach(btn => {
           btn.addEventListener('click', async () => {
+            const prov = btn.dataset.unbind;
+            const provLabel = prov === 'github' ? 'GitHub' : prov === 'google' ? 'Google' : prov;
             btn.disabled = true; showMsg(msgEl, '', false);
             try {
-              await api('/v1/me/identities/' + btn.dataset.unbind, { method: 'DELETE' });
+              const cap = await api('/v1/me/identities/' + encodeURIComponent(prov) + '/captcha', { method: 'POST' });
+              await loadStarLockSDK(cap.sdk_url);
+              if (starlockWidget && typeof starlockWidget.destroy === 'function') {
+                try { starlockWidget.destroy(); } catch {}
+              }
+              await new Promise((resolve, reject) => {
+                let settled = false;
+                const done = fn => v => {
+                  if (settled) return;
+                  settled = true;
+                  overlay.remove();
+                  fn(v);
+                };
+                dialog.querySelector('#sdt-unbind-overlay')?.remove();
+                const overlay = document.createElement('div');
+                overlay.id = 'sdt-unbind-overlay';
+                overlay.className = 'sdt-av-overlay';
+                overlay.innerHTML = `
+                  <div class="sdt-av-sheet" style="width:min(400px,100%)" role="dialog" aria-modal="true" aria-label="解绑安全验证">
+                    <div class="sdt-av-head">
+                      <h4>安全验证 · 解绑 ${esc(provLabel)}</h4>
+                      <button type="button" class="sdt-av-close" aria-label="关闭">&times;</button>
+                    </div>
+                    <div class="sdt-av-body" style="align-items:center;padding:18px">
+                      <div style="font-size:12.5px;color:var(--sdt-ink2);text-align:center">请完成下方星锁人机验证以确认解绑 ${esc(provLabel)} 账号</div>
+                      <div id="sdt-unbind-inline-slot" style="width:100%;display:flex;justify-content:center;min-height:220px"></div>
+                    </div>
+                  </div>
+                `;
+                dialog.appendChild(overlay);
+                overlay.addEventListener('click', e => { if (e.target === overlay) done(reject)(new Error('已取消解绑验证')); });
+                overlay.querySelector('.sdt-av-close').addEventListener('click', () => done(reject)(new Error('已取消解绑验证')));
+
+                const slotEl = overlay.querySelector('#sdt-unbind-inline-slot');
+                starlockWidget = window.StarLock.render(slotEl, {
+                  siteKey: cap.site_key,
+                  sessionTicket: cap.session_ticket,
+                  displayMode: 'inline',
+                  onSuccess: done(async ({ token }) => {
+                    try {
+                      const qs = '?challenge_nonce=' + encodeURIComponent(cap.challenge_nonce) + '&starlock_token=' + encodeURIComponent(token);
+                      await api('/v1/me/identities/' + encodeURIComponent(prov) + qs, { method: 'DELETE' });
+                      resolve();
+                    } catch (e) { reject(e); }
+                  }),
+                  onClose: done(() => reject(new Error('已取消解绑验证'))),
+                  onError: done((e) => {
+                    const msg = typeof e === 'string' ? e : ((e && (e.message || e.code)) || T.captchaFailed);
+                    reject(new Error(msg));
+                  }),
+                  onExpire: done(() => reject(new Error('验证码已过期，请重试'))),
+                });
+              });
               openProfileModal('security');
               showMsg(dialog.querySelector('#sdt-profile-msg'), T.oauthUnboundMsg, false);
             } catch (err) { showMsg(msgEl, err.message || T.netErr, true); btn.disabled = false; }
@@ -939,28 +1669,64 @@
       const box = dialog.querySelector('#sdt-ref-box');
       const paint = (view) => {
         const slugOn = !!view.promo_enabled;
+        const locked = !!view.slug_locked || Boolean(view.slug);
         box.innerHTML = `
-          <div style="font-size:13.5px;font-weight:600">${isEn ? 'Your referral link' : '你的推荐链接'}</div>
-          <p class="sdt-modal-sub">${isEn ? 'Share this link. New sign-ups, including Google, keep the source. Turn promotion on to use your own suffix.' : '把这条链接发出去。别人打开后，邮箱注册和谷歌登录都会记下是从你这里来的。开启推广后，可以换成自己的后缀。'}</p>
-          <div class="sdt-row">
-            <input id="sdt-ref-link" class="sdt-input" type="text" readonly value="${esc(view.link)}">
-            <button type="button" class="sdt-btn" id="sdt-ref-copy">${isEn ? 'Copy' : '复制链接'}</button>
-          </div>
-          <div class="sdt-pref-card">
-            <div>
-              <div style="font-weight:600;font-size:13.5px">${isEn ? 'Promotion' : '开启推广'}</div>
-              <div style="font-size:12px;color:var(--sdt-ink2);margin-top:3px">${isEn ? `Opens ${view.hits} · Sign-ups ${view.signups}` : `打开 ${view.hits} 次 · 带来注册 ${view.signups} 人`}</div>
+          <div class="sdt-ref-stack">
+            <div class="sdt-pwd-box">
+              <div style="font-size:13.5px;font-weight:650;margin-bottom:4px">${isEn ? 'Your referral link' : '我的专属推荐链接'}</div>
+              <div style="font-size:12px;color:var(--sdt-ink2);margin-bottom:10px;line-height:1.55">${isEn ? 'Share this link. New sign-ups (including Google / GitHub) keep your attribution.' : '分享此链接，新用户通过邮箱、Google 或 GitHub 注册都将自动归因到您的账号。'}</div>
+              <div class="sdt-row">
+                <input id="sdt-ref-link" class="sdt-input" type="text" readonly value="${esc(view.link)}">
+                <button type="button" class="sdt-btn sdt-btn-primary sdt-btn-sm" id="sdt-ref-copy" style="height:40px;padding:0 14px">${isEn ? 'Copy' : '复制链接'}</button>
+              </div>
             </div>
-            <input id="sdt-ref-on" type="checkbox" ${slugOn ? 'checked' : ''} style="width:18px;height:18px;margin-top:2px;cursor:pointer;flex-shrink:0">
+            <div class="sdt-ref-stats">
+              <div class="sdt-ref-stat"><small>${isEn ? 'Total Visits' : '累计推荐访问'}</small><b>${view.hits || 0}</b></div>
+              <div class="sdt-ref-stat"><small>${isEn ? 'Referred Sign-ups' : '成功带来注册'}</small><b>${view.signups || 0}</b></div>
+            </div>
+            <div class="sdt-pref-card">
+              <div>
+                <div style="font-weight:600;font-size:13.5px">${isEn ? 'Enable custom promo link' : '开启专属推广链接'}</div>
+                <div style="font-size:12px;color:var(--sdt-ink2);margin-top:3px">${isEn ? 'When off, your link falls back to the default code.' : '开启后对外展示自定义后缀；关闭则恢复使用系统默认码。'}</div>
+              </div>
+              <input id="sdt-ref-on" type="checkbox" ${slugOn ? 'checked' : ''} style="width:18px;height:18px;margin-top:2px;cursor:pointer;flex-shrink:0">
+            </div>
+            <div id="sdt-ref-slug-wrap" style="${slugOn ? '' : 'display:none'}">
+              ${locked ? `
+                <div class="sdt-ref-locked">
+                  <div>
+                    <div style="font-weight:650">🔒 已锁定专属后缀：<code>${esc(view.slug)}</code></div>
+                    <div style="font-size:11.5px;color:var(--sdt-ink2);margin-top:2px">为避免用户迁移与推广归因冲突，每个账号仅支持自定义一次，设置后不可修改。</div>
+                  </div>
+                </div>
+              ` : `
+                <div class="sdt-pwd-box" style="display:flex;flex-direction:column;gap:10px">
+                  <div class="sdt-field" style="margin:0">
+                    <label for="sdt-ref-slug">${isEn ? 'Custom suffix (one-time only)' : '自定义专属后缀（仅支持设置 1 次，设置后永久锁定）'}</label>
+                    <input id="sdt-ref-slug" class="sdt-input" type="text" maxlength="32" autocomplete="off" value="" placeholder="${isEn ? '3–32 lowercase letters, numbers, or hyphens' : '3–32 位小写字母、数字或短横线，如 star-pro'}">
+                  </div>
+                  <div style="font-size:12px;color:var(--sdt-ink2)">预览：<code id="sdt-ref-preview">${esc(view.link)}</code></div>
+                  <div><button type="button" class="sdt-btn sdt-btn-primary sdt-btn-sm" id="sdt-ref-save">${isEn ? 'Confirm & Lock Suffix' : '确认设置并永久锁定'}</button></div>
+                </div>
+              `}
+            </div>
           </div>
-          <div class="sdt-field" id="sdt-ref-slug-wrap" style="${slugOn ? '' : 'display:none'}">
-            <label for="sdt-ref-slug">${isEn ? 'Custom suffix' : '自定义后缀'}</label>
-            <input id="sdt-ref-slug" class="sdt-input" type="text" maxlength="32" autocomplete="off" value="${esc(view.slug || '')}" placeholder="${isEn ? '3–32 letters, numbers, or hyphens' : '3 到 32 位小写字母、数字或短横线'}">
-          </div>
-          <button type="button" class="sdt-btn sdt-btn-primary" id="sdt-ref-save">${isEn ? 'Save' : '保存'}</button>
         `;
-        box.querySelector('#sdt-ref-on').addEventListener('change', (e) => {
-          box.querySelector('#sdt-ref-slug-wrap').style.display = e.target.checked ? '' : 'none';
+        box.querySelector('#sdt-ref-on').addEventListener('change', async (e) => {
+          const enabled = e.target.checked;
+          box.querySelector('#sdt-ref-slug-wrap').style.display = enabled ? '' : 'none';
+          showMsg(msgEl, '', false);
+          try {
+            const next = await api('/v1/me/referral', {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ promo_enabled: enabled }),
+            });
+            paint(next);
+            showMsg(dialog.querySelector('#sdt-profile-msg'), enabled ? '已开启推广链接。' : '已切换回默认推荐码。', false);
+          } catch (err) {
+            showMsg(msgEl, err.message || T.netErr, true);
+          }
         });
         box.querySelector('#sdt-ref-copy').addEventListener('click', async () => {
           const input = box.querySelector('#sdt-ref-link');
@@ -978,27 +1744,36 @@
           }
           showMsg(msgEl, ok ? (isEn ? 'Link copied.' : '链接已复制。') : (isEn ? 'Link selected. Press Command+C.' : '链接已选中，按 Command+C 复制。'), false);
         });
-        box.querySelector('#sdt-ref-save').addEventListener('click', async () => {
-          const btn = box.querySelector('#sdt-ref-save');
-          const enabled = box.querySelector('#sdt-ref-on').checked;
-          const slug = box.querySelector('#sdt-ref-slug').value.trim();
-          const payload = { promo_enabled: enabled };
-          if (enabled) payload.slug = slug;
-          btn.disabled = true;
-          showMsg(msgEl, '', false);
-          try {
-            const next = await api('/v1/me/referral', {
-              method: 'PATCH',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload),
-            });
-            paint(next);
-            showMsg(dialog.querySelector('#sdt-profile-msg'), isEn ? 'Referral link saved.' : '推荐链接已保存。', false);
-          } catch (err) {
-            showMsg(msgEl, err.message || T.netErr, true);
-            btn.disabled = false;
-          }
-        });
+        const slugInput = box.querySelector('#sdt-ref-slug');
+        const previewEl = box.querySelector('#sdt-ref-preview');
+        if (slugInput && previewEl) {
+          slugInput.addEventListener('input', () => {
+            const v = slugInput.value.trim().toLowerCase();
+            previewEl.textContent = v ? `https://stardreamfly.com/?ref=${v}` : view.link;
+          });
+        }
+        const saveBtn = box.querySelector('#sdt-ref-save');
+        if (saveBtn) {
+          saveBtn.addEventListener('click', async () => {
+            const slug = (slugInput?.value || '').trim().toLowerCase();
+            if (!slug) { showMsg(msgEl, '请先输入要设置的专属后缀', true); return; }
+            if (!confirm(`确认将专属推广后缀设为「${slug}」吗？设置后将永久锁定，不可再次修改。`)) return;
+            saveBtn.disabled = true;
+            showMsg(msgEl, '', false);
+            try {
+              const next = await api('/v1/me/referral', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ promo_enabled: true, slug }),
+              });
+              paint(next);
+              showMsg(dialog.querySelector('#sdt-profile-msg'), '专属推广后缀已设置并永久锁定！', false);
+            } catch (err) {
+              showMsg(msgEl, err.message || T.netErr, true);
+              saveBtn.disabled = false;
+            }
+          });
+        }
       };
       api('/v1/me/referral').then(paint).catch((err) => {
         box.innerHTML = `<div style="color:var(--sdt-ink2);font-size:12.5px">${esc(err.message || T.netErr)}</div>`;
@@ -1007,8 +1782,16 @@
 
     if (activeTab === 'prefs') {
       const savePrefBtn = dialog.querySelector('#sdt-pref-save-btn');
+      const nsfwBox = dialog.querySelector('#sdt-show-nsfw');
+      const nsfwRow = dialog.querySelector('#sdt-nsfw-agree-row');
+      nsfwBox?.addEventListener('change', () => { if (nsfwRow) nsfwRow.hidden = !nsfwBox.checked; });
       savePrefBtn.addEventListener('click', async () => {
-        const nsfw = Boolean(dialog.querySelector('#sdt-show-nsfw')?.checked);
+        const nsfw = Boolean(nsfwBox?.checked);
+        if (nsfw && !dialog.querySelector('#sdt-nsfw-agree')?.checked) {
+          showMsg(msgEl, isEn ? 'Please confirm the 18+ terms first.' : '开启 18+ 内容前，请先勾选同意《18+ 内容条款》', true);
+          nsfwRow?.classList.remove('is-shake'); void nsfwRow?.offsetWidth; nsfwRow?.classList.add('is-shake');
+          return;
+        }
         showMsg(msgEl, '', false); savePrefBtn.disabled = true;
         try {
           const res = await api('/v1/me', {
@@ -1027,7 +1810,24 @@
   }
 
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => { dialog.classList.remove('is-wide'); clearModalHash(); });
   navBtn.addEventListener('click', () => currentUser ? openProfileModal() : openLoginModal());
+  window.addEventListener('hashchange', () => {
+    const parsed = parseModalHash();
+    if (parsed && currentUser) openProfileModal(parsed.tab, parsed.sub);
+  });
+
+  // Ensure all StarDream family topbars include "+更多" consistently
+  try {
+    const sdtLinks = document.querySelector('.sdt-links');
+    if (sdtLinks && !sdtLinks.querySelector('a[href*="/more/"]')) {
+      const moreA = document.createElement('a');
+      moreA.dataset.sdt = 'more';
+      moreA.href = 'https://stardreamfly.com/more/support';
+      moreA.textContent = '+更多';
+      sdtLinks.appendChild(moreA);
+    }
+  } catch {}
 
   renderNav();
   const params = new URLSearchParams(window.location.search);
@@ -1050,6 +1850,9 @@
     } else if ((authStatus === 'new' || authStatus === 'bound') && currentUser) {
       openProfileModal();
       if (authStatus === 'bound') showMsg(dialog.querySelector('#sdt-profile-msg'), T.oauthBoundMsg, false);
+    } else if (currentUser) {
+      const parsed = parseModalHash();
+      if (parsed) openProfileModal(parsed.tab, parsed.sub);
     }
   });
 
