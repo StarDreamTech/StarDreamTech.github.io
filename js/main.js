@@ -25,7 +25,9 @@
     }
   }
   applyTheme(currentTheme(), false);
-  if (btn) {
+  new MutationObserver(() => { if (themeMeta) themeMeta.setAttribute('content', themeColors[currentTheme()]); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  // 有星梦统一顶栏时由 sdt-theme.js 负责切换，这里只同步 meta 颜色，避免点击被处理两次。
+  if (btn && !document.querySelector('.sdt-bar')) {
     btn.addEventListener('click', () => applyTheme(currentTheme() === 'dark' ? 'light' : 'dark', true));
   }
   const mq = window.matchMedia('(prefers-color-scheme: light)');

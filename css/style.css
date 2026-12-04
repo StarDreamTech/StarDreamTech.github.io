@@ -564,3 +564,7 @@ h3 .en{font-family:var(--display);font-size:16px;font-weight:500;color:var(--acc
   html[lang="en"] .nav .brand img{width:24px;height:24px}
   html[lang="en"] .nav .brand-en{font-size:14px}
 }
+
+/* 星梦统一顶栏：与主站一致，叠在站内导航之上 */
+.sdt-bar{position:relative;z-index:6}
+.nav .nav-links{gap:18px}
