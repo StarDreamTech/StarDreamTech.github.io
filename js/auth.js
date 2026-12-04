@@ -236,6 +236,41 @@
   bellBtn.setAttribute('aria-label', isEn ? 'Inbox' : '站内信与公告');
   bellBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="sdt-bell-dot" style="display:none">0</span>`;
   bellBtn.addEventListener('click', () => openProfileModal('inbox'));
+
+  // 顶栏签到：登录后常驻在铃铛左边，一键签到，签过显示「已签到」
+  const checkinBtn = document.createElement('button');
+  checkinBtn.type = 'button';
+  checkinBtn.className = 'sdt-checkin-pill';
+  checkinBtn.style.display = 'none';
+  const CHECK_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4"/></svg>';
+  function setCheckin(done, range) {
+    checkinBtn.classList.toggle('is-done', !!done);
+    checkinBtn.disabled = !!done;
+    checkinBtn.innerHTML = CHECK_ICO + `<span>${done ? (isEn ? 'Checked in' : '已签到') : (isEn ? 'Check in' : '签到')}</span>`;
+    checkinBtn.title = done ? (isEn ? 'Come back tomorrow' : '今天已签到，明天再来') : (isEn ? 'Daily check-in' : `每日签到领星梦币 ${range || ''}`.trim());
+  }
+  async function refreshCheckin() {
+    if (!currentUser) { checkinBtn.style.display = 'none'; return; }
+    try {
+      const p = await api('/v1/points/me');
+      if (!p.can_checkin && !p.checked_in_today) { checkinBtn.style.display = 'none'; return; }
+      setCheckin(p.checked_in_today, p.checkin_range);
+      checkinBtn.style.display = 'inline-flex';
+    } catch { checkinBtn.style.display = 'none'; }
+  }
+  checkinBtn.addEventListener('click', async () => {
+    checkinBtn.disabled = true;
+    try {
+      const r = await api('/v1/points/checkin', { method: 'POST' });
+      coinBurst(checkinBtn, '+' + r.reward);
+      showToast((isEn ? 'Checked in! +' : '签到成功！+') + r.reward + (isEn ? ' coins' : ' 星梦币'), 'success');
+      setCheckin(true);
+    } catch (err) {
+      showToast(err.message || T.netErr, 'error');
+      refreshCheckin();
+    }
+  });
+  navLinks.appendChild(checkinBtn);
   navLinks.appendChild(bellBtn);
 
   const navBtn = document.createElement('button');
@@ -314,6 +349,7 @@
   function renderNav() {
     if (!currentUser) {
       bellBtn.style.display = 'none';
+      checkinBtn.style.display = 'none';
       navBtn.classList.remove('is-authed');
       navBtn.innerHTML = `<span>${esc(T.signIn)}</span>`;
       navBtn.setAttribute('aria-label', T.signIn);
@@ -321,6 +357,7 @@
     }
     bellBtn.style.display = 'inline-flex';
     refreshBell();
+    refreshCheckin();
     navBtn.classList.add('is-authed');
     const av = currentUser.avatar_url
       ? `<img src="${esc(currentUser.avatar_url)}" alt="">`
@@ -1465,6 +1502,7 @@
         try {
           const r = await api('/v1/points/checkin', { method: 'POST' });
           coinBurst(chkBtn, '+' + r.reward);
+          setCheckin(true);
           showMsg(msgEl, `签到成功！+${r.reward} 星梦币`, false);
           loadPoints();
         } catch (err) { showMsg(msgEl, err.message || T.netErr, true); loadPoints(); }
