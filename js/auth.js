@@ -1809,7 +1809,7 @@
         try {
           const res = await api('/v1/me', {
             method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ show_nsfw: nsfw }),
+            body: JSON.stringify({ show_nsfw: nsfw, nsfw_agree: nsfw && Boolean(dialog.querySelector('#sdt-nsfw-agree')?.checked) }),
           });
           currentUser = res.user;
           showMsg(msgEl, T.saved, false);
