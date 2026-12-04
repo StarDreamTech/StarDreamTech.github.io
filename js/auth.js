@@ -408,6 +408,19 @@
   };
   window.StarDreamAuth = Object.assign(window.StarDreamAuth || {}, { toast: showToast });
 
+  // 签到成功：从按钮上弹出一枚硬币和金额，只用 transform/opacity。
+  function coinBurst(anchor, text) {
+    if (!anchor || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = anchor.getBoundingClientRect();
+    const fx = document.createElement('div');
+    fx.className = 'sdt-coin-fx';
+    fx.style.left = (r.left + r.width / 2) + 'px';
+    fx.style.top = r.top + 'px';
+    fx.innerHTML = '<i class="sdt-coin-ico"></i><b>' + esc(text) + '</b>';
+    document.body.appendChild(fx);
+    setTimeout(() => fx.remove(), 1300);
+  }
+
   function showMsg(el, text, isErr) {
     if (el) {
       el.textContent = '';
@@ -1316,14 +1329,13 @@
             discEl.style.display = 'inline-flex';
             discEl.textContent = `会员消费 ${Math.round(p.member_discount * 100) / 10} 折`;
           }
-          if (!p.can_checkin) {
-            chkBtn.disabled = true;
-            chkBtn.textContent = 'Pro/Max 盲盒签到';
-            chkBtn.title = '开通星梦 Pro 或 Max 会员即可解锁每日盲盒签到（旧版老会员享折扣但不含签到）';
-          } else {
-            chkBtn.disabled = !!p.checked_in_today;
-            chkBtn.textContent = p.checked_in_today ? '✓ 今日已签到' : `盲盒签到 ${p.checkin_range || '0.08~0.30'}`;
-          }
+          const paid = p.vip_tier === 'pro_vip' || p.vip_tier === 'max_vip';
+          chkBtn.disabled = !!p.checked_in_today || !p.can_checkin;
+          chkBtn.classList.toggle('sdt-checkin-done', !!p.checked_in_today);
+          chkBtn.textContent = p.checked_in_today
+            ? '✓ 今日已签到'
+            : paid ? `盲盒签到 ${p.checkin_range || '0.08~0.30'}` : `每日签到 +${p.checkin_range || '0.01'}`;
+          chkBtn.title = paid ? '会员每日盲盒签到，随机拆出星梦币' : '每天签到领 0.01 星梦币；开通 Pro / Max 会员可升级为 0.08~0.50 盲盒签到';
           if (b && b.topup_packages) {
             const isFirst = !!b.is_first_topup;
             pkgGrid.innerHTML = b.topup_packages.map(pk => {
@@ -1397,7 +1409,8 @@
         chkBtn.disabled = true; showMsg(msgEl, '', false);
         try {
           const r = await api('/v1/points/checkin', { method: 'POST' });
-          showMsg(msgEl, `盲盒签到成功！拆出 +${r.reward} 星梦币`, false);
+          coinBurst(chkBtn, '+' + r.reward);
+          showMsg(msgEl, `签到成功！+${r.reward} 星梦币`, false);
           loadPoints();
         } catch (err) { showMsg(msgEl, err.message || T.netErr, true); loadPoints(); }
       });
