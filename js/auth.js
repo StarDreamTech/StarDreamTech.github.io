@@ -355,6 +355,61 @@
     return sdkLoadedPromise;
   }
 
+  // 异常流量防护：API 返回 429 CHALLENGE_REQUIRED 时弹出星锁人机验证，通过后自动重试原请求。
+  let guardPending = null;
+  function solveGuard() {
+    return new Promise(async (resolve, reject) => {
+      const dlg = document.createElement('dialog');
+      dlg.className = 'sdt-guard';
+      dlg.innerHTML = `<div class="sdt-guard-box"><b>${isEn ? 'Unusual traffic detected' : '检测到异常访问'}</b>
+        <p>${isEn ? 'Your network sent too many requests. Please complete a quick check to continue.' : '你所在网络的请求过于频繁，请完成一次人机验证后继续访问。'}</p>
+        <div id="sdt-guard-slot"></div><p class="sdt-guard-msg"></p></div>`;
+      document.body.appendChild(dlg);
+      try { dlg.showModal(); } catch { dlg.setAttribute('open', ''); }
+      const done = (ok, err) => { try { dlg.close(); } catch {} dlg.remove(); ok ? resolve(true) : reject(err || new Error(T.captchaFailed)); };
+      try {
+        const cap = await api('/v1/guard/session', { method: 'POST' });
+        await loadStarLockSDK(cap.sdk_url);
+        const w = window.StarLock.render('#sdt-guard-slot', {
+          siteKey: cap.site_key,
+          sessionTicket: cap.session_ticket,
+          displayMode: 'invisible',
+          onSuccess: async ({ token }) => {
+            try {
+              await api('/v1/guard/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ starlock_token: token }) });
+              done(true);
+            } catch (e) { done(false, e); }
+          },
+          onClose: () => done(false),
+          onError: () => done(false),
+          onExpire: () => done(false),
+        });
+        w.execute();
+      } catch (e) {
+        const m = dlg.querySelector('.sdt-guard-msg');
+        if (m) m.textContent = e.message || T.netErr;
+        setTimeout(() => done(false, e), 2500);
+      }
+    });
+  }
+  (function installGuardFetch() {
+    if (window.__sdtGuardFetch) return;
+    window.__sdtGuardFetch = true;
+    const orig = window.fetch.bind(window);
+    window.fetch = async function (input, init) {
+      const res = await orig(input, init);
+      if (res.status !== 429) return res;
+      const url = typeof input === 'string' ? input : (input && input.url) || '';
+      if (url.indexOf(API_BASE) !== 0 || url.indexOf('/v1/guard/') !== -1) return res;
+      let data = null;
+      try { data = await res.clone().json(); } catch { return res; }
+      if (!data || data.error_code !== 'CHALLENGE_REQUIRED') return res;
+      if (!guardPending) guardPending = solveGuard().finally(() => { guardPending = null; });
+      const ok = await guardPending.catch(() => false);
+      return ok ? orig(input, init) : res;
+    };
+  })();
+
   // Global reusable StarDream Toast (shared across all StarDream sites & services, top-layer safe above <dialog>)
   function getToastHost() {
     let host = document.getElementById('sdt-toast-host');
