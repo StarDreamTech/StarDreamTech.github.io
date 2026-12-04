@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261130">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
   <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);document.cookie='sdt-theme='+t+'; Domain=.stardreamfly.com; Path=/; Max-Age=31536000; SameSite=Lax; Secure';try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
   <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -66,24 +66,42 @@
     .md a{color:#8b73ff;text-decoration:underline}
     .back{display:inline-flex;align-items:center;gap:6px;margin-bottom:16px;color:var(--ink-2);font-size:13.5px;cursor:pointer}
     .back:hover{color:var(--ink)}
-    .promo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:22px 0 0}
-    @media (max-width:720px){.promo{grid-template-columns:1fr}}
+    .promo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:22px 0 0}
+    @media (max-width:860px){.promo{grid-template-columns:1fr}}
     .promo-slim{display:flex;align-items:center;gap:8px;min-width:0;min-height:36px;padding:6px 12px;border-radius:12px;border:1px solid var(--border);background:var(--chip-bg);color:var(--ink-2);font-size:13px}
     .promo-slim:hover{border-color:var(--card-hover-border);color:var(--ink)}
     .promo-slim b{flex:none;color:var(--ink);font-weight:650}
     .promo-slim em{min-width:0;overflow:hidden;font-style:normal;text-overflow:ellipsis;white-space:nowrap}
     .promo-kicker{flex:none;padding:1px 7px;border-radius:999px;background:rgba(139,115,255,.16);color:var(--ink);font-size:11px}
+    .cloud-materials{margin-top:10px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;color:var(--ink-2);font-size:13px}
+    .cloud-materials summary{cursor:pointer}
+    .cloud-materials-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+    .cloud-material-card{min-width:0;display:flex;flex-direction:column;gap:14px;padding:20px;border:1px solid rgba(15,23,42,.09);border-radius:16px;background:linear-gradient(132deg,#ffedd5,#fff7ed 48%,#fed7aa);box-shadow:inset 0 1px 0 #ffffffc7,0 8px 24px -16px #0f172a42;color:#0f172a}
+    .cloud-material-card.is-tencent{background:linear-gradient(132deg,#dbeafe,#eff6ff 48%,#a5d8ff)}
+    .cloud-material-brand{display:flex;align-items:center;gap:10px}
+    .cloud-material-brand img{display:block;box-sizing:content-box;width:30px;height:30px;padding:7px;border-radius:12px;background:#fff;object-fit:contain}
+    .cloud-material-brand strong{font-size:21px;letter-spacing:-.03em}
+    .cloud-material-brand i{margin-left:auto;font-style:normal}
+    .cloud-material-card p{margin:0;font-size:13px;line-height:1.8}
+    .cloud-material-card small{display:block;opacity:.78}
+    .cloud-material-cta{margin-top:auto;padding-top:12px;border-top:1px solid #0f172a14;font-size:12px;font-weight:650}
+    [data-theme="dark"] .cloud-material-card{color:#fff7ed;border-color:#ffffff25;background:linear-gradient(132deg,#431407,#7c2d12 52%,#422006)}
+    [data-theme="dark"] .cloud-material-card.is-tencent{color:#eff6ff;background:linear-gradient(132deg,#0c2448,#164e77 52%,#172554)}
+    [data-theme="dark"] .cloud-material-cta{border-top-color:#ffffff26}
+    .cloud-materials a:focus-visible{outline:2px solid var(--accent-global);outline-offset:3px}
+    @media(max-width:640px){.cloud-materials-grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
   <header class="sdt-bar">
     <nav class="sdt-links" aria-label="星梦">
       <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
-      <a data-sdt="news" href="https://stardreamfly.com/news/">AI 资讯</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
       <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
       <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
-      <a data-sdt="lock" href="https://lock.stardreamfly.com/console">星锁 Cloud</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
       <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
     </nav>
     <div class="nav-links sdt-tools">
       <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
@@ -98,7 +116,7 @@
     <p style="color:var(--ink-2)">正在加载星梦技术博客…</p>
   </main>
 
-  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261129"></script>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
   <script defer src="../js/auth.js?v=5"></script>
   <script>
   (() => {
@@ -220,7 +238,34 @@
             <b>RackNerd</b>
             <em>星梦启航就跑在这。1 GB 年付 15.98 美元起。</em>
           </a>
+          <a class="promo-slim" href="https://www.qg.net/?aff=698209" target="_blank" rel="noopener sponsored">
+            <span class="promo-kicker">代理 IP</span>
+            <b>青果网络</b>
+            <em>站长在用。企业级代理 IP，支持 6 小时免费试用。</em>
+          </a>
+          <a class="promo-slim" href="https://www.aliyun.com/minisite/goods?source=5176.29345612&amp;userCode=u8dpopon" target="_blank" rel="noopener noreferrer sponsored">
+            <span class="promo-kicker">云服务</span><b>阿里云</b><em>站长服务器在用 · 查看官方特惠 ↗</em>
+          </a>
+          <a class="promo-slim" href="https://cloud.tencent.com/act/cps/redirect?redirect=2446&amp;cps_key=56908f3c8fd371b0ac4e28de089e1100&amp;from=console" target="_blank" rel="noopener noreferrer sponsored">
+            <span class="promo-kicker">云服务</span><b>腾讯云</b><em>站长服务器在用 · 查看官方特惠 ↗</em>
+          </a>
         </aside>
+        <details class="cloud-materials">
+          <summary>站长在用的云服务器 · 查看推荐</summary>
+          <p>两家的服务器目前都在使用。推广链接；优惠及适用条件以官方页面为准。</p>
+          <div class="cloud-materials-grid">
+            <a class="cloud-material-card is-aliyun" href="https://www.aliyun.com/minisite/goods?source=5176.29345612&amp;userCode=u8dpopon" target="_blank" rel="noopener noreferrer sponsored">
+              <span class="cloud-material-brand"><img src="/imgs/support/logos/aliyun.png" alt="阿里云" width="30" height="30" loading="lazy" decoding="async"><strong>阿里云</strong><i aria-hidden="true">↗</i></span>
+              <p>云服务器 · 数据库 · 对象存储<small>站长目前仍有在用服务器</small></p>
+              <span class="cloud-material-cta">站长同款 · 查看官方活动 →</span>
+            </a>
+            <a class="cloud-material-card is-tencent" href="https://cloud.tencent.com/act/cps/redirect?redirect=2446&amp;cps_key=56908f3c8fd371b0ac4e28de089e1100&amp;from=console" target="_blank" rel="noopener noreferrer sponsored">
+              <span class="cloud-material-brand"><img src="/imgs/support/logos/tencent.png" alt="腾讯云" width="30" height="30" loading="lazy" decoding="async"><strong>腾讯云</strong><i aria-hidden="true">↗</i></span>
+              <p>云服务器 · 存储 · 云上开发<small>站长目前仍有在用服务器</small></p>
+              <span class="cloud-material-cta">站长同款 · 查看官方活动 →</span>
+            </a>
+          </div>
+        </details>
       `;
 
       document.getElementById('blog-search-form').onsubmit = e => {
