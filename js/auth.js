@@ -358,6 +358,7 @@
     bellBtn.style.display = 'inline-flex';
     refreshBell();
     refreshCheckin();
+    payPoll.resume();
     navBtn.classList.add('is-authed');
     const av = currentUser.avatar_url
       ? `<img src="${esc(currentUser.avatar_url)}" alt="">`
@@ -512,6 +513,39 @@
     document.body.appendChild(fx);
     setTimeout(() => fx.remove(), 1300);
   }
+
+  // 充值到账轮询：打开收银台后每 5 秒查一次，最多 5 分钟。
+  // 截止时间存 localStorage，关掉弹窗、刷新页面后仍会继续，直到到账或超时。
+  const payPoll = (() => {
+    const KEY = 'sdt_pay_poll_until';
+    let timer = null, busy = false, view = null;
+    const until = () => { try { return Number(localStorage.getItem(KEY)) || 0; } catch (_) { return 0; } };
+    const setUntil = (v) => { try { v ? localStorage.setItem(KEY, String(v)) : localStorage.removeItem(KEY); } catch (_) {} };
+    const active = () => until() > Date.now();
+    const paint = () => { if (view) view.render(active() && !!timer); };
+    function stop() { if (timer) clearInterval(timer); timer = null; setUntil(0); paint(); }
+    async function tick() {
+      if (!active()) { stop(); return; }
+      if (busy || document.hidden) return;
+      busy = true;
+      try {
+        const r = await api('/v1/billing/topup/sync', { method: 'POST' });
+        if (r && r.credited_coins > 0) {
+          stop();
+          if (view) view.credited(r);
+          try { refreshBell(); } catch (_) {}
+        }
+      } catch (_) { /* 网络抖动，下一轮再试 */ }
+      finally { busy = false; }
+    }
+    function run() { if (!timer && active()) { timer = setInterval(tick, 5000); tick(); } paint(); }
+    return {
+      start() { setUntil(Date.now() + 5 * 60 * 1000); run(); },
+      resume: run,
+      stop,
+      bind(v) { view = v; run(); },
+    };
+  })();
 
   function showMsg(el, text, isErr) {
     if (el) {
@@ -1450,7 +1484,8 @@
                     body: JSON.stringify({ sku: btn.dataset.topupSku, return_url: location.href }),
                   });
                   if (res.checkout_url) window.open(res.checkout_url, '_blank', 'noopener');
-                  showMsg(msgEl, '已打开支付宝收银台，支付完成后点「同步充值到账」或等待自动到账。', false);
+                  showMsg(msgEl, '已打开支付宝收银台，支付完成后会自动到账（5 分钟内每 5 秒检查一次），也可以点「同步充值到账」。', false);
+                  startPayPoll();
                 } catch (err) {
                   showMsg(msgEl, err.message || '创建订单失败', true);
                 } finally { btn.disabled = false; }
@@ -1506,6 +1541,22 @@
           showMsg(msgEl, `签到成功！+${r.reward} 星梦币`, false);
           loadPoints();
         } catch (err) { showMsg(msgEl, err.message || T.netErr, true); loadPoints(); }
+      });
+      // 自动轮询在模块级运行（见 payPoll），这里只负责把状态画到当前弹窗上。
+      const startPayPoll = () => payPoll.start();
+      payPoll.bind({
+        render(active) {
+          if (!document.body.contains(syncBtn)) return;
+          syncBtn.classList.toggle('sdt-polling', active);
+          syncBtn.innerHTML = active
+            ? '<span class="sdt-spin" aria-hidden="true"></span>正在等待到账…'
+            : '同步充值到账';
+        },
+        credited(r) {
+          if (!document.body.contains(syncBtn)) return;
+          showMsg(msgEl, `充值已到账！入账 ${r.credited_coins} 星梦币（含加赠 ${r.bonus_display || '0.00'}）`, false);
+          loadPoints();
+        },
       });
       syncBtn.addEventListener('click', async () => {
         syncBtn.disabled = true; showMsg(msgEl, '正在同步支付宝到账状态…', false);

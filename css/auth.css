@@ -607,3 +607,8 @@ dialog.sdt-auth-dialog.is-wide{width:min(680px,calc(100vw - 28px))}
 .sdt-checkin-pill.is-done{border-color:var(--sdt-border);background:var(--sdt-glass);color:var(--sdt-ink2);cursor:default}
 .sdt-checkin-pill.is-done svg{color:#10b981}
 @media (max-width:640px){.sdt-checkin-pill span{display:none}.sdt-checkin-pill{width:36px;padding:0;justify-content:center}}
+
+.sdt-btn.sdt-polling{gap:7px;color:var(--sdt-accent,#4f46e5);border-color:currentColor;pointer-events:auto}
+.sdt-spin{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sdt-spin .7s linear infinite;vertical-align:-2px}
+@keyframes sdt-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sdt-spin{animation-duration:2s}}
