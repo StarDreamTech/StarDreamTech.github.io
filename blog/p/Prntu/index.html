@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>代码写的垃圾是会被打的 · 星梦技术博客</title>
+  <meta name="description" content="前言 最近也是感受到了语言的魅力，所以说这个标题也不算标题党，因为说会被打又没说哪一天会被打，谁会被打，…">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/Prntu/">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="代码写的垃圾是会被打的 · 星梦技术博客">
+  <meta property="og:description" content="前言 最近也是感受到了语言的魅力，所以说这个标题也不算标题党，因为说会被打又没说哪一天会被打，谁会被打，…">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/Prntu/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=5" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"代码写的垃圾是会被打的","description":"前言 最近也是感受到了语言的魅力，所以说这个标题也不算标题党，因为说会被打又没说哪一天会被打，谁会被打，…","datePublished":"2025-03-30T16:22:13.159379Z","dateModified":"2025-03-30T20:49:07.974897Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/Prntu/"},"url":"https://stardreamfly.com/blog/p/Prntu/"}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>代码写的垃圾是会被打的</h1>
+      <div class="article-meta">
+        <span>发布于 2025-03-31</span>
+        <span>阅读 7</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
+        
+      </div>
+      <div class="md"><p><img src="https://cdn.nlark.com/yuque/0/2025/png/38536969/1743254545903-cb5f9eef-c5f9-428a-845e-751894b2672e.png" alt="" loading="lazy" decoding="async"></p><h2>前言</h2><p>最近也是感受到了语言的魅力，所以说这个标题也不算标题党，因为说会被打又没说哪一天会被打，谁会被打，地球上这么多人总有人会被打的，就像我说24小时内更新，有没有说哪一天的24小时内会更新。</p><p>好了言归正传，这一集我们就来探讨下如何将代码写好，具体的内容呢都是我的个人观点和实践，大家有更好的思路也可以在评论区分享出来。</p><p>我的粉丝肯定很多类型，比如说前端，python后端，爬虫，以及不是程序员的群体。python和爬虫我觉得应该占大部分，然后爬虫的话其实又分为很多种类，比如说自动化的，逆向的，通用爬虫的，爬虫系统的很多种，不像后端一样，写接口计算这些比较专一，现有的规范也比较多。爬虫有的工作比较专，只负责逆向接口，可能就是把接口逆向出来，提供一个接口给后端调用或者是自己持续采集存到数据库就可以了，有的爬虫是很多零散的小任务，自动化翻几页数据存到json里excel就可以了，还有的爬虫是做通用爬虫，做成一个特定需求的系统。但其实写的还是python代码，做的事团队协作的事情，是编程的话，有很多思想和规范都是共通的。</p><p>所以我们这集来看看python和数据采集怎么把代码写好点吗？其实是写代码，我觉得都是需要遵守规范的，可以去github找自己对应语言的规范。</p><p>google搜索：<a href="https://zh-google-styleguide.readthedocs.io/en/latest/contents.html" target="_blank" rel="noopener nofollow">内容目录 — Google 开源项目风格指南</a></p><p>github搜索：<a href="https://github.com/search?q=python%E4%BB%A3%E7%A0%81%E8%A7%84%E8%8C%83&amp;type=repositories" target="_blank" rel="noopener nofollow">https://github.com/search?q=python%E4%BB%A3%E7%A0%81%E8%A7%84%E8%8C%83&amp;type=repositories</a></p><p>下面就分享一点我的浅浅的认知，上面两个文档我还没来得及看：</p><p>写过三遍以上的函数，自已一直去旧项目里copy的代码，思考可不可以封装成工具库，或者写笔记里下次使用复制粘贴更方便。</p><p>针对性学习，每个小知识点都搜教程学学，最重要的是知行合一，在平时的开发中使用到，给自己定好规范，慢慢拓展。这样在后面融合团队的时候不至于手忙脚乱。比如说：markdown，git操作，这些都是程序员的基本功。</p><p>平时写代码也要写好函数注释，养成用工具对代码进行格式化。</p><p>不要总觉得这个没必要那个没必要，编程水平不是一朝一夕就变强了，就是从细节一点点改进，只有一点点思考怎么把代码写好，后面才会真的写好。</p><p>个人技能：</p><ul><li>markdown【readme/笔记】</li></ul><p>团队规范：</p><ul><li>git，【github】【学git的网站】</li></ul><p>python代码规范：</p><ul><li>requirements.txt（不写这个的话，用哪些三方库和对应的版本不知道有时候很难把项目跑起来）</li><li>black</li><li>flake8，pylint</li><li>pre-commit</li></ul><pre><code class="lang-">black 文件名
+将当前路径所有文件格式化
+black .
+flake8 .
+pylint .
+</code></pre><p>爬虫：</p><ul><li>scrapy，scrapy中间件</li><li>Selenium，DrissionPage</li><li>xpath/bs4</li></ul><p>后端：</p><ul><li>docker</li><li>redis，mysql，ElasticSearch</li><li>linux【基础命令】</li><li>fastapi【简单轻便高性能主流】</li></ul><h2>大神：</h2><blockquote>gpt,我是一名python开发+数据采集工程师，因为代码写的很垃圾没有规范而被同事打了，请问我该如何写出好的python代码，如何养成习惯，会使用哪些工具或者规范</blockquote><p>被“打”可还行 😂，不过确实写出规范、可读性强的 Python 代码很重要，不然不仅自己后期维护痛苦，团队协作时也容易出问题。以下是一些建议，帮助你提高代码质量和养成好习惯：</p><p>---</p><h2><strong>1. 遵循编码规范（PEP 8）</strong></h2><p>Python 社区的编码风格指南是 <a href="https://peps.python.org/pep-0008/" target="_blank" rel="noopener nofollow">PEP 8</a>，你可以使用 <code>flake8</code>、<code>black</code>、<code>pylint</code> 等工具来检查并格式化代码。例如：</p><pre><code class="lang-shell">pip install black flake8 pylint
+black your_code.py  # 自动格式化代码
+flake8 your_code.py  # 检查代码规范
+pylint your_code.py  # 提供详细的代码质量评分
+</code></pre><h2><strong>2. 代码结构清晰，模块化开发</strong></h2><ul><li><strong>避免写超长函数</strong>，一般一个函数不超过 20~30 行。</li><li><strong>拆分代码到不同模块</strong>，每个模块完成单一功能，使用 <code>import</code> 组织代码。</li><li><strong>封装复用代码</strong>，避免重复代码 (<code>DRY - Don&#39;t Repeat Yourself</code>)。</li></ul><h2><strong>3. 使用类型注解</strong></h2><p>Python 3.5+ 支持类型注解，可以提高可读性，也能让 IDE 提示类型错误：</p><pre><code class="lang-python">def add_numbers(a: int, b: int) -&gt; int:
+    return a + b
+</code></pre><p>你可以使用 <code>mypy</code> 来静态检查类型：</p><pre><code class="lang-shell">pip install mypy
+mypy your_code.py  # 检查类型错误
+</code></pre><h2><strong>4. 代码风格和格式化</strong></h2><p>使用 <code>black</code> 进行代码格式化，或者在 VSCode/PyCharm 里开启自动格式化：</p><pre><code class="lang-shell">black your_code.py
+</code></pre><p>这能确保代码格式统一，减少团队争论。</p><h2><strong>5. 养成良好的命名习惯</strong></h2><ul><li><strong>变量、函数、类命名</strong> 遵循 <strong>小驼峰、下划线、大驼峰</strong> 规则：</li></ul><p>  - 变量 &amp; 函数：<code>snake_case</code></p><p>  - 类名：<code>PascalCase</code></p><p>  - 常量：<code>UPPER_CASE</code></p><ul><li>避免 <code>a, b, c</code> 这种没意义的变量名，尽量用描述性的命名：</li></ul><pre><code class="lang-python">bad: def cal(a, b): return a + b
+good: def calculate_sum(x: int, y: int) -&gt; int: return x + y
+</code></pre><h2><strong>6. 使用 </strong><code>logging</code><strong> 代替 </strong><code>print</code></h2><p>调试和日志记录时，<code>print</code> 过多会导致日志混乱，应该使用 <code>logging</code>：</p><pre><code class="lang-python">import logging
+logging.basicConfig(level=logging.INFO)
+logging.info(&quot;This is an info message&quot;)
+</code></pre><h2><strong>7. 使用 </strong><code>venv</code><strong> 或 </strong><code>conda</code><strong> 管理依赖</strong></h2><p>每个项目都应该有自己的虚拟环境，避免依赖冲突：</p><pre><code class="lang-shell">python -m venv venv
+source venv/bin/activate  # macOS/Linux
+venv\Scripts\activate  # Windows
+pip install -r requirements.txt
+</code></pre><h2><strong>8. 写单元测试</strong></h2><p>测试能保证代码稳定性，使用 <code>pytest</code> 进行单元测试：</p><pre><code class="lang-python">import pytest
+
+def add(a, b):
+    return a + b
+
+def test_add():
+    assert add(2, 3) == 5
+
+pytest.main()
+</code></pre><h2><strong>9. 代码审查和 CI/CD</strong></h2><p>可以使用 <strong>Git Hooks</strong> 或 <strong>CI/CD</strong> 工具（如 GitHub Actions, GitLab CI, Jenkins）自动检查代码风格和测试，防止不合格代码进入主分支。</p><h2><strong>10. 养成阅读优秀代码的习惯</strong></h2><p>看看开源项目，如：</p><ul><li><code>requests</code> (网络请求库)</li><li><code>pandas</code> (数据分析库)</li><li><code>scrapy</code> (爬虫框架)</li></ul><p>阅读优秀代码，模仿并改进自己的代码风格。</p><p>---</p><h3><strong>总结：如何养成习惯？</strong></h3><p>1. <strong>使用工具</strong>（<code>flake8</code>、<code>black</code>、<code>pylint</code>、<code>mypy</code>）。</p><p>2. <strong>写代码时有意识地遵守 PEP 8 规范</strong>。</p><p>3. <strong>多看优秀代码，并对比自己代码改进</strong>。</p><p>4. <strong>在团队里进行 Code Review</strong>，互相监督提高。</p><p>5. <strong>强制自己写注释和文档</strong>，让自己以后看得懂。</p><p>---</p><p>试试这些方法，坚持几个月，你的代码质量肯定会大幅提升 💪！如果有什么具体的问题，欢迎交流~</p><p>##</p></div>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
+  
+</body>
+</html>

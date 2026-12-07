@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P24-图片浏览，可以放大缩小拖拽 · 星梦技术博客</title>
+  <meta name="description" content="python import sys from PyQt6.QtWidgets import QApplication, QGraphicsView, QGraphicsScene, QGraphicsPixmapItem, QMainWindow from PyQt6.QtCore impor…">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/o07CL/">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="P24-图片浏览，可以放大缩小拖拽 · 星梦技术博客">
+  <meta property="og:description" content="python import sys from PyQt6.QtWidgets import QApplication, QGraphicsView, QGraphicsScene, QGraphicsPixmapItem, QMainWindow from PyQt6.QtCore impor…">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/o07CL/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=5" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"P24-图片浏览，可以放大缩小拖拽","description":"python import sys from PyQt6.QtWidgets import QApplication, QGraphicsView, QGraphicsScene, QGraphicsPixmapItem, QMainWindow from PyQt6.QtCore impor…","datePublished":"2024-12-20T21:42:18.363567Z","dateModified":"2026-12-05T16:39:34.078009Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/o07CL/"},"url":"https://stardreamfly.com/blog/p/o07CL/","about":[{"@type":"Thing","name":"PyQt6实战开发之旅-合集"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>P24-图片浏览，可以放大缩小拖拽</h1>
+      <div class="article-meta">
+        <span>发布于 2024-12-21</span>
+        <span>阅读 5</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">PyQt6实战开发之旅-合集</span>
+      </div>
+      <div class="md"><pre><code class="lang-python">import sys
+from PyQt6.QtWidgets import QApplication, QGraphicsView, QGraphicsScene, QGraphicsPixmapItem, QMainWindow
+from PyQt6.QtCore import Qt, QPointF
+from PyQt6.QtGui import QPixmap, QWheelEvent, QPainter
+
+
+class ImageViewer(QMainWindow):
+    def __init__(self):
+        super().__init__()
+
+        self.initUI()
+
+    def initUI(self):
+        self.setGeometry(100, 100, 800, 600)
+        self.setWindowTitle(&#39;Image Viewer&#39;)
+
+        self.scene = QGraphicsScene(self)
+        self.view = GraphicsView(self.scene, self)
+        self.setCentralWidget(self.view)
+
+        # Load an example image
+        image_path = &#39;letter.png&#39;  # Replace with the actual path to your image
+        pixmap = QPixmap(image_path)
+        item = QGraphicsPixmapItem(pixmap)
+        self.scene.addItem(item)
+
+        self.show()
+
+
+class GraphicsView(QGraphicsView):
+    def __init__(self, scene, parent):
+        super().__init__(scene, parent)
+        self.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+        self.setStyleSheet(&#39;GraphicsView{background-color:#FDF6E3;}&#39;)
+
+        self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)  # Enable hand-drag mode
+
+    def wheelEvent(self, event: QWheelEvent):
+        modifiers = event.modifiers()
+        if modifiers == Qt.KeyboardModifier.ControlModifier:
+            # Zoom only if Ctrl key is pressed
+            factor = 1.2  # Zoom factor
+            if event.angleDelta().y() &lt; 0:
+                factor = 1.0 / factor  # Zoom out for a negative wheel event
+
+            self.scale(factor, factor)
+
+def main():
+    app = QApplication(sys.argv)
+    viewer = ImageViewer()
+    sys.exit(app.exec())
+
+
+if __name__ == &#39;__main__&#39;:
+    main()
+</code></pre></div>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
+  
+</body>
+</html>

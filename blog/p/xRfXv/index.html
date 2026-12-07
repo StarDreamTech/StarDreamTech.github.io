@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P16-最小化窗口到托盘，右键菜单，窗口恢复 · 星梦技术博客</title>
+  <meta name="description" content="python import sys from PyQt6.QtWidgets import QApplication, QMainWindow, QSystemTrayIcon, QMenu from PyQt6.QtGui import QIcon, QAction class MyWind…">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/xRfXv/">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="P16-最小化窗口到托盘，右键菜单，窗口恢复 · 星梦技术博客">
+  <meta property="og:description" content="python import sys from PyQt6.QtWidgets import QApplication, QMainWindow, QSystemTrayIcon, QMenu from PyQt6.QtGui import QIcon, QAction class MyWind…">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/xRfXv/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=5" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"P16-最小化窗口到托盘，右键菜单，窗口恢复","description":"python import sys from PyQt6.QtWidgets import QApplication, QMainWindow, QSystemTrayIcon, QMenu from PyQt6.QtGui import QIcon, QAction class MyWind…","datePublished":"2024-12-20T21:39:17.646628Z","dateModified":"2026-12-05T16:39:32.519596Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/xRfXv/"},"url":"https://stardreamfly.com/blog/p/xRfXv/"}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>P16-最小化窗口到托盘，右键菜单，窗口恢复</h1>
+      <div class="article-meta">
+        <span>发布于 2024-12-21</span>
+        <span>阅读 5</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
+        
+      </div>
+      <div class="md"><pre><code class="lang-python">import sys
+from PyQt6.QtWidgets import QApplication, QMainWindow, QSystemTrayIcon, QMenu
+from PyQt6.QtGui import QIcon, QAction
+
+class MyWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+
+        self.initUI()
+
+    def initUI(self):
+        self.setWindowTitle(&#39;PyQt6 托盘示例&#39;)
+        self.setWindowIcon(QIcon(&#39;logo.png&#39;))
+        self.setGeometry(300, 300, 300, 200)
+
+        # 创建系统托盘图标
+        self.tray_icon = QSystemTrayIcon(self)
+        self.tray_icon.setIcon(QIcon(&#39;logo.png&#39;))
+        # 创建托盘图标菜单
+        tray_menu = QMenu(self)
+        action1 = tray_menu.addAction(&#39;设置一&#39;)
+        action2 = tray_menu.addAction(&#39;设置二&#39;)
+        tray_menu.addSeparator()
+        action3 = tray_menu.addAction(&#39;打开主面板(未实现)&#39;)
+        tray_menu.addSeparator()
+        restore_action = QAction(QIcon(&#39;./assets/imgs/icons/recover.svg&#39;),&#39;还原&#39;, self)
+        restore_action.triggered.connect(self.showNormal)
+        exit_action = QAction(QIcon(&#39;./assets/imgs/icons/quit.svg&#39;),&#39;退出&#39;, self)
+        exit_action.triggered.connect(app.quit)
+
+        tray_menu.addAction(restore_action)
+        tray_menu.addAction(exit_action)
+
+        self.tray_icon.setContextMenu(tray_menu)
+        # 托盘图标点击事件
+        self.tray_icon.activated.connect(self.tray_icon_activated)
+        self.tray_icon.show()
+        
+        # self.tray_icon.showMessage(&quot;托盘图标示例&quot;, &quot;程序已最小化到托盘&quot;)
+
+
+    def tray_icon_activated(self, reason):
+        if reason == QSystemTrayIcon.ActivationReason.Trigger:
+            if self.isHidden():
+                self.showNormal()
+                self.raise_()
+
+
+    def closeEvent(self, event):
+        # 重写窗口关闭事件，实现最小化到托盘
+        event.ignore()
+        self.hide()
+
+if __name__ == &#39;__main__&#39;:
+    app = QApplication(sys.argv)
+    window = MyWindow()
+    window.show()
+    sys.exit(app.exec())
+</code></pre></div>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
+  
+</body>
+</html>

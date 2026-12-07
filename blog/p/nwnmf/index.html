@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>用Python手搓限流类-支持同步与异步，内存或者redis · 星梦技术博客</title>
+  <meta name="description" content="场景 + 提供服务时对于用户限流，发送请求时对请求限流 功能 + 支持同步和异步 + 支持内存或者redis + 传入限流配置和用户唯一标识符（10/60或者10/m） + 返回一个元组 (result, info)： - result：布尔值，表示请求是否被允许。 - info：如果允许，返…">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/nwnmf/">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="用Python手搓限流类-支持同步与异步，内存或者redis · 星梦技术博客">
+  <meta property="og:description" content="场景 + 提供服务时对于用户限流，发送请求时对请求限流 功能 + 支持同步和异步 + 支持内存或者redis + 传入限流配置和用户唯一标识符（10/60或者10/m） + 返回一个元组 (result, info)： - result：布尔值，表示请求是否被允许。 - info：如果允许，返…">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/nwnmf/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=5" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"用Python手搓限流类-支持同步与异步，内存或者redis","description":"场景 + 提供服务时对于用户限流，发送请求时对请求限流 功能 + 支持同步和异步 + 支持内存或者redis + 传入限流配置和用户唯一标识符（10/60或者10/m） + 返回一个元组 (result, info)： - result：布尔值，表示请求是否被允许。 - info：如果允许，返…","datePublished":"2025-03-10T22:55:19.214908Z","dateModified":"2026-12-05T16:39:36.883536Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/nwnmf/"},"url":"https://stardreamfly.com/blog/p/nwnmf/"}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>用Python手搓限流类-支持同步与异步，内存或者redis</h1>
+      <div class="article-meta">
+        <span>发布于 2025-03-11</span>
+        <span>阅读 9</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
+        
+      </div>
+      <div class="md"><h2>场景</h2><ul><li>提供服务时对于用户限流，发送请求时对请求限流</li></ul><h2>功能</h2><ul><li>支持同步和异步</li><li>支持内存或者redis</li><li>传入限流配置和用户唯一标识符（10/60或者10/m）</li><li>返回一个元组 <code>(result, info)</code>：</li></ul><p>  - <code>result</code>：布尔值，表示请求是否被允许。</p><p>  - <code>info</code>：如果允许，返回剩余请求次数；如果拒绝，返回需等待的秒数。</p><pre><code class="lang-python">{
+    &quot;user1&quot;:[time1,time2,time3]
+}
+</code></pre><h2>限流器-源码及介绍</h2><p>是的，我完全理解你的需求：不仅键（例如 <code>user_id</code>）是在调用方法时传入的，而且速率（限流规则，例如每秒允许的请求数）也是在方法调用时动态传入的。这种设计非常灵活，可以在运行时为不同的用户或资源设置不同的限流规则，而无需提前定义固定的规则。下面我将详细解释如何实现这一点，并提供一个完整的解决方案。</p><p>---</p><h3>实现思路</h3><p>为了满足“键和速率都动态传入”的需求，我们需要设计一个限流器，能够在每次调用时根据传入的 <code>user_id</code> 和 <code>rate</code> 参数执行以下操作：</p><p>1. <strong>动态处理键和速率</strong>：</p><p>   - <code>user_id</code> 作为标识符，用于区分不同的用户或资源。</p><p>   - <code>rate</code> 表示限流规则，例如 <code>&quot;5/10&quot;</code>（10秒内允许5次请求）或 <code>&quot;100/m&quot;</code>（每分钟允许100次请求），需要在调用时解析。</p><p>2. <strong>存储限流状态</strong>：</p><p>   - <strong>内存存储</strong>：使用一个字典来保存每个 <code>user_id</code> 的限流状态，包括请求记录和对应的限流规则。</p><p>   - <strong>Redis 存储</strong>：在 Redis 中保存请求时间戳，同时在内存中维护每个 <code>user_id</code> 的限流规则。</p><p>3. <strong>支持多种场景</strong>：</p><p>   - 提供同步和异步方法，适用于单线程和并发环境。</p><p>   - 使用滑动窗口算法，根据动态传入的 <code>rate</code> 判断是否允许请求。</p><p>4. <strong>返回值</strong>：</p><p>   - 返回一个元组 <code>(result, info)</code>：</p><p>     * <code>result</code>：布尔值，表示请求是否被允许。</p><p>     * <code>info</code>：如果允许，返回剩余请求次数；如果拒绝，返回需等待的秒数。</p><p>---</p><h3>代码实现</h3><p>以下是一个完整的实现，支持动态传入键和速率，支持内存和 Redis 存储，以及同步和异步调用：</p><pre><code class="lang-python">import time
+from collections import deque
+from redis import Redis
+import asyncio
+from redis.asyncio import Redis as AsyncRedis  # 异步 Redis 客户端
+
+
+def parse_rate(rate):
+    &quot;&quot;&quot;解析限流规则，例如 &#39;5/10&#39; 或 &#39;100/m&#39;&quot;&quot;&quot;
+    if rate is None:
+        return None, None
+    num, period = rate.split(&#39;/&#39;)
+    num_requests = int(num)
+    if period.isdigit():
+        duration = int(period)
+    else:
+        duration = {&#39;s&#39;: 1, &#39;m&#39;: 60, &#39;h&#39;: 3600, &#39;d&#39;: 86400}[period[0]]
+    return num_requests, duration
+
+
+class MemoryRateLimiter:
+    &quot;&quot;&quot;基于内存的同步限流类&quot;&quot;&quot;
+
+    def __init__(self):
+        self.limits = {}
+
+    def allow_request(self, user_key, rate):
+        now = time.time() * 1000
+        num_requests, duration = parse_rate(rate)
+        if num_requests is None:
+            return True,9999999
+        if user_key not in self.limits:
+            self.limits[user_key] = (num_requests, duration, deque())
+        else:
+            self.limits[user_key] = (num_requests, duration, self.limits[user_key][2])
+        num_requests, duration, requests = self.limits[user_key]
+        window_start = now - duration * 1000
+        while requests and requests[0] &lt; window_start:
+            requests.popleft()
+        if len(requests) &lt; num_requests:
+            requests.append(now)
+            remaining = num_requests - len(requests)
+            return True, remaining
+        else:
+            wait_time = (requests[0] + duration * 1000 - now) / 1000
+            return False, wait_time
+
+
+class AsyncMemoryRateLimiter:
+    &quot;&quot;&quot;基于内存的异步限流类&quot;&quot;&quot;
+
+    def __init__(self):
+        self.limits = {}
+        self.lock = asyncio.Lock()
+
+    async def async_allow_request(self, user_key, rate):
+        async with self.lock:
+            now = time.time() * 1000
+            num_requests, duration = parse_rate(rate)
+            if num_requests is None:
+                return True, 9999999
+            if user_key not in self.limits:
+                self.limits[user_key] = (num_requests, duration, deque())
+            else:
+                self.limits[user_key] = (num_requests, duration, self.limits[user_key][2])
+            num_requests, duration, requests = self.limits[user_key]
+            window_start = now - duration * 1000
+            while requests and requests[0] &lt; window_start:
+                requests.popleft()
+            if len(requests) &lt; num_requests:
+                requests.append(now)
+                remaining = num_requests - len(requests)
+                return True, remaining
+            else:
+                wait_time = (requests[0] + duration * 1000 - now) / 1000
+                return False, wait_time
+
+
+class RedisRateLimiter:
+    &quot;&quot;&quot;基于 Redis 的同步限流类&quot;&quot;&quot;
+
+    def __init__(self, redis_conn):
+        self.redis = redis_conn
+        self.limits = {}
+
+    def allow_request(self, user_key, rate):
+        key = f&quot;rate_limiter:{user_key}&quot;
+        now = time.time() * 1000
+        num_requests, duration = parse_rate(rate)
+        if num_requests is None:
+            return True,9999999
+        self.limits[user_key] = (num_requests, duration)
+        window_start = now - duration * 1000
+        self.redis.zremrangebyscore(key, &#39;-inf&#39;, window_start)
+        count = self.redis.zcard(key)
+        if count &lt; num_requests:
+            self.redis.zadd(key, {now: now})
+            remaining = num_requests - count - 1
+            return True, remaining
+        else:
+            earliest = self.redis.zrange(key, 0, 0, withscores=True)[0][1]
+            wait_time = (earliest + duration * 1000 - now) / 1000
+            return False, wait_time
+
+
+class AsyncRedisRateLimiter:
+    &quot;&quot;&quot;基于 Redis 的异步限流类&quot;&quot;&quot;
+
+    def __init__(self, redis_conn):
+        self.redis = redis_conn
+        self.limits = {}
+        self.lock = asyncio.Lock()
+
+    async def async_allow_request(self, user_key, rate):
+        async with self.lock:
+            key = f&quot;rate_limiter:{user_key}&quot;
+            now = time.time() * 1000
+            num_requests, duration = parse_rate(rate)
+            if num_requests is None:
+                return True, 9999999
+            self.limits[user_key] = (num_requests, duration)
+            window_start = now - duration * 1000
+            await self.redis.zremrangebyscore(key, &#39;-inf&#39;, window_start)
+            count = await self.redis.zcard(key)
+            if count &lt; num_requests:
+                await self.redis.zadd(key, {now: now})
+                remaining = num_requests - count - 1
+                return True, remaining
+            else:
+                earliest = (await self.redis.zrange(key, 0, 0, withscores=True))[0][1]
+                wait_time = (earliest + duration * 1000 - now) / 1000
+                return False, wait_time
+
+
+class RateLimiter:
+    &quot;&quot;&quot;统一限流类，支持动态键和速率&quot;&quot;&quot;
+
+    def __init__(self, storage=&#39;memory&#39;, redis_conn=None, is_async=False):
+        self.is_async = is_async
+        if storage == &#39;memory&#39;:
+            self.limiter = AsyncMemoryRateLimiter() if is_async else MemoryRateLimiter()
+        elif storage == &#39;redis&#39;:
+            if redis_conn is None:
+                raise ValueError(&quot;Redis 连接对象不能为空&quot;)
+            self.limiter = AsyncRedisRateLimiter(redis_conn) if is_async else RedisRateLimiter(redis_conn)
+        else:
+            raise ValueError(&quot;存储类型无效&quot;)
+
+    def allow_request(self, user_key, rate):
+        if self.is_async:
+            raise RuntimeError(&quot;异步模式请使用 async_allow_request&quot;)
+        return self.limiter.allow_request(user_key, rate)
+
+    async def async_allow_request(self, user_key, rate):
+        if not self.is_async:
+            raise RuntimeError(&quot;同步模式请使用 allow_request&quot;)
+        return await self.limiter.async_allow_request(user_key, rate)
+
+</code></pre><p>---</p><h3>使用示例</h3><h4>1. 同步内存限流</h4><pre><code class="lang-python">from utils.rate_limiter import RateLimiter
+limiter = RateLimiter(storage=&#39;memory&#39;)
+result, info = limiter.allow_request(&quot;user1&quot;, &quot;5/10&quot;)  # 10秒内5次
+if result:
+    print(f&quot;请求通过，剩余次数: {info}&quot;)
+else:
+    print(f&quot;请求被限流，需等待: {info} 秒&quot;)
+</code></pre><h4>2. 异步内存限流</h4><pre><code class="lang-python">from utils.rate_limiter import RateLimiter
+import asyncio
+limiter = RateLimiter(storage=&#39;memory&#39;, is_async=True)
+async def test():
+    result, info = await limiter.async_allow_request(&quot;user1&quot;, &quot;5/10&quot;)
+    if result:
+        print(f&quot;请求通过，剩余次数: {info}&quot;)
+    else:
+        print(f&quot;请求被限流，需等待: {info} 秒&quot;)
+asyncio.run(test())
+</code></pre><h4>3. 同步 Redis 限流</h4><pre><code class="lang-python">from utils.rate_limiter import RateLimiter
+from redis import Redis
+
+redis_conn = Redis.from_url(&#39;redis://:TyMngUY81h@q85NL6EA@IMKLnP@localhost:6379/0&#39;)
+
+limiter = RateLimiter(storage=&#39;redis&#39;, redis_conn=redis_conn)
+result, info = limiter.allow_request(&quot;user1&quot;, &quot;5/10&quot;)
+if result:
+    print(f&quot;请求通过，剩余次数: {info}&quot;)
+else:
+    print(f&quot;请求被限流，需等待: {info} 秒&quot;)
+
+</code></pre><h4>4. 异步 Redis 限流</h4><pre><code class="lang-python">from utils.rate_limiter import RateLimiter
+import asyncio
+from redis.asyncio import Redis as AsyncRedis
+
+
+async def demo():
+    redis_conn = AsyncRedis.from_url(&#39;redis://:TyMngUY81h@q85NL6EA@IMKLnP@localhost:6379/0&#39;)
+    limiter = RateLimiter(storage=&#39;redis&#39;, redis_conn=redis_conn, is_async=True)
+    result, info = await limiter.async_allow_request(&quot;user1&quot;, &quot;5/10&quot;)
+    if result:
+        print(f&quot;请求通过，剩余次数: {info}&quot;)
+    else:
+        print(f&quot;请求被限流，需等待: {info} 秒&quot;)
+
+
+asyncio.run(demo())
+</code></pre><p>---</p><h3>实现特点</h3><p>1. <strong>动态性</strong>：</p><p>   - 每次调用方法时，<code>user_id</code> 和 <code>rate</code> 都是动态传入的，限流规则可以随时调整。</p><p>   - 支持多种格式的 <code>rate</code>，如 <code>&quot;5/10&quot;</code>（10秒5次）、<code>&quot;100/m&quot;</code>（每分钟100次）。</p><p>2. <strong>灵活性</strong>：</p><p>   - 支持内存和 Redis 存储，适用于单机和分布式场景。</p><p>   - 提供同步和异步方法，满足不同并发需求。</p><p>3. <strong>安全性</strong>：</p><p>   - 在异步场景中使用锁（<code>asyncio.Lock</code>）或 Redis 原子操作，确保并发安全。</p><p>4. <strong>实用性</strong>：</p><p>   - 返回值清晰，方便调用者根据结果采取行动。</p><p>---</p><h3>总结</h3><p>这个实现完美满足了你的需求：不仅键（<code>user_id</code>）是方法传入的，速率（<code>rate</code>）也是动态传入的。你可以在运行时为每个用户或资源设置不同的限流规则，极大提高了系统的灵活性。如果有其他问题或需要进一步优化，欢迎随时告诉我！</p><h2>deque介绍</h2><p>在 Python 中，<code>from collections import deque</code> 是用来导入 <code>collections</code> 模块中的 <code>deque</code> 类。<code>deque</code>（读作 &quot;deck&quot;，即双端队列，英文全称 &quot;double-ended queue&quot;）是一个高效的数据结构，支持从队列的两端快速添加和删除元素。相比普通的 <code>list</code>，<code>deque</code> 在某些场景下具有更高的性能，尤其是在需要频繁操作队列头部或尾部时。</p><p>下面我将详细介绍 <code>deque</code> 的功能、特点和使用场景，帮助你更好地理解它在你的限流类代码中的作用。</p><p>---</p><h3>1. <code>deque</code> 的基本概念</h3><p><code>deque</code> 是一个双端队列，允许从队列的<strong>左侧（头部）</strong>和<strong>右侧（尾部）</strong>高效地添加或移除元素。它是 <code>collections</code> 模块提供的高级数据结构，专门为需要快速操作两端的情况设计。</p><ul><li><strong>底层实现</strong>：<code>deque</code> 在 Python 中基于双向链表实现，因此在两端的插入和删除操作的时间复杂度是 <strong>O(1)</strong>。</li><li><strong>对比 </strong><code>list</code>：Python 的 <code>list</code> 是基于动态数组实现的，尾部操作（<code>append</code> 和 <code>pop</code>）是 O(1)，但头部操作（<code>insert(0, x)</code> 和 <code>pop(0)</code>）是 O(n)，因为需要移动所有元素。</li></ul><p>---</p><h3>2. 导入方式</h3><pre><code class="lang-python">from collections import deque
+</code></pre><ul><li><code>collections</code> 是 Python 标准库中的一个模块，提供了多种增强型数据结构。</li><li>通过 <code>from collections import deque</code>，你可以直接使用 <code>deque</code> 类，而无需每次都写 <code>collections.deque</code>。</li></ul><p>---</p><h3>3. <code>deque</code> 的常用方法</h3><p><code>deque</code> 提供了丰富的接口，以下是一些常用的方法：</p><p>| 方法                   | 功能                               | 时间复杂度 |</p><p>| ---------------------- | ---------------------------------- | ---------- |</p><p>| <code>append(x)</code>            | 在右侧（尾部）添加元素 <code>x</code>         | O(1)       |</p><p>| <code>appendleft(x)</code>        | 在左侧（头部）添加元素 <code>x</code>         | O(1)       |</p><p>| <code>pop()</code>                | 移除并返回右侧（尾部）的元素       | O(1)       |</p><p>| <code>popleft()</code>            | 移除并返回左侧（头部）的元素       | O(1)       |</p><p>| <code>extend(iterable)</code>     | 从右侧添加多个元素                 | O(k)       |</p><p>| <code>extendleft(iterable)</code> | 从左侧添加多个元素（注意顺序反转） | O(k)       |</p><p>| <code>clear()</code>              | 清空队列                           | O(1)       |</p><p>| <code>rotate(n)</code>            | 向右旋转 <code>n</code> 步（负数向左旋转）    | O(k)       |</p><p>| <code>len(deque)</code>           | 返回队列长度                       | O(1)       |</p><ul><li><strong>示例</strong>：</li></ul><pre><code class="lang-python">from collections import deque
+
+d = deque([1, 2, 3])
+d.append(4)        # [1, 2, 3, 4]
+d.appendleft(0)    # [0, 1, 2, 3, 4]
+d.pop()            # 返回 4，队列变为 [0, 1, 2, 3]
+d.popleft()        # 返回 0，队列变为 [1, 2, 3]
+print(list(d))     # 输出 [1, 2, 3]
+</code></pre><p>---</p><h3>4. <code>deque</code> 的特点</h3><ul><li><strong>高效两端操作</strong>：从头部或尾部添加/删除元素的时间复杂度是 O(1)，非常适合队列和栈的实现。</li><li><strong>线程安全</strong>：在 Python 的 GIL（全局解释器锁）下，单线程操作是安全的，但多线程场景需要额外的锁保护。</li><li><strong>可选最大长度</strong>：可以通过 <code>maxlen</code> 参数限制队列长度，超出时自动移除最旧的元素。</li></ul><pre><code class="lang-python">d = deque(maxlen=3)
+d.append(1)  # [1]
+d.append(2)  # [1, 2]
+d.append(3)  # [1, 2, 3]
+d.append(4)  # [2, 3, 4]，1 被自动移除
+</code></pre><p>---</p><h3>5. 在限流类中的作用</h3><p>在你的限流类代码中，<code>deque</code> 被用来存储每个用户的请求时间戳，具体用途如下：</p><h4>代码片段（来自你的限流类）</h4><pre><code class="lang-python">class MemoryRateLimiter:
+    def __init__(self):
+        self.limits = {}  # 存储每个 user_id 的 (num_requests, duration, requests)
+
+    def allow_request(self, user_id, rate):
+        now = time.time() * 1000
+        num_requests, duration = parse_rate(rate)
+        if user_id not in self.limits:
+            self.limits[user_id] = (num_requests, duration, deque())
+        requests = self.limits[user_id][2]
+        window_start = now - duration * 1000
+        while requests and requests[0] &lt; window_start:
+            requests.popleft()
+        if len(requests) &lt; num_requests:
+            requests.append(now)
+            remaining = num_requests - len(requests)
+            return True, remaining
+        else:
+            wait_time = (requests[0] + duration * 1000 - now) / 1000
+            return False, wait_time
+</code></pre><h4>为什么使用 <code>deque</code>？</h4><p>1. <strong>滑动窗口实现</strong>：</p><p>   - 限流算法采用滑动窗口机制，需要记录时间窗口内（例如过去10秒）的请求时间戳。</p><p>   - 当时间窗口滑动时，需要移除窗口外的旧时间戳（<code>requests.popleft()</code>），然后添加新的时间戳（<code>requests.append(now)</code>）。</p><p>2. <strong>高效性</strong>：</p><p>   - <code>popleft()</code> 是 O(1)，非常适合移除窗口外的旧记录。</p><p>   - 如果用 <code>list</code>，<code>list.pop(0)</code> 是 O(n)，会导致性能下降，尤其在高频请求场景下。</p><p>3. <strong>动态性</strong>：</p><p>   - 每个 <code>user_id</code> 都有一个独立的 <code>deque</code>，记录其请求历史。</p><p>   - <code>deque</code> 的长度可以动态增长，适合存储任意数量的时间戳（在限流规则范围内）。</p><p>4. <strong>内存管理</strong>：</p><p>   - 通过 <code>while</code> 循环移除过期时间戳，保持内存使用在合理范围内。</p><h4>具体作用</h4><ul><li><strong>存储时间戳</strong>：<code>requests</code> 是 <code>deque</code> 的实例，保存每个用户的请求时间戳。</li><li><strong>检查窗口</strong>：通过 <code>popleft()</code> 移除超出时间窗口的记录，保持窗口内的请求数不超过 <code>num_requests</code>。</li><li><strong>计算剩余次数或等待时间</strong>：根据 <code>len(requests)</code> 判断是否允许新请求。</li></ul><p>---</p><h3>6. 使用场景</h3><p>除了限流，<code>deque</code> 在以下场景中也非常有用：</p><ul><li><strong>队列实现</strong>：需要先进先出（FIFO）的场景。</li><li><strong>栈实现</strong>：需要后进先出（LIFO）的场景。</li><li><strong>滑动窗口问题</strong>：如计算固定窗口的最大值、最小值。</li><li><strong>双端操作任务</strong>：如浏览器历史记录（前进和后退）。</li></ul><p>---</p><h3>7. 总结</h3><p><code>from collections import deque</code> 引入了一个高效的双端队列工具，在你的限流类中用于管理请求时间戳。它的 O(1) 时间复杂度的两端操作非常适合滑动窗口算法，确保了限流逻辑的高效性和准确性。相比 <code>list</code>，<code>deque</code> 在头部操作上的性能优势显著，是实现动态限流的理想选择。</p><p>如果你对 <code>deque</code> 或代码中的其他部分有更多疑问，欢迎继续提问！</p><h2>一些细节</h2><p>你的问题非常有针对性，涉及到限流实现的核心设计思路和优化方向。我会从内存和 Redis 两种存储方式的实现逻辑出发，解释为什么要这样设计，并回答你的建议（直接存储时间戳或时间戳列表）是否可行以及优缺点。</p><p>---</p><h3>1. 为什么要存储限流信息，而不是只存时间戳？</h3><p>在你的代码中，限流信息（如 <code>num_requests</code> 和 <code>duration</code>）和时间戳（如请求发生的时间）都被存储在内存或 Redis 中。你提出“直接存储时间戳就好了”，我理解你可能是想简化存储结构，只保留请求的时间戳，通过计算来判断是否超出限流规则。下面我解释一下现有设计的理由：</p><h4>当前设计（存储限流信息 + 时间戳队列）</h4><ul><li><strong>限流信息（</strong><code>num_requests</code><strong>, </strong><code>duration</code><strong>）的作用</strong>：</li></ul><p>  - 这些是限流规则的定义，告诉系统在多长时间内（<code>duration</code>）允许多少次请求（<code>num_requests</code>）。</p><p>  - 每次检查限流时需要知道当前的规则是什么。如果不存储这些信息，每次调用 <code>allow_request</code> 时都需要重新传入规则参数（例如 <code>&#39;5/10&#39;</code>），这会增加调用方的负担，也容易导致规则不一致（比如调用时传错了参数）。</p><p>  - 存储规则还能支持动态调整，比如中途修改某个用户的限流规则（从 <code>&#39;5/10&#39;</code> 改成 <code>&#39;10/60&#39;</code>），而无需清空历史时间戳数据重新开始。</p><ul><li><strong>时间戳队列的作用</strong>：</li></ul><p>  - 时间戳队列记录了过去一段时间内的请求时间，用于计算当前窗口内请求数量是否超出 <code>num_requests</code>。</p><p>  - 通过队列（<code>deque</code>）或 Redis 的有序集合（<code>zset</code>），可以高效地移除过期的请求（早于窗口开始时间的时间戳），从而保持滑动窗口的准确性。</p><h4>直接只存时间戳的问题</h4><p>如果你只存储时间戳（例如一个列表或集合），而不存储限流信息：</p><ul><li><strong>规则丢失</strong>：每次检查时必须知道 <code>num_requests</code> 和 <code>duration</code>，否则无法判断时间戳列表是否超出限制。如果这些规则不存储在限流器中，就需要外部传入，增加了复杂性和出错风险。</li><li><strong>动态性不足</strong>：如果限流规则会变化（比如从每秒 5 次变成每分钟 10 次），仅靠时间戳列表无法适应这种变化，除非清空数据重新开始。</li><li><strong>计算开销</strong>：每次检查时需要从时间戳列表中计算当前窗口内的请求数。如果没有 <code>duration</code> 的上下文，代码不知道应该考虑多大的时间范围。</li></ul><h4>优化建议：可以减少存储冗余</h4><p>你的建议有一定道理，当前代码确实有一些冗余。例如：</p><ul><li>在 <code>limits</code> 字典中存储 <code>(num_requests, duration, deque)</code>，但每次调用时 <code>num_requests</code> 和 <code>duration</code> 都会从 <code>rate</code> 重新解析。这样确实可以优化为只存储时间戳队列，规则从参数动态传入。</li><li>修改后的代码可能如下：</li></ul><pre><code class="lang-python">class MemoryRateLimiter:
+    def __init__(self):
+        self.requests = {}  # 只存时间戳队列
+
+    def allow_request(self, user_key, rate):
+        now = time.time() * 1000
+        num_requests, duration = parse_rate(rate)
+        if user_key not in self.requests:
+            self.requests[user_key] = deque()
+        requests = self.requests[user_key]
+        window_start = now - duration * 1000
+        while requests and requests[0] &lt; window_start:
+            requests.popleft()
+        if len(requests) &lt; num_requests:
+            requests.append(now)
+            return True, num_requests - len(requests)
+        else:
+            wait_time = (requests[0] + duration * 1000 - now) / 1000
+            return False, wait_time
+</code></pre><p>这样确实减少了存储开销，但调用方必须保证每次传入的 <code>rate</code> 一致，否则会导致逻辑混乱。</p><p>---</p><h3>2. Redis 为什么不直接存储时间戳列表？</h3><p>在 Redis 实现中，代码使用的是有序集合（<code>zset</code>），而不是简单的时间戳列表（例如 Redis 的 <code>list</code>）。你建议“存储时间戳列表就好了”，我来分析一下这种设计的优劣：</p><h4>当前设计（使用 <code>zset</code>）</h4><ul><li><strong>为什么用 </strong><code>zset</code>：</li></ul><p>  - 有序集合以时间戳作为 score，可以高效地执行范围操作。例如：</p><p>    * <code>zremrangebyscore</code> 移除过期时间戳（早于窗口开始时间）。</p><p>    * <code>zcard</code> 获取当前窗口内的请求数量。</p><p>    * <code>zrange</code> 获取最早的时间戳以计算等待时间。</p><p>  - 时间复杂度很低（<code>O(log N)</code>），适合高并发场景。</p><ul><li><strong>优点</strong>：</li></ul><p>  - 支持滑动窗口的精确计算，能快速清理过期数据。</p><p>  - Redis 的原子性操作保证了并发安全。</p><h4>如果改用列表（<code>list</code>）</h4><ul><li><strong>实现方式</strong>：</li></ul><p>  - 使用 <code>LPUSH</code> 添加时间戳，<code>LTRIM</code> 或手动遍历移除过期时间戳。</p><p>  - 检查窗口内请求数需要用 <code>LRANGE</code> 获取列表并在代码中计算。</p><ul><li><strong>问题</strong>：</li></ul><p>  - <strong>性能问题</strong>：遍历列表检查过期时间戳的时间复杂度是 <code>O(N)</code>，在请求量大时效率低下。</p><p>  - <strong>并发性差</strong>：Redis 的 <code>list</code> 操作（如 <code>LPOP</code> 或 <code>LTRIM</code>）需要额外的锁机制来保证线程安全，而 <code>zset</code> 的范围操作天然支持高效并发。</p><p>  - <strong>数据清理麻烦</strong>：需要手动遍历列表移除过期时间戳，而不像 <code>zset</code> 那样可以用 <code>zremrangebyscore</code> 一次性完成。</p><h4>结论</h4><p>Redis 使用 <code>zset</code> 是更优的选择，因为它天然适合滑动窗口限流的场景。如果直接用列表，虽然存储结构更简单，但在性能和并发性上会逊色很多。</p><p>---</p><h3>3. 你的建议的可行性与优化方向</h3><p>你的想法（简化存储结构，只存时间戳）在某些场景下是可行的，尤其是当：</p><ul><li>限流规则固定且不会动态变化。</li><li>请求量不高，性能要求不严格。</li><li>不需要分布式环境（纯内存实现）。</li></ul><p>优化后的思路可以是：</p><ul><li><strong>内存版</strong>：只存 <code>deque</code>（时间戳队列），每次从 <code>rate</code> 解析规则。</li><li><strong>Redis 版</strong>：继续用 <code>zset</code>，但可以去掉 <code>limits</code> 字典的冗余存储，规则从参数动态传入。</li></ul><p>但在分布式、高并发、动态规则的场景下，现有设计（存储限流信息 + 时间戳）更健壮和灵活。</p><p>---</p><h3>回答你的问题</h3><ul><li><strong>为什么内存要存储限流信息？</strong></li></ul><p>  - 为了保持规则的上下文，支持动态调整，并减少调用方的负担。</p><p>  - 如果只存时间戳，可以简化存储，但需要外部保证规则一致性。</p><ul><li><strong>Redis 为什么不直接存时间戳列表？</strong></li></ul><p>  - <code>zset</code> 比 <code>list</code> 更高效，支持快速范围查询和清理，适合高并发和滑动窗口。</p><p>希望这个解答清楚地解释了设计意图！如果还有疑问，欢迎继续讨论。</p></div>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
+  
+</body>
+</html>

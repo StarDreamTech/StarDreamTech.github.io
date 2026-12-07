@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P34-配置相关QSettings · 星梦技术博客</title>
+  <meta name="description" content="python -*- coding: utf-8 -*- import sys from PyQt6.QtCore import Qt, QSettings from PyQt6.QtWidgets import QApplication, QMainWindow, QVBoxLayout,…">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/aJ2aa/">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="P34-配置相关QSettings · 星梦技术博客">
+  <meta property="og:description" content="python -*- coding: utf-8 -*- import sys from PyQt6.QtCore import Qt, QSettings from PyQt6.QtWidgets import QApplication, QMainWindow, QVBoxLayout,…">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/aJ2aa/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=5" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"P34-配置相关QSettings","description":"python -*- coding: utf-8 -*- import sys from PyQt6.QtCore import Qt, QSettings from PyQt6.QtWidgets import QApplication, QMainWindow, QVBoxLayout,…","datePublished":"2024-12-20T21:46:55.646209Z","dateModified":"2026-12-05T16:39:36.086048Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/aJ2aa/"},"url":"https://stardreamfly.com/blog/p/aJ2aa/","about":[{"@type":"Thing","name":"PyQt6实战开发之旅-合集"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>P34-配置相关QSettings</h1>
+      <div class="article-meta">
+        <span>发布于 2024-12-21</span>
+        <span>阅读 5</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">PyQt6实战开发之旅-合集</span>
+      </div>
+      <div class="md"><pre><code class="lang-python"># -*- coding: utf-8 -*-
+
+
+import sys
+from PyQt6.QtCore import Qt, QSettings
+from PyQt6.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QPushButton, QLabel, QWidget
+
+class MySettingsApp(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle(&quot;PyQt6配置类使用示例&quot;)
+        self.setGeometry(100, 100, 400, 200)
+        # 初始化字典属性
+        self.my_dict = {&quot;键1&quot;: &quot;值1&quot;, &quot;键2&quot;: &quot;值2&quot;}
+        # 从文件加载字典到属性中
+        self.load_settings()
+        # 创建界面
+        central_widget = QWidget(self)
+        central_layout = QVBoxLayout(central_widget)
+        label = QLabel(f&quot;当前键值对: {self.my_dict}&quot;, self)
+        central_layout.addWidget(label)
+        button = QPushButton(&quot;改变键值对&quot;, self)
+        button.clicked.connect(self.change_dictionary)
+        central_layout.addWidget(button)
+        self.setCentralWidget(central_widget)
+
+    def load_settings(self):
+        # 从文件加载字典数据
+        settings = QSettings(&quot;config.ini&quot;, QSettings.Format.IniFormat)
+        settings.beginGroup(&quot;mapping&quot;)
+        for key in settings.allKeys():
+            self.my_dict[key] = settings.value(key)
+        settings.endGroup()
+
+    def save_settings(self):
+        # 保存字典数据到文件
+        settings = QSettings(&quot;config.ini&quot;, QSettings.Format.IniFormat)
+        settings.beginGroup(&quot;mapping&quot;)
+        for key, value in self.my_dict.items():
+            settings.setValue(key, value)
+        settings.endGroup()
+
+    def change_dictionary(self):
+        # 模拟属性改变
+        self.my_dict[&quot;key1&quot;] = &quot;哈哈哈&quot;
+        self.my_dict[&quot;key3&quot;] = &quot;嘿嘿嘿&quot;
+        # 保存更新后的字典到文件
+        self.save_settings()
+        # 更新界面上的标签
+        self.centralWidget().layout().itemAt(0).widget().setText(f&quot;当前键值对：{self.my_dict}&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    app = QApplication(sys.argv)
+    window = MySettingsApp()
+    window.show()
+    sys.exit(app.exec())
+</code></pre></div>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
+  
+</body>
+</html>

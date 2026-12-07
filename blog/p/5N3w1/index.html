@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P1-PyQt6学习感悟 · 星梦技术博客</title>
+  <meta name="description" content="由于官方文档是英文的，所以学习起来不是很直观。 网上的中文教程也都有点偏重就轻，去从头学习细枝末节不是很必要。假如每个控件组件讲十分钟，几百个控件可想而知。 最关键的是有python基础，能理解类与继承，函数调用这些东西。所有教程都过分强调信号与槽这个东西，很大可能他面向的学习对象是零基础的学…">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/5N3w1/">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="P1-PyQt6学习感悟 · 星梦技术博客">
+  <meta property="og:description" content="由于官方文档是英文的，所以学习起来不是很直观。 网上的中文教程也都有点偏重就轻，去从头学习细枝末节不是很必要。假如每个控件组件讲十分钟，几百个控件可想而知。 最关键的是有python基础，能理解类与继承，函数调用这些东西。所有教程都过分强调信号与槽这个东西，很大可能他面向的学习对象是零基础的学…">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/5N3w1/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=5" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"P1-PyQt6学习感悟","description":"由于官方文档是英文的，所以学习起来不是很直观。 网上的中文教程也都有点偏重就轻，去从头学习细枝末节不是很必要。假如每个控件组件讲十分钟，几百个控件可想而知。 最关键的是有python基础，能理解类与继承，函数调用这些东西。所有教程都过分强调信号与槽这个东西，很大可能他面向的学习对象是零基础的学…","datePublished":"2024-12-20T21:28:57.344891Z","dateModified":"2026-12-05T16:39:29.580836Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/5N3w1/"},"url":"https://stardreamfly.com/blog/p/5N3w1/","about":[{"@type":"Thing","name":"PyQt6实战开发之旅-合集"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>P1-PyQt6学习感悟</h1>
+      <div class="article-meta">
+        <span>发布于 2024-12-21</span>
+        <span>阅读 5</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">PyQt6实战开发之旅-合集</span>
+      </div>
+      <div class="md"><p>由于官方文档是英文的，所以学习起来不是很直观。</p><p>网上的中文教程也都有点偏重就轻，去从头学习细枝末节不是很必要。假如每个控件组件讲十分钟，几百个控件可想而知。</p><p>最关键的是有python基础，能理解类与继承，函数调用这些东西。所有教程都过分强调信号与槽这个东西，很大可能他面向的学习对象是零基础的学生，但是你有基础的话一看就明白了，无非就是某些事件发出个信号然后调用函数的过程。</p><p>所以我的学习方法就是弄清楚，PyQt6中有哪些模块，每个模块中有哪些组件，每个组件是什么功能，体现在软件上是什么样，有一个直观的认识之后。</p><p>就怼着一个目标开始我们的编程。开始设计一款自己的软件，怼着那些厉害的软件模仿功能，我这里就直接模仿者vscode来做了，过程中整理记录好笔记，等软件做出来，自己肯定收获不小。</p><p>不然你从头到尾看完教程，才开始实战，这个时候前面学的又忘光了，很消耗人的。</p><p>所以说不要一开始就在认知不清楚的时候盲目看教程，很可能看个标签，按钮什么的各种都敲一敲。其实每个细节你都不用太细究，你只需要有个清晰的整体认知，需要使用的时候直接搜索查询拿来使用就好了。</p></div>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
+  
+</body>
+</html>

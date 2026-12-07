@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P9-左侧菜单控制右侧多页面切换 · 星梦技术博客</title>
+  <meta name="description" content="python import sys from PyQt6.QtWidgets import QApplication, QMainWindow, QHBoxLayout, QListWidget, QWidget, QStackedWidget,QLabel,QListWidgetItem f…">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/bzBfe/">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="P9-左侧菜单控制右侧多页面切换 · 星梦技术博客">
+  <meta property="og:description" content="python import sys from PyQt6.QtWidgets import QApplication, QMainWindow, QHBoxLayout, QListWidget, QWidget, QStackedWidget,QLabel,QListWidgetItem f…">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/bzBfe/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=5" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"P9-左侧菜单控制右侧多页面切换","description":"python import sys from PyQt6.QtWidgets import QApplication, QMainWindow, QHBoxLayout, QListWidget, QWidget, QStackedWidget,QLabel,QListWidgetItem f…","datePublished":"2024-12-20T21:36:06.036674Z","dateModified":"2026-12-05T16:39:31.148596Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/bzBfe/"},"url":"https://stardreamfly.com/blog/p/bzBfe/","about":[{"@type":"Thing","name":"PyQt6实战开发之旅-合集"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>P9-左侧菜单控制右侧多页面切换</h1>
+      <div class="article-meta">
+        <span>发布于 2024-12-21</span>
+        <span>阅读 5</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">PyQt6实战开发之旅-合集</span>
+      </div>
+      <div class="md"><pre><code class="lang-python">import sys
+from PyQt6.QtWidgets import QApplication, QMainWindow, QHBoxLayout, QListWidget, QWidget, QStackedWidget,QLabel,QListWidgetItem
+from PyQt6.QtGui import QIcon,QAction
+from PyQt6.QtCore import Qt
+
+class MyApplication(QMainWindow):
+    def __init__(self):
+        super().__init__()
+
+        self.initUI()
+
+    def initUI(self):
+        self.setGeometry(100, 100, 800, 600)
+        self.setWindowTitle(&#39;多页面切换示例&#39;)
+
+        # 创建一个主窗口部件
+        central_widget = QWidget()
+        self.setCentralWidget(central_widget)
+
+        # 创建左侧导航栏
+        nav_list = QListWidget()
+
+        nav_list.addItem(QListWidgetItem(QIcon(&#39;./assets/imgs/icons/game.svg&#39;),&#39;游戏&#39;))
+        nav_list.addItem(QListWidgetItem(QIcon(&#39;./assets/imgs/icons/login.png&#39;),&#39;登录&#39;))
+        nav_list.addItem(QListWidgetItem(QIcon(&#39;./assets/imgs/icons/setting.png&#39;),&#39;设置&#39;))
+        nav_list.setFixedWidth(100)
+        # nav_list.setViewMode(QListWidget.IconMode)
+        nav_list.currentItemChanged.connect(self.switchPage)
+
+        # 创建右侧多页面容器
+        page_container = QStackedWidget()
+        page1 = QWidget()
+        QLabel(&#39;这是页面 1&#39;,page1)
+        page1.setWindowTitle(&#39;页面 1&#39;)
+        page2 = QWidget()
+        page2.setWindowTitle(&#39;页面 2&#39;)
+        QLabel(&#39;这是页面 2&#39;,page2)
+        page_container.addWidget(page1)
+        page_container.addWidget(page2)
+        # page_container.setFixedWidth(500)
+
+        # 创建布局管理器
+        layout = QHBoxLayout()
+        layout.addWidget(nav_list)
+        layout.addWidget(page_container)
+
+        central_widget.setLayout(layout)
+
+    def switchPage(self, current, previous):
+        if current:
+            selected_index = self.centralWidget().layout().itemAt(0).widget().currentRow()
+            self.centralWidget().layout().itemAt(1).widget().setCurrentIndex(selected_index)
+
+if __name__ == &#39;__main__&#39;:
+    app = QApplication(sys.argv)
+    ex = MyApplication()
+    ex.show()
+    sys.exit(app.exec())
+</code></pre></div>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
+  
+</body>
+</html>

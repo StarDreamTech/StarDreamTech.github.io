@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Django最常用命令合集 · 星梦技术博客</title>
+  <meta name="description" content="django常用命令 python pip freeze requirements.txt pip install django pip install djangorestframework pip install mysqlclient pip install django-simpleu…">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/tt4GV/">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Django最常用命令合集 · 星梦技术博客">
+  <meta property="og:description" content="django常用命令 python pip freeze requirements.txt pip install django pip install djangorestframework pip install mysqlclient pip install django-simpleu…">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/tt4GV/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=5" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Django最常用命令合集","description":"django常用命令 python pip freeze requirements.txt pip install django pip install djangorestframework pip install mysqlclient pip install django-simpleu…","datePublished":"2024-12-20T23:35:32.559917Z","dateModified":"2026-12-05T16:39:37.08013Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/tt4GV/"},"url":"https://stardreamfly.com/blog/p/tt4GV/","about":[{"@type":"Thing","name":"Django-合集"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>Django最常用命令合集</h1>
+      <div class="article-meta">
+        <span>发布于 2024-12-21</span>
+        <span>阅读 5</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">Django-合集</span>
+      </div>
+      <div class="md"><h1>django常用命令</h1><pre><code class="lang-python">pip freeze &gt; requirements.txt
+pip install django
+pip install djangorestframework
+pip install mysqlclient
+pip install django-simpleui
+pip install djongo
+pip install djangorestframework-simplejwt
+
+django-admin startproject djangoproname
+
+
+python manage.py runserver
+
+
+python manage.py startapp polls
+python manage.py startapp api apps/api
+
+python manage.py sqlmigrate 应用名 文件名
+python manage.py makemigrations
+python manage.py migrate
+python manage.py makemigrations appname
+python manage.py migrate appname
+
+python manage.py createsuperuser
+
+
+pip install celery
+pip install django-allauth
+pip install django-imagekit
+pip install django-debug-toolbar
+pip install django-mptt
+pip install django-crispy-forms
+pip install django-celery-email
+
+pip install django-ckeditor
+</code></pre><h2>静态文件</h2><p>&lt;font style=&quot;color:rgb(12, 60, 38);&quot;&gt;你的工程可能包含未与任何应用绑定的静态资源。除了在 apps 中使用&lt;/font&gt;&lt;font style=&quot;color:rgb(12, 60, 38);&quot;&gt; &lt;/font&gt;<code><strong>static/</strong></code>&lt;font style=&quot;color:rgb(12, 60, 38);&quot;&gt; &lt;/font&gt;&lt;font style=&quot;color:rgb(12, 60, 38);&quot;&gt;目录，你可以在配置文件中定义一个目录列表 (&lt;/font&gt;<a href="https://docs.djangoproject.com/zh-hans/5.0/ref/settings/#std-setting-STATICFILES_DIRS" target="_blank" rel="noopener nofollow">&lt;font style=&quot;color:rgb(12, 60, 38);&quot;&gt;STATICFILES_DIRS&lt;/font&gt;</a>&lt;font style=&quot;color:rgb(12, 60, 38);&quot;&gt;) ，Django 会从中寻找静态文件。例子:&lt;/font&gt;</p><pre><code class="lang-plain">STATICFILES_DIRS = [
+    BASE_DIR / &quot;static&quot;,
+    &quot;/var/www/static/&quot;,
+]
+</code></pre><h2>管理模型</h2><pre><code class="lang-python">from django.contrib import admin
+
+from .models import Question
+
+admin.site.register(Question)
+</code></pre><h2>settings常用配置</h2><h2>语言，时区，数据库</h2><pre><code class="lang-python"># settings
+# 多语言配置更改语言为中文
+LANGUAGE_CODE = &quot;zh-hans&quot;
+# 时区
+TIME_ZONE = &#39;Asia/Shanghai&#39;
+USE_TZ = True
+
+
+DATABASES = {
+    &quot;default&quot;: {
+        &quot;ENGINE&quot;: &quot;django.db.backends.sqlite3&quot;,
+        # &quot;NAME&quot;: BASE_DIR / &quot;db.sqlite3&quot;,
+        &quot;NAME&quot;: BASE_DIR + &quot;/db.sqlite3&quot;,
+    }
+}
+
+DATABASES = {
+    &#39;default&#39;: {
+        &#39;ENGINE&#39;: &#39;django.db.backends.mysql&#39;,  # 默认
+        &#39;NAME&#39;: &#39;homeservice&#39;,  # 连接的数据库  #一定要存在的数据库名
+        &#39;HOST&#39;: &#39;127.0.0.1&#39;,  # mysql的ip地址
+        &#39;PORT&#39;: 3306,  # mysql的端口
+        &#39;USER&#39;: &#39;root&#39;, # mysql的用户名
+        &#39;PASSWORD&#39;: &#39;1234&#39;  # mysql的密码
+        }
+}
+
+DATABASES = {
+   &#39;default&#39;: {
+      &#39;ENGINE&#39;: &#39;djongo&#39;,
+      &#39;ENFORCE_SCHEMA&#39;: True,
+      &#39;NAME&#39;: &#39;your-db-name&#39;,
+      &#39;HOST&#39;: &#39;host-name or ip address&#39;,
+      &#39;PORT&#39;: 27017,
+      &#39;USER&#39;: &#39;db-username&#39;,
+      &#39;PASSWORD&#39;: &#39;password&#39;,
+      &#39;AUTH_SOURCE&#39;: &#39;db-name&#39;,
+      &#39;AUTH_MECHANISM&#39;: &#39;SCRAM-SHA-1&#39;,
+      &#39;REPLICASET&#39;: &#39;replicaset&#39;,
+      &#39;SSL&#39;: &#39;ssl&#39;,
+      &#39;SSL_CERTFILE&#39;: &#39;ssl_certfile&#39;,
+      &#39;SSL_CA_CERTS&#39;: &#39;ssl_ca_certs&#39;,
+      &#39;READ_PREFERENCE&#39;: &#39;read_preference&#39;
+   }
+}
+   &#39;default&#39;: {
+      &#39;ENGINE&#39;: &#39;djongo&#39;,
+      &#39;ENFORCE_SCHEMA&#39;: True,
+      &#39;NAME&#39;: &#39;django2024&#39;,
+      &#39;HOST&#39;: &#39;localhost&#39;,
+      &#39;PORT&#39;: 27017,
+      # &#39;USER&#39;: &#39;db-username&#39;,
+      # &#39;PASSWORD&#39;: &#39;password&#39;,
+      # &#39;AUTH_SOURCE&#39;: &#39;db-name&#39;,
+      &#39;AUTH_MECHANISM&#39;: &#39;SCRAM-SHA-1&#39;,
+      &#39;REPLICASET&#39;: &#39;replicaset&#39;,
+      &#39;SSL&#39;: &#39;ssl&#39;,
+      &#39;SSL_CERTFILE&#39;: &#39;ssl_certfile&#39;,
+      &#39;SSL_CA_CERTS&#39;: &#39;ssl_ca_certs&#39;,
+      &#39;READ_PREFERENCE&#39;: &#39;read_preference&#39;
+   }
+</code></pre><h2>django的command脚本一个文件中能写多个命令吗</h2><p>在 Django 中，每个管理命令通常对应一个文件，并放置在应用的 <code>management/commands/</code> 目录下。每个命令的入口类继承自 <code>BaseCommand</code> 或其子类。这种设计是为了让 Django 的命令能够独立运行，且文件名与命令名称一一对应。</p><p>因此，<strong>一个文件中只能定义一个 Django 命令</strong>。文件名就是命令的名称。</p><p>---</p><h3><strong>正确的实现方式</strong></h3><p>如果需要定义多个命令，应为每个命令单独创建一个文件。例如：</p><p>1. 假设有一个应用名为 <code>myapp</code>。</p><p>2. 创建管理命令目录结构：</p><pre><code class="lang-plain">myapp/
+    management/
+        commands/
+            command_one.py
+            command_two.py
+</code></pre><p>3. 每个文件定义一个命令：<code>command_one.py</code></p><pre><code class="lang-python">from django.core.management.base import BaseCommand
+
+class Command(BaseCommand):
+    help = &#39;Command one description&#39;
+
+    def handle(self, *args, **kwargs):
+        self.stdout.write(&#39;Executing command one&#39;)
+</code></pre><p><code>command_two.py</code></p><pre><code class="lang-python">from django.core.management.base import BaseCommand
+
+class Command(BaseCommand):
+    help = &#39;Command two description&#39;
+
+    def handle(self, *args, **kwargs):
+        self.stdout.write(&#39;Executing command two&#39;)
+</code></pre><p>---</p><h3><strong>调用方式</strong></h3><p>运行命令时，命令名与文件名对应：</p><pre><code class="lang-bash">python manage.py command_one
+python manage.py command_two
+</code></pre><p>---</p><h3><strong>特殊需求：一个文件包含多个功能</strong></h3><p>如果你希望一个命令文件中包含多个逻辑功能，可以通过命令的 <strong>参数</strong> 来实现。例如：</p><p><code>multi_command.py</code></p><pre><code class="lang-python">from django.core.management.base import BaseCommand
+
+class Command(BaseCommand):
+    help = &#39;A multi-functional command&#39;
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            &#39;operation&#39;,
+            type=str,
+            choices=[&#39;task1&#39;, &#39;task2&#39;],
+            help=&#39;Choose the operation to execute: task1 or task2&#39;
+        )
+
+    def handle(self, *args, **kwargs):
+        operation = kwargs[&#39;operation&#39;]
+        if operation == &#39;task1&#39;:
+            self.stdout.write(&#39;Executing Task 1...&#39;)
+            # Task 1 logic here
+        elif operation == &#39;task2&#39;:
+            self.stdout.write(&#39;Executing Task 2...&#39;)
+            # Task 2 logic here
+</code></pre><p>运行时：</p><pre><code class="lang-bash">python manage.py multi_command task1
+python manage.py multi_command task2
+</code></pre><h3>总结</h3><ul><li><strong>一个文件只能对应一个 Django 命令名称</strong>，如果需要多个命令，请使用多个文件。</li><li>如果需要一个命令文件中实现多个功能，可以通过命令参数来区分。</li></ul></div>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
+  
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P10-pyqt6中如何实现多页面切换？ · 星梦技术博客</title>
+  <meta name="description" content="在 PyQt6 中实现多页面切换通常有多种方法，其中两种主要方法是使用 QStackedWidget 和 QTabWidget。以下是如何使用这两种方法实现多页面切换的总结： 1. 使用 QStackedWidget： - 创建一个 QStackedWidget 对象来托管多个页面。 - 为每…">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/DdZRr/">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="P10-pyqt6中如何实现多页面切换？ · 星梦技术博客">
+  <meta property="og:description" content="在 PyQt6 中实现多页面切换通常有多种方法，其中两种主要方法是使用 QStackedWidget 和 QTabWidget。以下是如何使用这两种方法实现多页面切换的总结： 1. 使用 QStackedWidget： - 创建一个 QStackedWidget 对象来托管多个页面。 - 为每…">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/DdZRr/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=5" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"P10-pyqt6中如何实现多页面切换？","description":"在 PyQt6 中实现多页面切换通常有多种方法，其中两种主要方法是使用 QStackedWidget 和 QTabWidget。以下是如何使用这两种方法实现多页面切换的总结： 1. 使用 QStackedWidget： - 创建一个 QStackedWidget 对象来托管多个页面。 - 为每…","datePublished":"2024-12-20T21:36:43.956978Z","dateModified":"2026-12-05T16:39:31.34342Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/DdZRr/"},"url":"https://stardreamfly.com/blog/p/DdZRr/","about":[{"@type":"Thing","name":"PyQt6实战开发之旅-合集"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>P10-pyqt6中如何实现多页面切换？</h1>
+      <div class="article-meta">
+        <span>发布于 2024-12-21</span>
+        <span>阅读 5</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">PyQt6实战开发之旅-合集</span>
+      </div>
+      <div class="md"><p>在 PyQt6 中实现多页面切换通常有多种方法，其中两种主要方法是使用 <code>QStackedWidget</code> 和 <code>QTabWidget</code>。以下是如何使用这两种方法实现多页面切换的总结：</p><p>1.  <strong>使用 QStackedWidget</strong>：</p><p>    - 创建一个 <code>QStackedWidget</code> 对象来托管多个页面。</p><p>    - 为每个页面创建一个独立的 <code>QWidget</code> 子类，包括该页面的内容和控件。</p><p>    - 使用 <code>addWidget</code> 方法将这些页面部件添加到 <code>QStackedWidget</code> 中，每个页面都有一个索引。</p><p>    - 使用 <code>setCurrentIndex</code> 方法切换页面，通过指定页面的索引。</p><p>    - 适用于需要程序控制多页面切换的情况。</p><p>示例代码：</p><pre><code class="lang-python">stacked_widget = QStackedWidget()
+page1 = QWidget()
+page2 = QWidget()
+stacked_widget.addWidget(page1)
+stacked_widget.addWidget(page2)
+stacked_widget.setCurrentIndex(0)  # 切换到第一个页面
+</code></pre><p>2.  <strong>使用 QTabWidget</strong>：</p><p>    - 创建一个 <code>QTabWidget</code> 对象，它提供了选项卡式的多页面切换。</p><p>    - 为每个标签页创建一个独立的 <code>QWidget</code> 子类，包括页面的内容和控件。</p><p>    - 使用 <code>addTab</code> 方法将这些页面部件添加到 <code>QTabWidget</code>，同时指定标签页的标题。</p><p>    - 用户可以通过点击标签页来切换页面。</p><p>    - 适用于以选项卡形式显示多个页面的情况。</p><p>示例代码：</p><pre><code class="lang-python">tab_widget = QTabWidget()
+tab1 = QWidget()
+tab2 = QWidget()
+tab_widget.addTab(tab1, &quot;页面 1&quot;)
+tab_widget.addTab(tab2, &quot;页面 2&quot;)
+</code></pre><p>根据您的项目需求和个人喜好，您可以选择使用其中一种或两种方法来实现多页面切换。无论您选择哪种方法，都可以根据需要自定义和扩展页面的内容。</p></div>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
+  
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>django-orm常用的方法函数【django】 · 星梦技术博客</title>
+  <meta name="description" content="Django ORM（对象关系映射）提供了许多常用的方法和函数，用于查询和操作数据库中的数据。以下是一些常见的 Django ORM 方法和函数： 1. 模型实例方法 + save(): 保存模型实例到数据库中。 + delete(): 从数据库中删除模型实例。 2. 查询集方法 + all(…">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/refTm/">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="django-orm常用的方法函数【django】 · 星梦技术博客">
+  <meta property="og:description" content="Django ORM（对象关系映射）提供了许多常用的方法和函数，用于查询和操作数据库中的数据。以下是一些常见的 Django ORM 方法和函数： 1. 模型实例方法 + save(): 保存模型实例到数据库中。 + delete(): 从数据库中删除模型实例。 2. 查询集方法 + all(…">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/refTm/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=5" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"django-orm常用的方法函数【django】","description":"Django ORM（对象关系映射）提供了许多常用的方法和函数，用于查询和操作数据库中的数据。以下是一些常见的 Django ORM 方法和函数： 1. 模型实例方法 + save(): 保存模型实例到数据库中。 + delete(): 从数据库中删除模型实例。 2. 查询集方法 + all(…","datePublished":"2024-12-20T23:24:47.555002Z","dateModified":"2026-12-05T16:39:37.277766Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/refTm/"},"url":"https://stardreamfly.com/blog/p/refTm/","about":[{"@type":"Thing","name":"Django-合集"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>django-orm常用的方法函数【django】</h1>
+      <div class="article-meta">
+        <span>发布于 2024-12-21</span>
+        <span>阅读 5</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">Django-合集</span>
+      </div>
+      <div class="md"><p>Django ORM（对象关系映射）提供了许多常用的方法和函数，用于查询和操作数据库中的数据。以下是一些常见的 Django ORM 方法和函数：</p><h3>1. <strong>模型实例方法</strong></h3><ul><li><code>save()</code>: 保存模型实例到数据库中。</li><li><code>delete()</code>: 从数据库中删除模型实例。</li></ul><h3>2. <strong>查询集方法</strong></h3><ul><li><code>all()</code>: 返回所有记录的查询集。</li><li><code>filter(**kwargs)</code>: 根据指定条件过滤记录，返回满足条件的查询集。</li><li><code>exclude(**kwargs)</code>: 返回排除指定条件的查询集。</li><li><code>get(**kwargs)</code>: 返回满足指定条件的单个对象。如果没有对象或有多个对象满足条件，会抛出异常。</li><li><code>first()</code>: 返回查询集中的第一个对象。</li><li><code>last()</code>: 返回查询集中的最后一个对象。</li><li><code>count()</code>: 返回查询集中的记录数量。</li><li><code>exists()</code>: 检查查询集是否有任何结果，返回布尔值。</li><li><code>order_by(*fields)</code>: 对查询集进行排序，参数为字段名称，可以加<code>-</code>表示降序。</li><li><code>distinct()</code>: 返回去重后的查询集。</li></ul><h3>3. <strong>聚合函数</strong></h3><ul><li><code>aggregate()</code>: 用于执行聚合操作（如求和、平均值等）。</li></ul><p>  - 示例: <code>aggregate(Sum(&#39;field_name&#39;))</code></p><ul><li><code>annotate()</code>: 在查询集上添加聚合值作为额外字段。</li></ul><h3>4. <strong>字段查找器（Field Lookups）</strong></h3><ul><li><code>exact</code>: 精确匹配，如 <code>filter(age__exact=25)</code>。</li><li><code>iexact</code>: 不区分大小写的精确匹配。</li><li><code>contains</code>: 包含指定内容，如 <code>filter(name__contains=&#39;John&#39;)</code>。</li><li><code>icontains</code>: 不区分大小写的包含。</li><li><code>in</code>: 是否在给定的集合内，如 <code>filter(id__in=[1, 2, 3])</code>。</li><li><code>gt</code>: 大于，如 <code>filter(age__gt=18)</code>。</li><li><code>gte</code>: 大于等于。</li><li><code>lt</code>: 小于。</li><li><code>lte</code>: 小于等于。</li><li><code>startswith</code> / <code>istartswith</code>: 以指定内容开头。</li><li><code>endswith</code> / <code>iendswith</code>: 以指定内容结尾。</li></ul><h3>5. <strong>关系查找</strong></h3><ul><li><code>select_related()</code>: 使用外键或一对一关系进行查询时，减少查询数量。</li><li><code>prefetch_related()</code>: 用于处理多对多关系或反向外键关系，减少查询次数。</li></ul><h3>6. <strong>更新与创建</strong></h3><ul><li><code>update(**kwargs)</code>: 批量更新查询集中的对象。</li><li><code>create(**kwargs)</code>: 创建并保存新对象。</li><li><code>bulk_create()</code>: 批量创建对象，减少数据库的交互次数。</li></ul><h3>7. <strong>事务管理</strong></h3><ul><li><code>transaction.atomic</code>: 用于确保一组数据库操作在一个事务中完成。</li><li><code>transaction.commit</code>: 手动提交事务。</li><li><code>transaction.rollback</code>: 手动回滚事务。</li></ul><p>这些方法和函数构成了 Django ORM 的核心，能帮助开发者高效地进行数据库操作。如果你需要更详细的使用示例或具体问题的解答，可以进一步说明。</p></div>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
+  
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P15-窗口居中变大出现 · 星梦技术博客</title>
+  <meta name="description" content="我最开始想的是从小变到大，绘制之后再不断调用居中函数，最后发现窗口在左上角和中间不断闪动，于是我认真思考了一下想到了其实可以计算出初始状态和末状态的位置大小信息。 如何查看QPropertyAnimation类的方法以及信号。 可以优化一下出场，免去最开始的闪烁一下。 python impor…">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/dBYKI/">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="P15-窗口居中变大出现 · 星梦技术博客">
+  <meta property="og:description" content="我最开始想的是从小变到大，绘制之后再不断调用居中函数，最后发现窗口在左上角和中间不断闪动，于是我认真思考了一下想到了其实可以计算出初始状态和末状态的位置大小信息。 如何查看QPropertyAnimation类的方法以及信号。 可以优化一下出场，免去最开始的闪烁一下。 python impor…">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/dBYKI/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=5" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"P15-窗口居中变大出现","description":"我最开始想的是从小变到大，绘制之后再不断调用居中函数，最后发现窗口在左上角和中间不断闪动，于是我认真思考了一下想到了其实可以计算出初始状态和末状态的位置大小信息。 如何查看QPropertyAnimation类的方法以及信号。 可以优化一下出场，免去最开始的闪烁一下。 python impor…","datePublished":"2024-12-20T21:38:56.744609Z","dateModified":"2026-12-05T16:39:32.323316Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/dBYKI/"},"url":"https://stardreamfly.com/blog/p/dBYKI/","about":[{"@type":"Thing","name":"PyQt6实战开发之旅-合集"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>P15-窗口居中变大出现</h1>
+      <div class="article-meta">
+        <span>发布于 2024-12-21</span>
+        <span>阅读 5</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">PyQt6实战开发之旅-合集</span>
+      </div>
+      <div class="md"><p>我最开始想的是从小变到大，绘制之后再不断调用居中函数，最后发现窗口在左上角和中间不断闪动，于是我认真思考了一下想到了其实可以计算出初始状态和末状态的位置大小信息。</p><p>如何查看QPropertyAnimation类的方法以及信号。</p><p>可以优化一下出场，免去最开始的闪烁一下。</p><pre><code class="lang-python">import sys
+from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout, QPushButton
+from PyQt6.QtCore import QPropertyAnimation, QEasingCurve,QRect
+from PyQt6.QtGui import QGuiApplication
+
+class ScaleWindow(QWidget):
+    def __init__(self):
+        super().__init__()
+
+        self.initUI()
+
+    def initUI(self):
+        # self.setGeometry(300, 300, 200, 100)
+        self.setWindowTitle(&#39;变大窗口&#39;)
+        self.scaleIn()
+
+    def scaleIn(self):
+        self.animation = QPropertyAnimation(self, b&quot;geometry&quot;)
+        self.animation.setStartValue(QRect(100,100,0,0))
+        self.animation.setEndValue(QRect(100,100,200,300))
+        self.animation.setDuration(1000)
+        self.animation.valueChanged.connect(self.center)
+        self.animation.setEasingCurve(QEasingCurve.Type.OutQuad)  # Use QEasingCurve.Type.OutQuad
+        self.animation.start()
+    
+    def center(self):
+        self.hide()
+        qr=self.frameGeometry()
+        cp=QGuiApplication.primaryScreen().availableGeometry().center()
+        qr.moveCenter(cp)
+        self.move(qr.topLeft())
+        self.show()
+
+if __name__ == &#39;__main__&#39;:
+    app = QApplication(sys.argv)
+
+    scale_window = ScaleWindow()
+    scale_window.show()
+
+    sys.exit(app.exec())
+</code></pre><pre><code class="lang-python">import sys
+from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout, QPushButton
+from PyQt6.QtCore import QPropertyAnimation, QEasingCurve,QRect
+from PyQt6.QtGui import QGuiApplication
+
+class ScaleWindow(QWidget):
+    def __init__(self):
+        super().__init__()
+
+        self.initUI()
+
+    def initUI(self):
+        self.setGeometry(0, 0, 800, 600)
+        self.setWindowTitle(&#39;变大窗口&#39;)
+        self.center()
+        self.scaleIn()
+
+    def scaleIn(self):
+        cp=QGuiApplication.primaryScreen().availableGeometry().center()
+        qr=self.frameGeometry()
+        self.animation = QPropertyAnimation(self, b&quot;geometry&quot;)
+        self.animation.setStartValue(QRect(cp.x(),cp.y(),0,0))
+        self.animation.setEndValue(qr)
+        self.animation.setDuration(1000)
+        # self.animation.setDuration(3000)
+        self.animation.setEasingCurve(QEasingCurve.Type.Linear)
+        # self.animation.setEasingCurve(QEasingCurve.Type.OutQuint)
+        # self.animation.setEasingCurve(QEasingCurve.Type.OutBack)
+        # self.animation.setEasingCurve(QEasingCurve.Type.OutElastic)
+        self.animation.start()
+    
+    def center(self):
+        qr=self.frameGeometry()
+        cp=QGuiApplication.primaryScreen().availableGeometry().center()
+        qr.moveCenter(cp)
+        self.move(qr.topLeft())
+
+if __name__ == &#39;__main__&#39;:
+    app = QApplication(sys.argv)
+
+    scale_window = ScaleWindow()
+    scale_window.show()
+
+    sys.exit(app.exec())
+</code></pre><pre><code class="lang-python">import sys
+from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout, QPushButton
+from PyQt6.QtCore import QPropertyAnimation, QEasingCurve,QRect
+from PyQt6.QtGui import QGuiApplication
+
+class ScaleWindow(QWidget):
+    def __init__(self):
+        super().__init__()
+
+        self.initUI()
+
+    def initUI(self):
+        self.setWindowTitle(&#39;变大窗口&#39;)
+        self.scaleIn()
+
+    def scaleIn(self):
+        cp=QGuiApplication.primaryScreen().availableGeometry().center()
+        qr=self.center()
+        self.animation = QPropertyAnimation(self, b&quot;geometry&quot;)
+        self.animation.setStartValue(QRect(cp.x(),cp.y(),0,0))
+        self.animation.setEndValue(qr)
+        self.animation.setDuration(1000)
+        # self.animation.setDuration(3000)
+        self.animation.setEasingCurve(QEasingCurve.Type.Linear)
+        # self.animation.setEasingCurve(QEasingCurve.Type.OutQuint)
+        # self.animation.setEasingCurve(QEasingCurve.Type.OutBack)
+        # self.animation.setEasingCurve(QEasingCurve.Type.OutElastic)
+        self.animation.start()
+    
+    def center(self):
+        qr=QRect(0, 0, 800, 600)
+        cp=QGuiApplication.primaryScreen().availableGeometry().center()
+        qr.moveCenter(cp)
+        return qr
+
+if __name__ == &#39;__main__&#39;:
+    app = QApplication(sys.argv)
+
+    scale_window = ScaleWindow()
+    scale_window.show()
+
+    sys.exit(app.exec())
+</code></pre></div>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
+  
+</body>
+</html>

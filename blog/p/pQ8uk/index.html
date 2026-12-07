@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P20-多软件图标排布 · 星梦技术博客</title>
+  <meta name="description" content="python from PyQt6 import QtGui from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout, QScrollArea, QLabel, QGridLayout, QPushButton from P…">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/pQ8uk/">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="P20-多软件图标排布 · 星梦技术博客">
+  <meta property="og:description" content="python from PyQt6 import QtGui from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout, QScrollArea, QLabel, QGridLayout, QPushButton from P…">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/pQ8uk/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=5" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"P20-多软件图标排布","description":"python from PyQt6 import QtGui from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout, QScrollArea, QLabel, QGridLayout, QPushButton from P…","datePublished":"2024-12-20T21:41:05.787125Z","dateModified":"2026-12-05T16:39:33.299504Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/pQ8uk/"},"url":"https://stardreamfly.com/blog/p/pQ8uk/","about":[{"@type":"Thing","name":"PyQt6实战开发之旅-合集"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>P20-多软件图标排布</h1>
+      <div class="article-meta">
+        <span>发布于 2024-12-21</span>
+        <span>阅读 5</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">PyQt6实战开发之旅-合集</span>
+      </div>
+      <div class="md"><pre><code class="lang-python">from PyQt6 import QtGui
+from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout, QScrollArea, QLabel, QGridLayout, QPushButton
+from PyQt6.QtGui import QPixmap
+import sys
+import typing
+from PyQt6.QtWidgets import QApplication, QMainWindow,QSystemTrayIcon,QMenu,QFrame,QHBoxLayout,QVBoxLayout,QLineEdit, QPushButton, QLabel,QListWidget, QMenuBar, QWidget, QStackedWidget,QLabel,QListWidgetItem
+from PyQt6.QtGui import (QIcon,QAction,QScreen, QGuiApplication,QColor,QResizeEvent,QDragMoveEvent,QMoveEvent,
+                         QPixmap, QMovie)
+from PyQt6.QtCore import (Qt,pyqtSignal,QRect,QPropertyAnimation,
+                          QParallelAnimationGroup, QSequentialAnimationGroup, QPauseAnimation, QEasingCurve,QSize)
+from PyQt6.QtWidgets import (QApplication, QWidget, QLabel, QLineEdit, QPushButton,QCheckBox,
+                             QVBoxLayout, QHBoxLayout, QGridLayout,
+                             QGraphicsOpacityEffect)
+class SoftwareWindow(QWidget):
+    def __init__(self):
+        super().__init__()
+
+        self.initUI()
+        self.initSoftList()
+
+    def initUI(self):
+        self.setWindowTitle(&#39;多软件窗口&#39;)
+        self.setGeometry(100, 100, 700, 100)
+        self.show()
+
+    def initSoftList(self):
+        # 模拟软件数据
+        self.software_data = [
+            {&quot;name&quot;: &quot;软件1&quot;, &quot;icon_path&quot;: &quot;assets/imgs/icons/sun.png&quot;},
+            {&quot;name&quot;: &quot;软件1&quot;, &quot;icon_path&quot;: &quot;assets/imgs/icons/sun.png&quot;},
+            {&quot;name&quot;: &quot;软件1&quot;, &quot;icon_path&quot;: &quot;assets/imgs/icons/sun.png&quot;},
+            {&quot;name&quot;: &quot;软件1&quot;, &quot;icon_path&quot;: &quot;assets/imgs/icons/sun.png&quot;},
+            {&quot;name&quot;: &quot;软件1&quot;, &quot;icon_path&quot;: &quot;assets/imgs/icons/sun.png&quot;},
+            {&quot;name&quot;: &quot;软件1&quot;, &quot;icon_path&quot;: &quot;assets/imgs/icons/sun.png&quot;},
+            {&quot;name&quot;: &quot;软件1&quot;, &quot;icon_path&quot;: &quot;assets/imgs/icons/sun.png&quot;},
+            {&quot;name&quot;: &quot;软件1&quot;, &quot;icon_path&quot;: &quot;assets/imgs/icons/sun.png&quot;},
+            {&quot;name&quot;: &quot;软件1&quot;, &quot;icon_path&quot;: &quot;assets/imgs/icons/sun.png&quot;},
+            {&quot;name&quot;: &quot;软件1&quot;, &quot;icon_path&quot;: &quot;assets/imgs/icons/sun.png&quot;},
+            {&quot;name&quot;: &quot;软件1&quot;, &quot;icon_path&quot;: &quot;assets/imgs/icons/sun.png&quot;},
+            {&quot;name&quot;: &quot;软件1&quot;, &quot;icon_path&quot;: &quot;assets/imgs/icons/sun.png&quot;},
+        ]
+        self.setSoftBoxs(con=self)
+
+    def setSoftBoxs(self,con,box_width=120,box_height=160):
+        # 创建包含软件图标和名称的布局
+        layout = QGridLayout()
+        print(con.width())
+        row, col = 0, 0  # 行和列的起始位置
+        # 能够容纳的行
+        row_allow=self.width()//120
+        for software in self.software_data:
+            icon_path = software[&quot;icon_path&quot;]
+            name = software[&quot;name&quot;]
+            des=&#39;这是软件一ahhah哈哈哈哈哈&#39;
+            box=self.getSoftBox(name,icon_path,des,box_width=box_width,box_height=box_height)
+            layout.addWidget(box, row, col)
+            col += 1
+            if col == row_allow:
+                col = 0
+                row += 1
+        con.setLayout(layout)
+
+    def getSoftBox(self,name,logo_path,des,box_width,box_height):
+        box=QWidget()
+        box.setFixedSize(box_width,box_height)
+        box.setToolTip(des)
+        # box.setStyleSheet(&quot;QWidget{background-color:pink}&quot;)
+        box.setStyleSheet(&quot;QWidget{border:1px solid black;background-color:#FDF6E3;}&quot;)
+        layout=QVBoxLayout()
+        logo_label=QLabel()
+        logo_label.setPixmap(QPixmap(logo_path).scaledToWidth(50))
+        logo_label.setFixedSize(50,50)
+        name_label=QLabel(name)
+        des_label=QLabel(des)
+        btn=QPushButton(&#39;打开&#39;)
+        layout.addWidget(logo_label)
+        layout.addWidget(name_label)
+        layout.addWidget(des_label)
+        layout.addWidget(btn)
+        layout.setAlignment(logo_label,Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
+
+        box.setLayout(layout)
+        return box
+
+
+if __name__ == &#39;__main__&#39;:
+    app = QApplication([])
+    ex = SoftwareWindow()
+    app.exec()
+</code></pre></div>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
+  
+</body>
+</html>

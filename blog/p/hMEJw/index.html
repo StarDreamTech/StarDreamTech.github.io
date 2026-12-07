@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P3-第一个程序-Hello,PyQt6~ · 星梦技术博客</title>
+  <meta name="description" content="大家好，这一集我们来一起完成我们的第一个PyQt6程序，Hello，PyQt6。 在学习每一种语言，我们都会运行这样的一个hello，world程序。这不仅仅是一种仪式感，更是因为我们要保证环境或者三方库已经成功安装。不然可能会键盘一顿输出，一堆报错，找半天问题最后发现环境都没有装好。 好了，…">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/hMEJw/">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="P3-第一个程序-Hello,PyQt6~ · 星梦技术博客">
+  <meta property="og:description" content="大家好，这一集我们来一起完成我们的第一个PyQt6程序，Hello，PyQt6。 在学习每一种语言，我们都会运行这样的一个hello，world程序。这不仅仅是一种仪式感，更是因为我们要保证环境或者三方库已经成功安装。不然可能会键盘一顿输出，一堆报错，找半天问题最后发现环境都没有装好。 好了，…">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/hMEJw/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=5" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"P3-第一个程序-Hello,PyQt6~","description":"大家好，这一集我们来一起完成我们的第一个PyQt6程序，Hello，PyQt6。 在学习每一种语言，我们都会运行这样的一个hello，world程序。这不仅仅是一种仪式感，更是因为我们要保证环境或者三方库已经成功安装。不然可能会键盘一顿输出，一堆报错，找半天问题最后发现环境都没有装好。 好了，…","datePublished":"2024-12-20T21:32:18.702944Z","dateModified":"2026-12-05T16:39:29.971034Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/hMEJw/"},"url":"https://stardreamfly.com/blog/p/hMEJw/","about":[{"@type":"Thing","name":"PyQt6实战开发之旅-合集"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>P3-第一个程序-Hello,PyQt6~</h1>
+      <div class="article-meta">
+        <span>发布于 2024-12-21</span>
+        <span>阅读 5</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">PyQt6实战开发之旅-合集</span>
+      </div>
+      <div class="md"><p>大家好，这一集我们来一起完成我们的第一个PyQt6程序，Hello，PyQt6。</p><p>在学习每一种语言，我们都会运行这样的一个hello，world程序。这不仅仅是一种仪式感，更是因为我们要保证环境或者三方库已经成功安装。不然可能会键盘一顿输出，一堆报错，找半天问题最后发现环境都没有装好。</p><p>好了，正文开始。</p><p>首先我们可以看下运行效果，运行成功后会出现这样一个窗口。有着我们自己的图标与标题。在窗口上显示着，Hello，PyQt6的字符。</p><p>当然，程序也有着一些默认的功能，比如最大化最小化，拖动窗口等，这就是我们使用成熟三方库或者框架的好处。</p><p>下面我们来看看具体的代码，</p><p>在第一行，我们导入sys模块，用于处理命令行参数和退出程序。</p><p>在第二行，我们从PyQt6.QtWidgets模块中导入QApplication、QMainWindow和QLabel类</p><p>在第三行，我们从PyQt6.QtGui模块中导入QIcon类</p><p>在第六行，我们创建一个QApplication对象，传入命令行参数列表。需要注意的是&lt;font style=&quot;color:rgb(7, 19, 62);&quot;&gt;QApplication是Qt库中的一个关键类，它使用用户的桌面设置进行初始化，负责处理应用程序的初始化和结束&lt;/font&gt;</p><p>在第七行我们创建一个QMainWindow对象，表示主窗口</p><p>第八行我们设置主窗口的位置和大小，参数分别为x坐标、y坐标、宽度和高度，所以我们设置的参数意思就是在屏幕100,100位置绘制一个长300，宽200的窗口。</p><p>第九与第十行我们设置主窗口的标题为派森斗罗，并且设置主窗口的图标为logo.png文件。</p><p>第十二行我们在主窗口上创建一个QLabel对象，显示文本&quot;Hello, PyQt6!&quot;</p><p>第十四行显示主窗口，</p><p> 	在第十五行，进入事件循环，等待用户操作，然后退出程序</p><p>没错，就这样简单。短短几行代码我们就可以在桌面创建一个小软件。并且由于Qt的可移植性，代码可以在&lt;font style=&quot;color:rgb(77, 77, 77);&quot;&gt;Windows 、Mac OS，Linux等多种不同的平台中。&lt;/font&gt;</p><p>&lt;font style=&quot;color:rgb(77, 77, 77);&quot;&gt;好了，本集内容到此结束，我们下集再见。&lt;/font&gt;</p><pre><code class="lang-python">import sys  # 导入sys模块，用于处理命令行参数和退出程序
+from PyQt6.QtWidgets import QApplication, QMainWindow, QLabel  # 从PyQt6.QtWidgets模块中导入QApplication、QMainWindow和QLabel类
+from PyQt6.QtGui import QIcon  # 从PyQt6.QtGui模块中导入QIcon类
+
+def main():
+    app = QApplication(sys.argv)  # 创建一个QApplication对象，传入命令行参数列表
+    window = QMainWindow()  # 创建一个QMainWindow对象，表示主窗口
+    window.setGeometry(100, 100, 300, 200)  # 设置主窗口的位置和大小，参数分别为x坐标、y坐标、宽度和高度
+    window.setWindowTitle(&quot;派森斗罗&quot;)  # 设置主窗口的标题为&quot;派森斗罗&quot;
+    window.setWindowIcon(QIcon(&#39;logo.png&#39;))  # 设置主窗口的图标为&#39;logo.png&#39;文件
+
+    QLabel(&quot;Hello, PyQt6!&quot;, window)  # 在主窗口上创建一个QLabel对象，显示文本&quot;Hello, World!&quot;
+
+    window.show()  # 显示主窗口
+    sys.exit(app.exec())  # 进入事件循环，等待用户操作，然后退出程序
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre><pre><code class="lang-python">import sys
+from PyQt6.QtWidgets import QApplication, QMainWindow, QLabel
+from PyQt6.QtGui import QIcon
+
+def main():
+    app = QApplication(sys.argv)
+    window = QMainWindow()
+    window.setGeometry(100, 100, 300, 200)
+    window.setWindowTitle(&quot;派森斗罗&quot;)
+    window.setWindowIcon(QIcon(&#39;logo.png&#39;))
+
+    QLabel(&quot;Hello, PyQt6!&quot;, window)
+
+    window.show()
+    sys.exit(app.exec())
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre></div>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
+  
+</body>
+</html>

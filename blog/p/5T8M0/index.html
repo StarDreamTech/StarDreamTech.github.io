@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P7-顶部菜单栏实例 · 星梦技术博客</title>
+  <meta name="description" content="python from PyQt6.QtWidgets import QApplication, QMainWindow, QMenu, QMenuBar from PyQt6.QtGui import QIcon,QAction from PyQt6.QtCore import Qt cla…">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/5T8M0/">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="P7-顶部菜单栏实例 · 星梦技术博客">
+  <meta property="og:description" content="python from PyQt6.QtWidgets import QApplication, QMainWindow, QMenu, QMenuBar from PyQt6.QtGui import QIcon,QAction from PyQt6.QtCore import Qt cla…">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/5T8M0/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=5" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"P7-顶部菜单栏实例","description":"python from PyQt6.QtWidgets import QApplication, QMainWindow, QMenu, QMenuBar from PyQt6.QtGui import QIcon,QAction from PyQt6.QtCore import Qt cla…","datePublished":"2024-12-20T21:35:21.447747Z","dateModified":"2026-12-05T16:39:30.749095Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/5T8M0/"},"url":"https://stardreamfly.com/blog/p/5T8M0/","about":[{"@type":"Thing","name":"PyQt6实战开发之旅-合集"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>P7-顶部菜单栏实例</h1>
+      <div class="article-meta">
+        <span>发布于 2024-12-21</span>
+        <span>阅读 5</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">PyQt6实战开发之旅-合集</span>
+      </div>
+      <div class="md"><pre><code class="lang-python">from PyQt6.QtWidgets import QApplication, QMainWindow, QMenu, QMenuBar
+from PyQt6.QtGui import QIcon,QAction
+from PyQt6.QtCore import Qt
+
+class MainWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.initUI()
+
+    def initUI(self):
+        menubar = self.menuBar()
+        # 创建文件菜单，里面有二级菜单：打开，保存,设置
+        fileMenu = menubar.addMenu(&#39;文件&#39;)
+        openFile = QAction(QIcon(&#39;./assets/imgs/icons/open-file.png&#39;),&#39;打开文件&#39;, self)
+        openFile.setShortcut(&#39;Ctrl+O&#39;)
+        openFile.triggered.connect(self.openFile)
+        fileMenu.addAction(openFile)
+        openFolder = QAction(QIcon(&#39;./assets/imgs/icons/open-folder.png&#39;),&#39;打开文件夹&#39;, self)
+        openFolder.triggered.connect(self.openFolder)
+        fileMenu.addAction(openFolder)
+        fileMenu.addSeparator()
+        saveFile = QAction(QIcon(&#39;./assets/imgs/icons/save.png&#39;),&#39;保存&#39;, self)
+        saveFile.setShortcut(&#39;Ctrl+S&#39;)
+        saveFile.triggered.connect(self.saveFile)
+        fileMenu.addAction(saveFile)
+        setting = QAction(QIcon(&#39;./assets/imgs/icons/setting.png&#39;),&#39;设置&#39;, self)
+        setting.triggered.connect(self.setting)
+        fileMenu.addAction(setting)
+        # 创建帮助菜单
+        helpMenu = menubar.addMenu(&#39;帮助&#39;)
+        about = QAction(QIcon(&#39;./assets/imgs/icons/about.png&#39;),&#39;关于&#39;, self)
+        about.triggered.connect(self.about)
+        helpMenu.addAction(about)
+        helpMenu.addSeparator()
+        donation = QAction(QIcon(&#39;./assets/imgs/icons/donation.png&#39;),&#39;捐赠&#39;, self)
+        donation.triggered.connect(self.donation)
+        helpMenu.addAction(donation)
+
+        self.setWindowTitle(&quot;派森斗罗&quot;)
+        self.setWindowIcon(QIcon(&#39;logo.png&#39;))
+        self.setGeometry(300, 300, 400, 200)
+        self.show()
+
+    def openFile(self):
+        print(&#39;打开文件&#39;)
+    def openFolder(self):
+        print(&#39;打开文件夹&#39;)
+    def setting(self):
+        print(&#39;设置&#39;)
+    def saveFile(self):
+        print(&#39;保存文件&#39;)
+    def about(self):
+        print(&#39;这是一个顶部菜单栏示例程序&#39;)
+    def donation(self):
+        print(&#39;捐赠选项&#39;)
+
+if __name__ == &#39;__main__&#39;:
+    app = QApplication([])
+    window = MainWindow()
+    app.exec()
+</code></pre></div>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
+  
+</body>
+</html>

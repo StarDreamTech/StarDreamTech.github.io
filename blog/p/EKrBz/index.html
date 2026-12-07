@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P14-窗口渐显与渐隐 · 星梦技术博客</title>
+  <meta name="description" content="python import sys from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout, QPushButton from PyQt6.QtCore import QPropertyAnimation class Fad…">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/EKrBz/">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="P14-窗口渐显与渐隐 · 星梦技术博客">
+  <meta property="og:description" content="python import sys from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout, QPushButton from PyQt6.QtCore import QPropertyAnimation class Fad…">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/EKrBz/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=5" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"P14-窗口渐显与渐隐","description":"python import sys from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout, QPushButton from PyQt6.QtCore import QPropertyAnimation class Fad…","datePublished":"2024-12-20T21:38:35.117567Z","dateModified":"2026-12-05T16:39:32.130144Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/EKrBz/"},"url":"https://stardreamfly.com/blog/p/EKrBz/","about":[{"@type":"Thing","name":"PyQt6实战开发之旅-合集"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>P14-窗口渐显与渐隐</h1>
+      <div class="article-meta">
+        <span>发布于 2024-12-21</span>
+        <span>阅读 5</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">PyQt6实战开发之旅-合集</span>
+      </div>
+      <div class="md"><pre><code class="lang-python">import sys
+from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout, QPushButton
+from PyQt6.QtCore import QPropertyAnimation
+
+class FadeWindow(QWidget):
+    def __init__(self):
+        super().__init__()
+
+        self.initUI()
+
+    def initUI(self):
+        self.setGeometry(300, 300, 400, 200)
+        self.setWindowTitle(&#39;派森斗罗&#39;)
+
+        layout = QVBoxLayout(self)
+
+        fade_out_button = QPushButton(&#39;Fade Out&#39;, self)
+        fade_out_button.clicked.connect(self.fadeOut)
+
+        fade_in_button = QPushButton(&#39;Fade In&#39;, self)
+        fade_in_button.clicked.connect(self.fadeIn)
+
+        layout.addWidget(fade_out_button)
+        layout.addWidget(fade_in_button)
+
+        # Set initial opacity to 0
+        self.setWindowOpacity(0.0)
+        self.fadeIn()
+
+    def fadeIn(self):
+        self.animation = QPropertyAnimation(self, b&quot;windowOpacity&quot;)
+        self.animation.setStartValue(0.0)
+        self.animation.setEndValue(1.0)
+        self.animation.setDuration(1000)
+        self.animation.start()
+
+    def fadeOut(self):
+        self.animation = QPropertyAnimation(self, b&quot;windowOpacity&quot;)
+        self.animation.setStartValue(1.0)
+        self.animation.setEndValue(0.0)
+        self.animation.setDuration(1000)
+        self.animation.finished.connect(self.close)
+        self.animation.start()
+
+if __name__ == &#39;__main__&#39;:
+    app = QApplication(sys.argv)
+
+    fade_window = FadeWindow()
+    fade_window.show()
+
+    sys.exit(app.exec())
+</code></pre></div>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
+  
+</body>
+</html>

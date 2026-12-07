@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>常用命令总敲错？记不住？让你的命令短起来！-invoke【python三方库】 · 星梦技术博客</title>
+  <meta name="description" content="前言 常用命令总敲错？记不住？噼里啪啦一顿敲最后发现前面字母敲错了，骂骂咧咧删掉重新敲，或者是敲着敲着发现单词拼写忘记了。不知道大家有没有遇到过这种烦恼，反正我就是经常遇到上面的烦恼，命令的单词经常拼不出来或者懒得拼或者忘记命令怎么用了，再去翻之前笔记。所以今天就去找了下相关的解决方案，目的是…">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/Kc3RE/">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="常用命令总敲错？记不住？让你的命令短起来！-invoke【python三方库】 · 星梦技术博客">
+  <meta property="og:description" content="前言 常用命令总敲错？记不住？噼里啪啦一顿敲最后发现前面字母敲错了，骂骂咧咧删掉重新敲，或者是敲着敲着发现单词拼写忘记了。不知道大家有没有遇到过这种烦恼，反正我就是经常遇到上面的烦恼，命令的单词经常拼不出来或者懒得拼或者忘记命令怎么用了，再去翻之前笔记。所以今天就去找了下相关的解决方案，目的是…">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/Kc3RE/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=5" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"常用命令总敲错？记不住？让你的命令短起来！-invoke【python三方库】","description":"前言 常用命令总敲错？记不住？噼里啪啦一顿敲最后发现前面字母敲错了，骂骂咧咧删掉重新敲，或者是敲着敲着发现单词拼写忘记了。不知道大家有没有遇到过这种烦恼，反正我就是经常遇到上面的烦恼，命令的单词经常拼不出来或者懒得拼或者忘记命令怎么用了，再去翻之前笔记。所以今天就去找了下相关的解决方案，目的是…","datePublished":"2025-03-06T20:37:43.433462Z","dateModified":"2026-12-05T16:39:36.677516Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/Kc3RE/"},"url":"https://stardreamfly.com/blog/p/Kc3RE/"}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>常用命令总敲错？记不住？让你的命令短起来！-invoke【python三方库】</h1>
+      <div class="article-meta">
+        <span>发布于 2025-03-07</span>
+        <span>阅读 9</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
+        
+      </div>
+      <div class="md"><h2>前言</h2><p>常用命令总敲错？记不住？噼里啪啦一顿敲最后发现前面字母敲错了，骂骂咧咧删掉重新敲，或者是敲着敲着发现单词拼写忘记了。不知道大家有没有遇到过这种烦恼，反正我就是经常遇到上面的烦恼，命令的单词经常拼不出来或者懒得拼或者忘记命令怎么用了，再去翻之前笔记。所以今天就去找了下相关的解决方案，目的是让你的命令短起来，不用像之前一样敲出完整的命令，当然就是有个前提是python项目，不过也会提到linux的方法，别的语言也可以借鉴下比如说制作个工具。</p><p>命名docker compose up -d一行命令就可以运行一个系统了，但是有时候还是很懒，当然只是打个比方。</p><h2>缩短命令的办法</h2><blockquote>有了上面的需求和场景，我就带着问题去问万能的ai了。</blockquote><p>我来分享几种减少重复输入命令的好方法，这些方法可以显著提高你的开发效率：</p><p>1. 使用 shell 别名 (Alias)</p><p>   在 ~/.bashrc 或 ~/.zshrc 中添加别名：</p><pre><code class="lang-bash"># Docker 相关
+alias dcu=&quot;docker compose up -d&quot;
+alias dcd=&quot;docker compose down&quot;
+alias dcr=&quot;docker compose restart&quot;
+alias dcl=&quot;docker compose logs&quot;
+
+# Django 相关
+alias pm=&quot;python manage.py&quot;
+alias pmm=&quot;python manage.py migrate&quot;
+alias pmk=&quot;python manage.py makemigrations&quot;
+alias prs=&quot;python manage.py runserver&quot;
+</code></pre><p>使用方法：</p><ul><li>编辑完成后运行 <code>source ~/.bashrc</code> 或重启终端</li><li>然后直接输入 <code>dcu</code> 就相当于 <code>docker compose up -d</code></li></ul><p>2. 创建 Makefile</p><p>   在项目根目录创建 Makefile：</p><pre><code class="lang-makefile"># Docker 命令
+up:
+    docker compose up -d
+down:
+    docker compose down
+restart:
+    docker compose restart
+logs:
+    docker compose logs -f
+
+# Django 命令
+migrate:
+    python manage.py migrate
+makemigrations:
+    python manage.py makemigrations
+run:
+    python manage.py runserver
+shell:
+    python manage.py shell
+</code></pre><p>使用方法：</p><ul><li><code>make up</code> 启动服务</li><li><code>make migrate</code> 执行迁移</li><li>可以用 tab 键自动补全</li></ul><p>3. 使用 shell 脚本</p><p>   创建 scripts 目录，在里面添加脚本文件，例如 run.sh：</p><pre><code class="lang-bash">#!/bin/bash
+
+case $1 in
+    &quot;up&quot;)
+        docker compose up -d
+        ;;
+    &quot;down&quot;)
+        docker compose down
+        ;;
+    &quot;migrate&quot;)
+        python manage.py migrate
+        ;;
+    &quot;make&quot;)
+        python manage.py makemigrations
+        ;;
+    &quot;run&quot;)
+        python manage.py runserver
+        ;;
+    *)
+        echo &quot;Usage: $0 {up|down|migrate|make|run}&quot;
+        ;;
+esac
+</code></pre><p>使用方法：</p><ul><li><code>chmod +x scripts/run.sh</code> 赋予执行权限</li><li><code>./scripts/run.sh up</code> 启动服务</li><li>可以添加 alias：<code>alias run=&#39;./scripts/run.sh&#39;</code></li></ul><p>4. 使用 task runner 工具</p><p>   推荐使用 Python 的 <code>invoke</code>：</p><ul><li>安装：<code>pip install invoke</code></li><li>创建 tasks.py：</li></ul><pre><code class="lang-python">from invoke import task
+
+@task
+def up(c):
+    c.run(&quot;docker compose up -d&quot;)
+
+@task
+def down(c):
+    c.run(&quot;docker compose down&quot;)
+
+@task
+def migrate(c):
+    c.run(&quot;python manage.py migrate&quot;)
+
+@task
+def makemigrations(c):
+    c.run(&quot;python manage.py makemigrations&quot;)
+
+@task
+def run(c):
+    c.run(&quot;python manage.py runserver&quot;)
+</code></pre><p>使用方法：</p><ul><li><code>inv up</code> 启动服务</li><li><code>inv migrate</code> 执行迁移</li><li>支持自动补全</li></ul><p>5. IDE/终端快捷键</p><ul><li>VS Code: 设置自定义任务/快捷键</li><li>PyCharm: 配置 Run/Debug Configurations</li><li>终端历史：使用 Ctrl+R 搜索历史命令</li></ul><p>我的推荐：</p><p>1. 短期使用：shell 别名</p><p>   - 优点：简单快速，全局可用</p><p>   - 缺点：不方便分享给团队</p><p>2. 项目级别：Makefile 或 invoke</p><p>   - 优点：可以 git 提交，团队共享</p><p>   - 缺点：需要学习基本语法</p><p>3. 完整解决方案：结合使用</p><p>   - 项目用 Makefile/invoke 定义具体任务</p><p>   - 个人用 alias 设置常用快捷方式</p><p>额外建议：</p><ul><li>把这些配置文件加入 git</li><li>为不同项目创建不同前缀的别名，避免冲突</li><li>定期备份你的配置</li><li>可以使用 <code>history | grep docker</code> 查看常用命令作为参考</li></ul><p>选择哪种方式取决于你的使用场景和团队协作需求。你可以先从简单的 alias 开始，觉得需要更系统化时再升级到 Makefile 或 invoke。</p><h2>invoke介绍</h2><p>在 Python 中，<code>invoke</code> 通常指的是一个名为 <code>Invoke</code> 的第三方库，它是一个用于任务管理和命令行工具的 Python 库。它的主要功能是帮助开发者定义和运行任务（类似于 <code>Makefile</code> 或 <code>npm scripts</code>），特别适合用于自动化脚本、构建流程或项目管理工作。以下是对 <code>invoke</code> 的简单介绍：</p><h3>什么是 <code>invoke</code>？</h3><p><code>Invoke</code> 是一个轻量级的 Python 库，由 PyInvoke 团队开发。它允许你通过 Python 代码定义任务（tasks），然后通过命令行调用这些任务。它是 <code>Fabric</code>（一个用于远程部署和系统管理的工具）的核心组件之一，但也可以独立使用。</p><h3>安装</h3><p>你可以通过 <code>pip</code> 安装 <code>invoke</code>：</p><pre><code class="lang-bash">pip install invoke
+</code></pre><h3>基本用法</h3><p>1. <strong>定义任务</strong></p><p>   在项目根目录下创建一个名为 <code>tasks.py</code> 的文件，然后用 Python 编写任务。例如：</p><pre><code class="lang-python">from invoke import task
+
+@task
+def hello(ctx):
+    print(&quot;Hello, world!&quot;)
+
+@task
+def build(ctx):
+    ctx.run(&quot;echo Building the project...&quot;)
+    ctx.run(&quot;python -m build&quot;)
+</code></pre><p>这里：</p><p>    - <code>@task</code> 是一个装饰器，用于将函数标记为一个可执行的任务。</p><p>    - <code>ctx</code> 是上下文对象，提供了运行 shell 命令等功能。</p><p>2. <strong>运行任务</strong></p><p>   在命令行中，使用 <code>invoke</code> 或简写 <code>inv</code> 调用任务：</p><pre><code class="lang-bash">inv hello
+</code></pre><p>输出：</p><pre><code class="lang-plain">Hello, world!
+</code></pre><p>或者：</p><pre><code class="lang-bash">inv build
+</code></pre><p>输出：</p><pre><code class="lang-plain">Building the project...
+# 运行 python -m build 的结果
+</code></pre><p>3. <strong>列出所有任务</strong></p><p>   如果想查看当前可用的任务，可以运行：</p><pre><code class="lang-bash">inv --list
+</code></pre><p>输出类似：</p><pre><code class="lang-plain">Available tasks:
+
+    build    Build the project
+    hello    Say hello
+</code></pre><h3>特性</h3><ul><li><strong>命令执行</strong>：通过 <code>ctx.run()</code> 可以执行 shell 命令，支持参数传递和错误处理。</li><li><strong>任务依赖</strong>：可以定义任务之间的依赖关系，例如某个任务在运行前需要先执行另一个任务。</li></ul><pre><code class="lang-python">@task
+def clean(ctx):
+    ctx.run(&quot;rm -rf build/&quot;)
+
+@task(pre=[clean])
+def build(ctx):
+    ctx.run(&quot;echo Building after cleaning...&quot;)
+</code></pre><ul><li><strong>参数化</strong>：任务支持命令行参数。</li></ul><pre><code class="lang-python">@task
+def greet(ctx, name=&quot;World&quot;):
+    print(f&quot;Hello, {name}!&quot;)
+</code></pre><p>调用：</p><pre><code class="lang-bash">inv greet --name Alice
+# 输出: Hello, Alice!
+</code></pre><h3>典型应用场景</h3><ul><li><strong>项目构建</strong>：自动化编译、打包、测试等流程。</li><li><strong>开发工具</strong>：快速运行格式化代码、检查语法等任务。</li><li><strong>部署脚本</strong>：结合 <code>Fabric</code> 实现远程服务器操作。</li></ul><h3>与其他工具的对比</h3><ul><li><strong>相比 </strong><code>Make</code>：<code>invoke</code> 使用 Python 编写任务，语法更灵活，且跨平台支持更好。</li><li><strong>相比 </strong><code>Click</code><strong> 或 </strong><code>Argparse</code>：<code>invoke</code> 更专注于任务管理，而非复杂的 CLI 应用程序。</li></ul><h3>更多信息</h3><p>如果你需要更深入了解，可以访问官方文档：</p><p><a href="http://www.pyinvoke.org/" target="_blank" rel="noopener nofollow">http://www.pyinvoke.org/</a></p><p>如果你指的是其他与 “invoke” 相关的 Python 功能（比如某个库中的 <code>invoke</code> 方法），请提供更多上下文，我会进一步调整回答！</p><h2>文件名不叫tasks可以吗</h2><p>在使用 Python 的 <code>invoke</code> 库时，默认情况下，<code>invoke</code> 会查找当前目录下的 <code>tasks.py</code> 文件作为任务定义的入口文件。但这并不是强制要求，你完全可以自定义文件名，只需要在运行时通过 <code>--collection</code>（或简写 <code>-c</code>）选项显式指定任务文件即可。</p><h3>如何使用非 <code>tasks.py</code> 的文件名</h3><p>假设你将任务定义在一个名为 <code>mytasks.py</code> 的文件中，比如：</p><pre><code class="lang-python"># mytasks.py
+from invoke import task
+
+@task
+def hello(ctx):
+    print(&quot;Hello from mytasks!&quot;)
+</code></pre><p>运行时，你需要告诉 <code>invoke</code> 使用这个文件：</p><pre><code class="lang-bash">inv -c mytasks hello
+</code></pre><ul><li><code>-c mytasks</code> 指定了任务集合（collection）的名称，这里是 <code>mytasks</code>，对应 <code>mytasks.py</code> 文件。</li><li>输出将是：</li></ul><pre><code class="lang-plain">Hello from mytasks!
+</code></pre><h3>注意事项</h3><p>1. <strong>文件命名</strong>：</p><p>   - 文件名必须是有效的 Python 模块名（例如，不能以数字开头，不能包含特殊字符）。</p><p>   - 去掉 <code>.py</code> 后缀的部分就是你在 <code>-c</code> 中使用的名称。</p><p>2. <strong>默认行为</strong>：</p><p>   - 如果你不指定 <code>-c</code>，<code>invoke</code> 默认只加载 <code>tasks.py</code>。如果当前目录没有 <code>tasks.py</code>，它会报错：</p><pre><code class="lang-plain">No idea where to look for tasks! No --collection specified and no &#39;tasks.py&#39; found.
+</code></pre><p>3. <strong>多个任务文件</strong>：</p><p>   - 如果你有多个任务文件（比如 <code>build_tasks.py</code> 和 <code>deploy_tasks.py</code>），可以通过 <code>-c</code> 分别调用：</p><pre><code class="lang-bash">inv -c build_tasks some_task
+inv -c deploy_tasks another_task
+</code></pre><p>    - 或者将它们组织成一个命名空间（namespace），但这需要更复杂的配置。</p><p>4. <strong>列出任务</strong>：</p><p>   使用自定义文件名时，查看任务列表仍然有效：</p><pre><code class="lang-bash">inv -c mytasks --list
+</code></pre><h3>总结</h3><p>文件名不叫 <code>tasks.py</code> 是完全可以的，只要通过 <code>-c</code> 选项指定即可。这种灵活性让 <code>invoke</code> 非常适合不同项目结构或多人协作的场景。如果你希望避免每次都输入 <code>-c</code>，也可以通过配置文件（比如 <code>.invoke.yaml</code>）设置默认的集合名称，或者干脆遵循默认约定使用 <code>tasks.py</code>。</p><p>有其他问题吗？</p><h2>invoke教程-博客园</h2><p><a href="https://www.cnblogs.com/pythonista/p/12266109.html" target="_blank" rel="noopener nofollow">https://www.cnblogs.com/pythonista/p/12266109.html</a></p><h2>&lt;font style=&quot;color:rgb(51, 51, 51);&quot;&gt;如何用好 invoke？&lt;/font&gt;</h2><p>&lt;font style=&quot;color:rgb(51, 51, 51);&quot;&gt;介绍完 invoke 的简单用法，我们知道了它所需的几项要素，也大致知道了它的使用步骤，接下来是它的其它用法。&lt;/font&gt;</p><h3>&lt;font style=&quot;color:rgb(51, 51, 51);&quot;&gt;添加帮助信息&lt;/font&gt;</h3><p>&lt;font style=&quot;color:rgb(51, 51, 51);&quot;&gt;在上例中，“inv -l”只能看到任务名称，缺少必要的辅助信息，为了加强可读性，我们可以这样写：&lt;/font&gt;</p><pre><code class="lang-python">@task(help={&#39;name&#39;: &#39;A param for test&#39;})
+def greet(c, name):
+    &quot;&quot;&quot;
+    A test for shell command.
+    Second line.
+    &quot;&quot;&quot;
+    c.run(f&quot;echo {name}加油!&quot;)
+</code></pre><p>&lt;font style=&quot;color:rgb(51, 51, 51);&quot;&gt;其中，文档字符串的第一行内容会作为摘录，在“inv -l”的查询结果中展示，而且完整的内容与 @task 的 help 内容，会对应在“inv --help”中展示：&lt;/font&gt;</p><pre><code class="lang-python">&gt;&gt;&gt; inv -l
+Available tasks:
+
+  greet   A test for shell command.
+&gt;&gt;&gt; inv --help greet
+Usage: inv[oke] [--core-opts] greet [--options] [other tasks here ...]
+
+Docstring:
+  A test for shell command.
+  Second line.
+
+Options:
+  -n STRING, --name=STRING   A param for test
+</code></pre><h3>&lt;font style=&quot;color:rgb(51, 51, 51);&quot;&gt;任务的分解与组合&lt;/font&gt;</h3><p>&lt;font style=&quot;color:rgb(51, 51, 51);&quot;&gt;通常一个大任务可以被分解成一组小任务，反过来，一系列的小任务也可能被串连成一个大任务。在对任务作分解、抽象与组合时，这里有两种思路：&lt;/font&gt;</p><ul><li>&lt;font style=&quot;color:rgb(51, 51, 51);&quot;&gt;对内分解，对外统一：只定义一个 @task 的任务，作为总体的任务入口，实际的处理逻辑可以抽象成多个方法，但是外部不感知到它们&lt;/font&gt;</li><li>&lt;font style=&quot;color:rgb(51, 51, 51);&quot;&gt;多点呈现，单点汇总：定义多个 @task 的任务，外部可以感知并分别调用它们，同时将有关联的任务组合起来，调用某个任务时，也执行其它相关联的任务&lt;/font&gt;</li></ul><p>&lt;font style=&quot;color:rgb(51, 51, 51);&quot;&gt;第一种思路很容易理解，实现与使用都很简单，但是其缺点是缺少灵活性，难于单独执行其中的某个/些子任务。适用于相对独立的单个任务，通常也不需要 invoke 就能做到（使用 invoke 的好处是，拥有命令行的支持）。&lt;/font&gt;</p><p>&lt;font style=&quot;color:rgb(51, 51, 51);&quot;&gt;第二种思路更加灵活，既方便单一任务的执行，也方便多任务的组合执行。实际上，这种场景才是 invoke 发挥最大价值的场景。&lt;/font&gt;</p><p>&lt;font style=&quot;color:rgb(51, 51, 51);&quot;&gt;那么，invoke 如何实现分步任务的组合呢？可以在 @task 装饰器的“pre”与“post”参数中指定，分别表示前置任务与后置任务：&lt;/font&gt;</p><pre><code class="lang-python">@task
+def clean(c):
+    c.run(&quot;echo clean&quot;)
+
+@task
+def message(c):
+    c.run(&quot;echo message&quot;)
+
+@task(pre=[clean], post=[message])
+def build(c):
+    c.run(&quot;echo build&quot;)
+</code></pre><p>&lt;font style=&quot;color:rgb(51, 51, 51);&quot;&gt;clean 与 message 任务作为子任务，可以单独调用，也可以作为 build 任务的前置与后置任务而组合使用：&lt;/font&gt;</p><pre><code class="lang-python">&gt;&gt;&gt; inv clean
+clean
+&gt;&gt;&gt; inv message
+message
+&gt;&gt;&gt; inv build
+clean
+build
+message
+</code></pre><p>&lt;font style=&quot;color:rgb(51, 51, 51);&quot;&gt;这两个参数是列表类型，即可设置多个任务。另外，在默认情况下，@task 装饰器的位置参数会被视为前置任务，接着上述代码，我们写一个：&lt;/font&gt;</p><pre><code class="lang-python">@task(clean, message)
+def test(c):
+    c.run(&quot;echo test&quot;)
+</code></pre><p>&lt;font style=&quot;color:rgb(51, 51, 51);&quot;&gt;然后执行，会发现两个参数都被视为了前置任务：&lt;/font&gt;</p><pre><code class="lang-python">&gt;&gt;&gt; inv test
+clean
+message
+test
+</code></pre></div>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
+  
+</body>
+</html>

@@ -1,0 +1,293 @@
+#!/usr/bin/env node
+/**
+ * 把星梦技术博客的文章预渲染成静态页，供 Google / Bing / AI 抓取器直接读到正文。
+ *
+ * 数据来源：https://api.stardreamfly.com/v1/blog/*
+ * 产出：
+ *   blog/p/<unique_id>/index.html   每篇一个可收录的独立网址
+ *   sitemap.xml                     同步公开文章 URL（登录/会员可见的篇目不收录）
+ *
+ * 用法：node scripts/build-blog.mjs [--api=https://api.stardreamfly.com] [--dry]
+ * 说明：登录可见 / 会员可见的文章只生成标题与摘要，正文不落盘，并加 noindex。
+ */
+import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const args = Object.fromEntries(
+  process.argv.slice(2).map((a) => {
+    const m = a.match(/^--([^=]+)(?:=(.*))?$/);
+    return m ? [m[1], m[2] ?? true] : [a, true];
+  }),
+);
+const API = args.api && args.api !== true ? String(args.api) : "https://api.stardreamfly.com";
+const DRY = Boolean(args.dry);
+const SITE = "https://stardreamfly.com";
+
+const esc = (s) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function plainSummary(raw) {
+  let s = String(raw ?? "");
+  s = s.replace(/!\[[^\]]*]\([^)\n]*\)?/g, " ");
+  s = s.replace(/\[([^\]\n]+)\]\(([^)\n]+)\)/g, (_, label, href) => {
+    const text = String(label).trim();
+    if (!text || text === String(href).trim() || /^https?:\/\//i.test(text)) return " ";
+    return " " + text + " ";
+  });
+  s = s.replace(/(?:Article|Comments)\s+URL\s*:\s*/gi, " ");
+  s = s.replace(/Points\s*:\s*\d+/gi, " ");
+  s = s.replace(/#\s*Comments\s*:\s*\d+/gi, " ");
+  s = s.replace(/https?:\/\/\S+/gi, " ");
+  s = s.replace(/<[^>\n]{0,200}>?/g, " ");
+  s = s.replace(/(\S{2,})(?:\s+\1\b)+/g, "$1");
+  return s.replace(/\s+/g, " ").trim();
+}
+
+function inlineMd(s) {
+  let out = esc(s);
+  out = out.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g, '<img src="$2" alt="$1" loading="lazy" decoding="async">');
+  out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener nofollow">$1</a>');
+  out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
+  out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  return out;
+}
+
+/** 与 blog/index.html 中 renderMarkdown 相同的轻量渲染器 */
+function renderMarkdown(md) {
+  const blocks = [];
+  let text = String(md || "").replace(/\r\n/g, "\n");
+  text = text.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+    const idx = blocks.length;
+    blocks.push(`<pre><code class="lang-${esc(lang)}">${esc(code)}</code></pre>`);
+    return `\n@@CODE_${idx}@@\n`;
+  });
+  const lines = text.split("\n");
+  let html = "";
+  let inList = false;
+  for (const raw of lines) {
+    const line = raw.trimEnd();
+    const codeM = line.match(/^@@CODE_(\d+)@@$/);
+    if (codeM) {
+      if (inList) { html += "</ul>"; inList = false; }
+      html += blocks[Number(codeM[1])];
+      continue;
+    }
+    if (!line.trim()) { if (inList) { html += "</ul>"; inList = false; } continue; }
+    const h = line.match(/^(#{1,4})\s+(.+)$/);
+    if (h) {
+      if (inList) { html += "</ul>"; inList = false; }
+      const lv = h[1].length;
+      html += `<h${lv}>${inlineMd(h[2])}</h${lv}>`;
+      continue;
+    }
+    if (line.startsWith("> ")) {
+      if (inList) { html += "</ul>"; inList = false; }
+      html += `<blockquote>${inlineMd(line.slice(2))}</blockquote>`;
+      continue;
+    }
+    const li = line.match(/^[-*+]\s+(.+)$/);
+    if (li) {
+      if (!inList) { html += "<ul>"; inList = true; }
+      html += `<li>${inlineMd(li[1])}</li>`;
+      continue;
+    }
+    if (inList) { html += "</ul>"; inList = false; }
+    html += `<p>${inlineMd(line)}</p>`;
+  }
+  if (inList) html += "</ul>";
+  return html;
+}
+
+async function getJSON(path) {
+  const res = await fetch(API + path, { headers: { "User-Agent": "stardream-blog-ssg/1.0" } });
+  if (!res.ok) throw new Error(`${path} -> HTTP ${res.status}`);
+  return res.json();
+}
+
+const fmtDate = (iso) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+const THEME_INIT = `<script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>`;
+
+const NAV = `<header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="${SITE}/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="${SITE}/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="${SITE}/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>`;
+
+function page({ title, description, canonical, robots, jsonld, body, locked }) {
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
+  ${THEME_INIT}
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(description)}">
+  <link rel="canonical" href="${esc(canonical)}">
+  ${robots ? `<meta name="robots" content="${esc(robots)}">` : ""}
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:url" content="${esc(canonical)}">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=5" defer></script>
+  ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ""}
+</head>
+<body>
+  ${NAV}
+  <main class="wrap">
+    <div class="article">
+      ${body}
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
+  ${locked ? '<script defer src="/blog/post-unlock.js?v=1"></script>' : ""}
+</body>
+</html>`;
+}
+
+async function main() {
+  const setsRes = await getJSON("/v1/blog/sets").catch(() => ({ sets: [] }));
+  const setTitle = new Map((setsRes.sets || []).map((s) => [s.id, s.title]));
+
+  const posts = [];
+  let pageNo = 1;
+  let total = Infinity;
+  while (posts.length < total && pageNo <= 20) {
+    const data = await getJSON(`/v1/blog/posts?page=${pageNo}&page_size=50`);
+    total = data.total ?? posts.length;
+    posts.push(...(data.posts || []));
+    if (!data.posts || data.posts.length === 0) break;
+    pageNo += 1;
+  }
+  console.log(`列表 ${posts.length} / 总数 ${total}`);
+
+  const outDir = join(ROOT, "blog", "p");
+  if (!DRY) await rm(outDir, { recursive: true, force: true }).catch(() => {});
+
+  const publicUrls = [];
+  let gated = 0;
+  let failed = 0;
+  for (const p of posts) {
+    const slug = String(p.unique_id || p.id);
+    let detail;
+    try {
+      detail = await getJSON(`/v1/blog/posts/${encodeURIComponent(p.id)}`);
+    } catch (err) {
+      failed += 1;
+      console.error("×", slug, err.message);
+      continue;
+    }
+    const post = detail.post || p;
+    const locked = Boolean(detail.locked);
+    const canonical = `${SITE}/blog/p/${encodeURIComponent(slug)}/`;
+    const summary = plainSummary(post.summary) || plainSummary(post.content).slice(0, 140) || `${post.title} —— 星梦技术博客`;
+    const description = summary.length > 150 ? summary.slice(0, 147).trimEnd() + "…" : summary;
+    const date = fmtDate(post.created_at);
+    const updated = post.updated_at ? post.updated_at.slice(0, 10) : date;
+    const setNames = (detail.sets || []).map((s) => s.title || setTitle.get(s.id)).filter(Boolean);
+
+    if (locked) gated += 1;
+
+    const jsonld = locked
+      ? null
+      : {
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          headline: post.title,
+          description,
+          datePublished: post.created_at,
+          dateModified: post.updated_at || post.created_at,
+          inLanguage: "zh-CN",
+          author: { "@type": "Organization", name: "星梦科技 StarDreamTech", url: `${SITE}/` },
+          publisher: {
+            "@type": "Organization",
+            name: "星梦科技 StarDreamTech",
+            logo: { "@type": "ImageObject", url: `${SITE}/favicon.svg` },
+          },
+          mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
+          url: canonical,
+          ...(post.featured_image ? { image: [post.featured_image] } : {}),
+          ...(setNames.length ? { about: setNames.map((n) => ({ "@type": "Thing", name: n })) } : {}),
+        };
+
+    const body = `<div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>${esc(post.title)}</h1>
+      <div class="article-meta">
+        ${date ? `<span>发布于 ${esc(date)}</span>` : ""}
+        ${post.visit_count != null ? `<span>阅读 ${Number(post.visit_count) || 0}</span>` : ""}
+        ${post.privacy && post.privacy !== "公开" ? `<span class="pill" style="padding:2px 9px;font-size:12px">${esc(post.privacy)}</span>` : ""}
+        ${setNames.map((n) => `<span class="pill" style="padding:2px 9px;font-size:12px">${esc(n)}</span>`).join("")}
+      </div>
+      ${
+        locked
+          ? `<div id="sdt-post-body" data-post-id="${esc(post.id)}" data-locked="1"><div style="padding:24px;border-radius:14px;border:1px solid var(--border);background:var(--chip-bg);text-align:center">
+        <p style="margin:0 0 14px;font-size:15px">${detail.locked === "vip_required" ? "本文为星梦会员专享文章，请使用会员账号登录后阅读全文。" : "本文登录后即可免费阅读全文（支持邮箱 / 密码 / GitHub / Google 登录）。"}</p>
+        <button class="btn" type="button" onclick="document.querySelector('.nav-auth-btn')?.click()">立即登录解锁全文</button>
+      </div></div>`
+          : `<div class="md">${renderMarkdown(post.content)}</div>`
+      }`;
+
+    const html = page({
+      title: `${post.title} · 星梦技术博客`,
+      description,
+      canonical,
+      robots: locked ? "noindex,follow" : undefined,
+      jsonld,
+      body,
+      locked,
+    });
+
+    if (!DRY) {
+      const dir = join(outDir, slug);
+      await mkdir(dir, { recursive: true });
+      await writeFile(join(dir, "index.html"), html, "utf8");
+    }
+    if (!locked) publicUrls.push({ loc: canonical, lastmod: updated, title: post.title });
+  }
+
+  // 同步 sitemap.xml：替换所有 /blog/p/ 条目，保留其余
+  const sitemapPath = join(ROOT, "sitemap.xml");
+  const sitemap = await readFile(sitemapPath, "utf8");
+  const kept = sitemap
+    .split(/\n/)
+    .filter((l) => !/^\s*<url><loc>https:\/\/stardreamfly\.com\/blog\/p\//.test(l));
+  const block = publicUrls
+    .sort((a, b) => (a.lastmod < b.lastmod ? 1 : -1))
+    .map((u) => `  <url><loc>${u.loc}</loc><lastmod>${u.lastmod}</lastmod></url>`)
+    .join("\n");
+  const out = kept.join("\n").replace(/\n<\/urlset>/, `\n${block}\n</urlset>`);
+  if (!DRY) await writeFile(sitemapPath, out, "utf8");
+
+  console.log(`生成 ${publicUrls.length} 篇公开文章，${gated} 篇登录/会员可见（noindex，不进 sitemap），失败 ${failed} 篇`);
+  console.log(`sitemap 条目：${(out.match(/<url>/g) || []).length}`);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

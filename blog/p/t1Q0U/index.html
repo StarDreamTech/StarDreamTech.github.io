@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>文本差异对比如此简单！ · 星梦技术博客</title>
+  <meta name="description" content="如何比较出两段文本的不同。一句话我们或许可以使用肉眼快速地看出来。但是如果有数以万计的几千行文本。再依靠人工去寻找差异和变化就不是明智的选择。 这一集我们就来看下如何使用Python来快速找出两段文本的变化和差异。 非常的简单，使用的是我们的difflib模块。 下面的代码会比较两段文本并且输…">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/t1Q0U/">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="文本差异对比如此简单！ · 星梦技术博客">
+  <meta property="og:description" content="如何比较出两段文本的不同。一句话我们或许可以使用肉眼快速地看出来。但是如果有数以万计的几千行文本。再依靠人工去寻找差异和变化就不是明智的选择。 这一集我们就来看下如何使用Python来快速找出两段文本的变化和差异。 非常的简单，使用的是我们的difflib模块。 下面的代码会比较两段文本并且输…">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/t1Q0U/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=5" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"文本差异对比如此简单！","description":"如何比较出两段文本的不同。一句话我们或许可以使用肉眼快速地看出来。但是如果有数以万计的几千行文本。再依靠人工去寻找差异和变化就不是明智的选择。 这一集我们就来看下如何使用Python来快速找出两段文本的变化和差异。 非常的简单，使用的是我们的difflib模块。 下面的代码会比较两段文本并且输…","datePublished":"2025-01-21T22:58:26.243906Z","dateModified":"2026-12-05T16:39:37.694415Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/t1Q0U/"},"url":"https://stardreamfly.com/blog/p/t1Q0U/"}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>文本差异对比如此简单！</h1>
+      <div class="article-meta">
+        <span>发布于 2025-01-22</span>
+        <span>阅读 5</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
+        
+      </div>
+      <div class="md"><p>如何比较出两段文本的不同。一句话我们或许可以使用肉眼快速地看出来。但是如果有数以万计的几千行文本。再依靠人工去寻找差异和变化就不是明智的选择。</p><p>这一集我们就来看下如何使用Python来快速找出两段文本的变化和差异。</p><p>非常的简单，使用的是我们的difflib模块。</p><p>下面的代码会比较两段文本并且输出为html。可以借此实现一个网页服务。</p><pre><code class="lang-python">import difflib
+
+text1 = &#39;&#39;&#39;1. Beautiful is better than ugly.
+2. Explicit is better than implicit.
+3. Simple is better than complex.
+4. Complex is better than complicated.
+&#39;&#39;&#39;.splitlines(keepends=True)
+
+text2 = &#39;&#39;&#39;1. Beautiful is better than ugly.
+3. Simple is better than complex.
+4. Complicated is better than complex.
+5. Flat is better than nested.
+&#39;&#39;&#39;.splitlines(keepends=True)
+
+html_diff = difflib.HtmlDiff()
+html_output = html_diff.make_file(text1, text2)
+
+with open(&#39;diff_output.html&#39;, &#39;w&#39;) as f:
+    f.write(html_output)
+</code></pre><p>但是这样的话对于我们观察确实是直观了。但是如要精细化控制变化的字符片段，定制化显示效果的话，上面的方法就不再好用，我们可以用下面的方法。它可以实现什么样的效果呢？就是将一大段文本变化的删除的不变的分割成一片一片的。当然传如参数也可以是一个字符串列表。</p><pre><code class="lang-python">import difflib
+
+before = &quot;\nThe quick brown fox jumped over the lazy dog&quot;
+after = &quot;The fast brown fox jumped quickly over the lazy dog&quot;
+
+# before = [&quot;The quick brown fox&quot;, &quot;jumped over&quot;, &quot;the lazy dog&quot;]
+# after = [&quot;The fast brown fox&quot;, &quot;jumps over&quot;, &quot;the lazy dog&quot;]
+
+cruncher = difflib.SequenceMatcher(a=before, b=after, isjunk=lambda x: x in &quot; \t\n&quot;)
+for tag, alo, ahi, blo, bhi in cruncher.get_opcodes():
+    print(tag, alo, ahi, blo, bhi)
+</code></pre><h2>isjunk参数解读</h2><p>文档：<a href="https://docs.python.org/zh-cn/3.13/library/difflib.html" target="_blank" rel="noopener nofollow">https://docs.python.org/zh-cn/3.13/library/difflib.html</a></p><blockquote>为什么isjunk传入了\n依旧会检测\n的变化</blockquote><p>在 <code>difflib.SequenceMatcher</code> 中，<code>isjunk</code> 参数的作用是标记哪些字符可以被视为“无关紧要的垃圾字符”，以便在匹配过程中可以被跳过。但是，这并不意味着这些字符会被完全忽略或从输入中移除，而是 SequenceMatcher 在比较时可能会优先跳过它们，以更好地识别有意义的差异。</p><h3>解释为什么 <code>\n</code> 仍然被检测到：</h3><p>1. <strong>字符仍然存在于字符串中：</strong></p><p>   <code>isjunk</code> 函数只是提示 SequenceMatcher 可以跳过这些字符的匹配，而不是直接从输入中删除它们。因此，<code>\n</code> 虽然被标记为“垃圾”，但在比较时依然会被记录。</p><p>2. <strong>匹配算法的行为：</strong></p><p>   当 <code>isjunk</code> 指定某个字符（如 <code>\n</code>），SequenceMatcher 仅会在计算“长公共子序列”时尽可能避开这些字符，但它依旧会出现在最终的比较结果中。如果字符串的结构发生变化，比如 <code>\n</code> 的位置不同，它仍然会被记录为差异。</p><p>3. <strong>“垃圾”字符的主要作用：</strong></p><p>   其主要用途是帮助提高匹配的性能，减少对这些字符的关注，但 SequenceMatcher 仍然会在输出中精确地报告字符串的不同部分。</p><h3>你的示例解析：</h3><pre><code class="lang-python">before = &quot;\nThe quick brown fox jumped over the lazy dog&quot;
+after = &quot;The fast brown fox jumped quickly over the lazy dog&quot;
+
+cruncher = difflib.SequenceMatcher(a=before, b=after, isjunk=lambda x: x in &quot; \t\n&quot;)
+for tag, alo, ahi, blo, bhi in cruncher.get_opcodes():
+    print(tag, alo, ahi, blo, bhi)
+</code></pre><p>可能的输出：</p><pre><code class="lang-plain">replace 1 10 0 9
+equal 10 19 9 18
+replace 19 19 18 26
+equal 19 43 26 50
+</code></pre><p>尽管 <code>\n</code> 被标记为垃圾字符，它仍然在 <code>replace</code> 操作中被报告。SequenceMatcher 仍然会将其视为“文本内容”的一部分，而不是直接忽略它。</p><h3>如何真正忽略 <code>\n</code>：</h3><p>如果你希望完全忽略 <code>\n</code>，可以在传入 <code>difflib.SequenceMatcher</code> 之前手动去除它，例如：</p><pre><code class="lang-python">before = before.replace(&quot;\n&quot;, &quot;&quot;)
+after = after.replace(&quot;\n&quot;, &quot;&quot;)
+</code></pre><p>这样 <code>\n</code> 就不会在比较中出现，而不仅仅是被标记为垃圾字符。</p><p>---</p><p><strong>总结：</strong></p><p><code>isjunk</code> 不会移除字符，而是告诉算法尽量在匹配过程中忽略它们，但它们仍然会在最终的差异输出中被考虑。如果需要完全忽略某些字符，应在输入阶段手动处理。</p></div>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
+  
+</body>
+</html>

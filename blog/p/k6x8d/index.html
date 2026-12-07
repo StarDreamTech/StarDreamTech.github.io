@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P5-PyQt6-初探QMainWindow-各模块的学习方法 · 星梦技术博客</title>
+  <meta name="description" content="QMainWindow是Qt框架中的一个类，用于创建主窗口应用程序。它提供了一个具有一般应用程序框架的主窗口，包括菜单栏、工具栏、状态栏和中央工作区域。 以下是QMainWindow的一些主要特性： 1. 菜单栏（Menu Bar）：QMainWindow允许你添加菜单栏，通过菜单栏你可以创建…">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/k6x8d/">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="P5-PyQt6-初探QMainWindow-各模块的学习方法 · 星梦技术博客">
+  <meta property="og:description" content="QMainWindow是Qt框架中的一个类，用于创建主窗口应用程序。它提供了一个具有一般应用程序框架的主窗口，包括菜单栏、工具栏、状态栏和中央工作区域。 以下是QMainWindow的一些主要特性： 1. 菜单栏（Menu Bar）：QMainWindow允许你添加菜单栏，通过菜单栏你可以创建…">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/k6x8d/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=5" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"P5-PyQt6-初探QMainWindow-各模块的学习方法","description":"QMainWindow是Qt框架中的一个类，用于创建主窗口应用程序。它提供了一个具有一般应用程序框架的主窗口，包括菜单栏、工具栏、状态栏和中央工作区域。 以下是QMainWindow的一些主要特性： 1. 菜单栏（Menu Bar）：QMainWindow允许你添加菜单栏，通过菜单栏你可以创建…","datePublished":"2024-12-20T21:33:09.7705Z","dateModified":"2026-12-05T16:39:30.356766Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/k6x8d/"},"url":"https://stardreamfly.com/blog/p/k6x8d/","about":[{"@type":"Thing","name":"PyQt6实战开发之旅-合集"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>P5-PyQt6-初探QMainWindow-各模块的学习方法</h1>
+      <div class="article-meta">
+        <span>发布于 2024-12-21</span>
+        <span>阅读 5</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">PyQt6实战开发之旅-合集</span>
+      </div>
+      <div class="md"><p><strong>QMainWindow</strong>是Qt框架中的一个类，用于创建主窗口应用程序。它提供了一个具有一般应用程序框架的主窗口，包括菜单栏、工具栏、状态栏和中央工作区域。</p><p>以下是<strong>QMainWindow</strong>的一些主要特性：</p><p>1. <strong>菜单栏（Menu Bar）：</strong><strong>QMainWindow</strong>允许你添加菜单栏，通过菜单栏你可以创建各种菜单，包括文件、编辑、视图等。</p><p>2. <strong>工具栏（Tool Bar）：</strong> 你可以在主窗口上添加工具栏，工具栏通常包含一些常用的工具按钮，例如打开、保存、剪切、复制等。</p><p>3. <strong>状态栏（Status Bar）：</strong><strong>QMainWindow</strong>还提供了一个状态栏，用于显示应用程序的状态信息或者当前操作的相关信息。</p><p>4. <strong>中央工作区域（Central Widget）：</strong> 主要的应用程序界面通常放置在中央工作区域，这是一个可以包含其他Qt小部件的区域，例如文本编辑器、图形视图等。</p><p>5. <strong>Dock小部件（Dock Widgets）：</strong><strong>QMainWindow</strong>支持将一些小部件作为停靠窗口，可以通过拖拽将它们放置在主窗口的边缘。</p><p>6. <strong>窗口管理功能：</strong> 包括最大化、最小化、关闭等窗口管理功能。</p><p>下面是一个简单的例子，演示如何创建一个基本的<strong>QMainWindow</strong>：</p><pre><code class="lang-python">from PyQt5.QtWidgets import QApplication, QMainWindow, QLabel
+
+class MyMainWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+
+        # 设置主窗口标题
+        self.setWindowTitle(&#39;My Main Window&#39;)
+
+        # 添加标签到中央工作区域
+        central_widget = QLabel(&quot;Hello, QMainWindow!&quot;)
+        self.setCentralWidget(central_widget)
+
+        # 添加菜单栏
+        menubar = self.menuBar()
+        file_menu = menubar.addMenu(&#39;File&#39;)
+        file_menu.addAction(&#39;Open&#39;)
+        file_menu.addAction(&#39;Save&#39;)
+
+        # 添加工具栏
+        toolbar = self.addToolBar(&#39;Tools&#39;)
+        toolbar.addAction(&#39;Cut&#39;)
+        toolbar.addAction(&#39;Copy&#39;)
+        toolbar.addAction(&#39;Paste&#39;)
+
+        # 添加状态栏
+        statusbar = self.statusBar()
+        statusbar.showMessage(&#39;Ready&#39;)
+
+if __name__ == &#39;__main__&#39;:
+    app = QApplication([])
+    window = MyMainWindow()
+    window.show()
+    app.exec_()
+</code></pre><p>这个例子创建了一个简单的主窗口，包括一个标签作为中央工作区域，一个简单的菜单栏，一个工具栏和一个状态栏。这只是一个入门示例，你可以根据你的应用程序需求自定义和扩展<strong>QMainWindow</strong>。</p></div>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
+  
+</body>
+</html>

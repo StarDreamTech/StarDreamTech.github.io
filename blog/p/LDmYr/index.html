@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P32-单独线程处理任务 · 星梦技术博客</title>
+  <meta name="description" content="在PyQt中，如果有耗时的操作阻塞主线程，会导致GUI冻结，因为GUI运行在同一个线程上。为了保持GUI在这些操作期间仍然响应，应该将耗时的任务移到单独的线程中。PyQt提供了QThread类来实现这个目的。 以下是一个简单的示例，演示如何使用QThread在后台运行耗时的任务，同时保持GUI…">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/LDmYr/">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="P32-单独线程处理任务 · 星梦技术博客">
+  <meta property="og:description" content="在PyQt中，如果有耗时的操作阻塞主线程，会导致GUI冻结，因为GUI运行在同一个线程上。为了保持GUI在这些操作期间仍然响应，应该将耗时的任务移到单独的线程中。PyQt提供了QThread类来实现这个目的。 以下是一个简单的示例，演示如何使用QThread在后台运行耗时的任务，同时保持GUI…">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/LDmYr/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=5" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"P32-单独线程处理任务","description":"在PyQt中，如果有耗时的操作阻塞主线程，会导致GUI冻结，因为GUI运行在同一个线程上。为了保持GUI在这些操作期间仍然响应，应该将耗时的任务移到单独的线程中。PyQt提供了QThread类来实现这个目的。 以下是一个简单的示例，演示如何使用QThread在后台运行耗时的任务，同时保持GUI…","datePublished":"2024-12-20T21:46:02.838393Z","dateModified":"2026-12-05T16:39:35.687097Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/LDmYr/"},"url":"https://stardreamfly.com/blog/p/LDmYr/","about":[{"@type":"Thing","name":"PyQt6实战开发之旅-合集"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>P32-单独线程处理任务</h1>
+      <div class="article-meta">
+        <span>发布于 2024-12-21</span>
+        <span>阅读 7</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">PyQt6实战开发之旅-合集</span>
+      </div>
+      <div class="md"><p>在PyQt中，如果有耗时的操作阻塞主线程，会导致GUI冻结，因为GUI运行在同一个线程上。为了保持GUI在这些操作期间仍然响应，应该将耗时的任务移到单独的线程中。PyQt提供了<code>QThread</code>类来实现这个目的。</p><p>以下是一个简单的示例，演示如何使用<code>QThread</code>在后台运行耗时的任务，同时保持GUI响应：</p><pre><code class="lang-python">from PyQt6.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QPushButton, QLabel, QWidget
+from PyQt6.QtCore import Qt, QThread, pyqtSignal
+import time
+
+class WorkerThread(QThread):
+    finished_signal = pyqtSignal(str)
+
+    def run(self):
+        # 模拟耗时任务
+        time.sleep(5)
+        self.finished_signal.emit(&quot;任务完成！&quot;)
+
+class MainWindow(QMainWindow):
+    def __init__(self):
+        super(MainWindow, self).__init__()
+
+        self.init_ui()
+
+    def init_ui(self):
+        self.setWindowTitle(&#39;耗时任务示例&#39;)
+
+        central_widget = QWidget(self)
+        self.setCentralWidget(central_widget)
+
+        layout = QVBoxLayout(central_widget)
+
+        self.label = QLabel(&#39;等待任务完成...&#39;, self)
+        layout.addWidget(self.label)
+
+        self.start_button = QPushButton(&#39;开始任务&#39;, self)
+        self.start_button.clicked.connect(self.start_task)
+        layout.addWidget(self.start_button)
+
+    def start_task(self):
+        self.label.setText(&#39;任务进行中...&#39;)
+        
+        # 创建并启动工作线程
+        self.worker_thread = WorkerThread(self)
+        self.worker_thread.finished_signal.connect(self.task_completed)
+        self.worker_thread.start()
+
+    def task_completed(self, result):
+        self.label.setText(result)
+
+if __name__ == &#39;__main__&#39;:
+    app = QApplication([])
+    main_win = MainWindow()
+    main_win.show()
+    app.exec()
+</code></pre><p>在这个例子中，<code>WorkerThread</code>类是<code>QThread</code>的子类，负责运行耗时的任务。当任务完成时，它发射一个信号（<code>finished_signal</code>）。<code>MainWindow</code>类在点击“开始任务”按钮时创建<code>WorkerThread</code>的实例，将其信号连接到槽（<code>task_completed</code>），然后启动线程。</p><p>记住正确处理信号和槽，并确保GUI更新发生在主线程中。如果需要从工作线程更新GUI，请使用<code>pyqtSignal</code>发射信号，并将它们连接到主线程中的槽。</p><h2>&lt;font style=&quot;color:rgb(55, 65, 81);&quot;&gt;实时更新单独线程中任务执行的进度到窗口中&lt;/font&gt;</h2><p>要实时更新任务执行的进度到窗口中，可以通过在工作线程中使用定时器定期发射信号来更新主线程的进度。下面是一个简单的示例：</p><pre><code class="lang-python"># -*- coding: utf-8 -*-
+# @Time    : 2023/12/7 22:04
+# @QQ  : 2942581284
+# @File    : 多线程-实时更新.py
+from PyQt6.QtWidgets import QApplication, QMainWindow, QVBoxLayout, QPushButton, QLabel, QWidget, QProgressBar
+from PyQt6.QtCore import Qt, QThread, pyqtSignal, QTimer
+import time
+
+class WorkerThread(QThread):
+    progress_signal = pyqtSignal(int)
+    finished_signal = pyqtSignal(str)
+
+    def run(self):
+        for i in range(1, 101):
+            self.progress_signal.emit(i)
+            time.sleep(0.1)  # 模拟耗时任务
+        self.finished_signal.emit(&quot;任务完成！&quot;)
+
+
+class MainWindow(QMainWindow):
+    def __init__(self):
+        super(MainWindow, self).__init__()
+
+        self.init_ui()
+
+    def init_ui(self):
+        self.setWindowTitle(&#39;任务进度示例&#39;)
+
+        central_widget = QWidget(self)
+        self.setCentralWidget(central_widget)
+
+        layout = QVBoxLayout(central_widget)
+
+        self.label = QLabel(&#39;等待任务完成...&#39;, self)
+        layout.addWidget(self.label)
+
+        self.progress_bar = QProgressBar(self)
+        layout.addWidget(self.progress_bar)
+
+        self.start_button = QPushButton(&#39;开始任务&#39;, self)
+        self.start_button.clicked.connect(self.start_task)
+        layout.addWidget(self.start_button)
+
+    def start_task(self):
+        self.label.setText(&#39;任务进行中...&#39;)
+        self.progress_bar.setValue(0)
+
+        # 创建并启动工作线程
+        self.worker_thread = WorkerThread(self)
+        self.worker_thread.progress_signal.connect(self.update_progress)
+        self.worker_thread.finished_signal.connect(self.task_completed)
+        self.worker_thread.start()
+
+    def update_progress(self, value):
+        self.progress_bar.setValue(value)
+
+    def task_completed(self, result):
+        self.label.setText(result)
+
+
+if __name__ == &#39;__main__&#39;:
+    app = QApplication([])
+    main_win = MainWindow()
+    main_win.show()
+    app.exec()
+</code></pre><p>在这个例子中，<code>WorkerThread</code>类在运行期间使用了一个循环来模拟耗时任务，并通过定期发射<code>progress_signal</code>信号来更新主线程的进度条。主线程中的<code>update_progress</code>槽连接到这个信号，以更新GUI中的进度条。</p><p>请注意，这里使用了一个简单的定时器，实际情况中可能需要根据任务的性质和进度更新的频率选择合适的方案。</p></div>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
+  
+</body>
+</html>

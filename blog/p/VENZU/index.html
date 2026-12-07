@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P35-【自定义磨砂动态背景】前端及pyqt6实现 · 星梦技术博客</title>
+  <meta name="description" content="如何实现一个自定义的磨砂动态背景呢？ 这种效果看起来特别的高端，很新颖美观。 具体的效果可以看这里的…">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/VENZU/">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="P35-【自定义磨砂动态背景】前端及pyqt6实现 · 星梦技术博客">
+  <meta property="og:description" content="如何实现一个自定义的磨砂动态背景呢？ 这种效果看起来特别的高端，很新颖美观。 具体的效果可以看这里的…">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/VENZU/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=5" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"P35-【自定义磨砂动态背景】前端及pyqt6实现","description":"如何实现一个自定义的磨砂动态背景呢？ 这种效果看起来特别的高端，很新颖美观。 具体的效果可以看这里的…","datePublished":"2024-12-20T21:47:15.105301Z","dateModified":"2026-12-05T16:39:36.283138Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/VENZU/"},"url":"https://stardreamfly.com/blog/p/VENZU/","about":[{"@type":"Thing","name":"PyQt6实战开发之旅-合集"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">技术博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>P35-【自定义磨砂动态背景】前端及pyqt6实现</h1>
+      <div class="article-meta">
+        <span>发布于 2024-12-21</span>
+        <span>阅读 8</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
+        <span class="pill" style="padding:2px 9px;font-size:12px">PyQt6实战开发之旅-合集</span>
+      </div>
+      <div class="md"><p><img src="https://cdn.nlark.com/yuque/0/2023/jpeg/38536969/1703518332788-d1b87444-f625-47f8-9977-b0627b20f13f.jpeg" alt="" loading="lazy" decoding="async"></p><p>如何实现一个自定义的磨砂动态背景呢？</p><p>这种效果看起来特别的高端，很新颖美观。</p><p>具体的效果可以看这里的演示：<a href="https://www.bilibili.com/video/BV1zj411H7wd/" target="_blank" rel="noopener nofollow">https://www.bilibili.com/video/BV1zj411H7wd/</a></p><p>其实原理就是底层有多个多彩多边形在移动，然后再盖上一层模糊滤镜。</p><p>前端的话css比较强大可以控制多边形的颜色同时变化，效果更好点。但是我用pyqt6实现的效果自我感觉也不赖。</p><p>我这里封装了两个类，给出了一个使用的demo，大家可以研究一下。如果有帮到你，希望给出一个免费的三连。</p><h3>自定义磨砂动态背景代码</h3><pre><code class="lang-python">import sys
+from PyQt6.QtWidgets import QApplication, QMainWindow, QLabel, QVBoxLayout, QWidget,QGraphicsBlurEffect
+from PyQt6.QtGui import QPainter, QBrush, QColor,QIcon,QPolygonF
+from PyQt6.QtCore import Qt, QRectF, QPropertyAnimation, QEasingCurve,QRect,QPointF
+class BlurredLabel(QLabel):
+    def __init__(self, parent=None,items=[]):
+        super().__init__(parent)
+        self.setGeometry(0,0,parent.width(),parent.height())
+        for item in items:
+            type=item.get(&#39;type&#39;,11)
+            color=item.get(&#39;color&#39;,&#39;red&#39;)
+            last_time=item.get(&#39;last_time&#39;,3)
+            shape=item.get(&#39;shape&#39;,1)
+            # beisaier=item.get(&#39;beisaier&#39;,)
+            MoveLabel(self,type=type,color=color,last_time=last_time,shape=shape)
+        print(parent.size())
+        print(self.size())
+
+        blur_effect = QGraphicsBlurEffect()
+        blur_effect.setBlurRadius(300)
+        self.setGraphicsEffect(blur_effect)
+class MoveLabel(QLabel):
+    def __init__(self, parent=None,type=11,shape=0,color=&#39;blue&#39;,last_time=5,beisaier=None):
+        super().__init__(parent)
+        self.side_width = min(parent.width(), parent.height()) // 2  # 设置半径为父类宽高最小值的一半
+        self.setGeometry(0,0,self.side_width,self.side_width)
+        self.shape=shape
+        self.last_time = last_time
+        self.color = color
+        if type==11:
+            self.start_rect = QRectF(0, 0, self.width(), self.height())
+            self.end_rect = QRectF(self.parent().width() - self.side_width, self.parent().height() -self.side_width,self.side_width, self.side_width)
+        elif type==12:
+            self.start_rect = QRectF(parent.width() - self.side_width, parent.height() - self.side_width,self.side_width, self.side_width)
+            self.end_rect = QRectF(0, 0, self.width(), self.height())
+        elif type==21:
+            self.start_rect=QRectF((parent.width()-self.side_width)//2,0,self.side_width, self.side_width)
+            self.end_rect=QRectF((parent.width()-self.side_width)//2,parent.height()-self.side_width,self.side_width, self.side_width)
+        elif type==22:
+            self.start_rect = QRectF((parent.width()-self.side_width)//2,parent.height()-self.side_width,self.side_width, self.side_width)
+            self.end_rect = QRectF((parent.width()-self.side_width)//2,0,self.side_width, self.side_width)
+        elif type==31:
+            self.start_rect = QRectF(parent.width()-self.side_width,0,self.side_width, self.side_width)
+            self.end_rect =  QRectF(0,parent.height()-self.side_width,self.side_width, self.side_width)
+        elif type==32:
+            self.start_rect = QRectF(0,parent.height()-self.side_width,self.side_width, self.side_width)
+            self.end_rect = QRectF(parent.width()-self.side_width,0,self.side_width, self.side_width)
+        elif type==41:
+            self.start_rect = QRectF(parent.width()-self.side_width,(parent.height()-self.side_width)//2,self.side_width, self.side_width)
+            self.end_rect = QRectF(0,(parent.height()-self.side_width)//2,self.side_width, self.side_width)
+        elif type==42:
+            self.start_rect = QRectF(0,(parent.height()-self.side_width)//2,self.side_width, self.side_width)
+            self.end_rect = QRectF(parent.width()-self.side_width,(parent.height()-self.side_width)//2,self.side_width, self.side_width)
+        self.animation = QPropertyAnimation(self, b&#39;geometry&#39;)
+        self.animation.finished.connect(self.toggleAnimation)
+        self.startAnimation()
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        if self.shape==1:
+            # 计算圆的位置
+            rect = self.rect().adjusted(1, 1, -1, -1)
+            # 设置刷子
+            brush = QBrush(QColor(self.color))  # 刷子颜色为半透明红色
+            painter.setBrush(brush)
+            # 绘制圆
+            painter.drawEllipse(rect)
+        elif self.shape==2:
+            painter.fillRect(0, 0, self.side_width, self.side_width, QColor(self.color))  # 使用红色填充正方形
+        elif self.shape==3:
+            # 计算三角形的顶点坐标
+            p1 = QPointF(self.width() / 2, (self.height() - self.side_width * 0.866) / 2)  # 0.866 为 sqrt(3)/2，即等边三角形的高度
+            p2 = QPointF((self.width() - self.side_width) / 2, (self.height() + self.side_width * 0.866) / 2)
+            p3 = QPointF((self.width() + self.side_width) / 2, (self.height() + self.side_width * 0.866) / 2)
+
+            triangle = QPolygonF([p1, p2, p3])
+
+            painter.setBrush(QBrush(QColor(0, 0, 255)))  # 使用蓝色填充三角形
+            painter.drawPolygon(triangle)
+    def toggleAnimation(self):
+        # 切换动画的起始值和结束值
+        a,b=self.animation.startValue(),self.animation.endValue()
+        a,b=b,a
+        self.animation.setStartValue(a)
+        self.animation.setEndValue(b)
+        self.animation.start()
+    def startAnimation(self):
+        self.animation.setStartValue(self.start_rect)
+        self.animation.setEndValue(self.end_rect)
+        self.animation.setDuration(self.last_time*1000)
+        self.animation.setEasingCurve(QEasingCurve.Type.InOutQuad)  # 设置缓动曲线
+        self.animation.start()
+class MainWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setGeometry(300,100,800,600)
+        self.initUI()
+    def initUI(self):
+        self.setWindowIcon(QIcon(&#39;logo.png&#39;))
+        central_widget = QWidget(self)
+        layout = QVBoxLayout(central_widget)
+        # f, parent = None, type = 11, shape = 0, color = &#39;blue&#39;, last_time = 5, beisaier = None):
+        shapes=[
+            {&#39;type&#39;:11,&#39;shape&#39;:1,&#39;color&#39;:&#39;#FF416C&#39;,&#39;last_time&#39;:6},
+            {&#39;type&#39;:21,&#39;shape&#39;:3,&#39;color&#39;:&#39;#12c2e9&#39;,&#39;last_time&#39;:5},
+            {&#39;type&#39;:31,&#39;shape&#39;:1,&#39;color&#39;:&#39;#c471ed&#39;,&#39;last_time&#39;:7},
+            {&#39;type&#39;:41,&#39;shape&#39;:2,&#39;color&#39;:&#39;#f64f59&#39;,&#39;last_time&#39;:8},
+            {&#39;type&#39;:12,&#39;shape&#39;:1,&#39;color&#39;:&#39;#7303c0&#39;,&#39;last_time&#39;:9},
+            {&#39;type&#39;:22,&#39;shape&#39;:1,&#39;color&#39;:&#39;#fdeff9&#39;,&#39;last_time&#39;:4},
+            # {&#39;type&#39;:32,&#39;shape&#39;:1,&#39;color&#39;:&#39;pink&#39;,&#39;last_time&#39;:4},
+            # {&#39;type&#39;:42,&#39;shape&#39;:1,&#39;color&#39;:&#39;pink&#39;,&#39;last_time&#39;:4},
+        ]
+        label = BlurredLabel(self,shapes)
+        layout.addWidget(label)
+
+        self.setCentralWidget(central_widget)
+        self.setWindowTitle(&#39;磨砂动态背景&#39;)
+        label_=QLabel(&#39;type参数两位数，第一位1，2，3，4表示直线，\n第二位1表示正向，2表示反向&#39;,self)
+        label_.adjustSize()  # 调整标签大小以适应内容
+        # label_.setWordWrap(True)
+def main():
+    app = QApplication(sys.argv)
+    mainWindow = MainWindow()
+    mainWindow.show()
+    sys.exit(app.exec())
+if __name__ == &#39;__main__&#39;:
+    main()
+</code></pre><h3>参数说明：</h3><p>&lt;font style=&quot;color:rgb(51, 51, 51);&quot;&gt;type参数说明：&lt;/font&gt;</p><p><img src="https://cdn.nlark.com/yuque/0/2023/png/38536969/1703518883205-4a0cf819-429d-410a-9337-4269001a6031.png" alt="" loading="lazy" decoding="async"></p></div>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
+  
+</body>
+</html>
