@@ -47,7 +47,7 @@
       <h1>drf限流模块-源码翻译及解读【django】</h1>
       <div class="article-meta">
         <span>发布于 2024-12-21</span>
-        <span>阅读 7</span>
+        <span>阅读 8</span>
         <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
         <span class="pill" style="padding:2px 9px;font-size:12px">Django-合集</span>
       </div>
@@ -298,6 +298,17 @@ class ScopedRateThrottle(SimpleRateThrottle):
     self.history.pop()
 </code></pre><p>这段代码的作用是：<strong>清除超过限流时间段的请求历史记录</strong>。它遍历 <code>self.history</code>，并删除那些时间戳早于当前时间减去限流时间段 <code>self.duration</code> 的记录。</p><p>而紧接着的缓存设置操作是：</p><pre><code class="lang-python">self.cache.set(self.key, self.history, self.duration)
 </code></pre><p>这一步是将最新的 <code>self.history</code> 列表缓存起来，并且设置缓存的有效期 <code>self.duration</code>。</p><p>看起来这两者似乎有点重复，但实际上它们的目标是不同的：</p><p>1. <strong>移除历史记录（pop 操作）</strong>：它是为了确保 <code>self.history</code> 中只保留在限流时间段内的请求时间戳，以便准确地判断用户的请求是否超出限额。即这个操作是为了清理无效的历史请求。</p><p>2. <strong>设置缓存有效期</strong>：这一步的目的是将新的 <code>self.history</code> 列表保存到缓存中，并且设置其有效期为 <code>self.duration</code> 秒。这样可以确保在缓存中存储的记录会在一段时间后自动失效。</p><p>因此，<strong>删除历史记录</strong>和<strong>设置缓存有效期</strong>其实并不冲突：</p><ul><li><strong>删除历史记录</strong> 是为了让 <code>self.history</code> 中的请求信息始终保持在有效的限流时间范围内。</li><li><strong>设置缓存有效期</strong> 是为了确保缓存中的数据在 <code>self.duration</code> 时间后自动过期，防止无限制存储。</li></ul><p>它们是限流机制中相辅相成的两部分，分别从不同的角度处理时间过期问题。</p></div>
+      <aside class="sdt-ai-cta" aria-label="星门 StarGate AI 服务推荐">
+        <div class="sdt-ai-cta-body">
+          <div class="sdt-ai-cta-kicker">✦ 星门 StarGate · 低价不掺水</div>
+          <p class="sdt-ai-cta-title">实战需要调用 GPT-5.4 / Claude / Gemini？</p>
+          <p class="sdt-ai-cta-desc">OpenAI 0.06× 起 · Gemini 0.22× · Claude 0.25× · AI 生图 ¥0.05/张，1 元起用、不降智，主站星梦币通用。</p>
+        </div>
+        <div class="sdt-ai-cta-actions">
+          <a class="sdt-ai-cta-btn" href="https://ai.stardreamfly.com/" target="_blank" rel="noopener noreferrer">立即体验星门 AI →</a>
+          <a class="sdt-ai-cta-sub" href="https://qm.qq.com/q/GOSyPjy4CW" target="_blank" rel="noopener noreferrer">加入交流群</a>
+        </div>
+      </aside>
     </div>
   </main>
   <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>

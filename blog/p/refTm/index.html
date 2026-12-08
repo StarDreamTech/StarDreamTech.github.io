@@ -47,11 +47,22 @@
       <h1>django-orm常用的方法函数【django】</h1>
       <div class="article-meta">
         <span>发布于 2024-12-21</span>
-        <span>阅读 5</span>
+        <span>阅读 6</span>
         <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
         <span class="pill" style="padding:2px 9px;font-size:12px">Django-合集</span>
       </div>
       <div class="md"><p>Django ORM（对象关系映射）提供了许多常用的方法和函数，用于查询和操作数据库中的数据。以下是一些常见的 Django ORM 方法和函数：</p><h3>1. <strong>模型实例方法</strong></h3><ul><li><code>save()</code>: 保存模型实例到数据库中。</li><li><code>delete()</code>: 从数据库中删除模型实例。</li></ul><h3>2. <strong>查询集方法</strong></h3><ul><li><code>all()</code>: 返回所有记录的查询集。</li><li><code>filter(**kwargs)</code>: 根据指定条件过滤记录，返回满足条件的查询集。</li><li><code>exclude(**kwargs)</code>: 返回排除指定条件的查询集。</li><li><code>get(**kwargs)</code>: 返回满足指定条件的单个对象。如果没有对象或有多个对象满足条件，会抛出异常。</li><li><code>first()</code>: 返回查询集中的第一个对象。</li><li><code>last()</code>: 返回查询集中的最后一个对象。</li><li><code>count()</code>: 返回查询集中的记录数量。</li><li><code>exists()</code>: 检查查询集是否有任何结果，返回布尔值。</li><li><code>order_by(*fields)</code>: 对查询集进行排序，参数为字段名称，可以加<code>-</code>表示降序。</li><li><code>distinct()</code>: 返回去重后的查询集。</li></ul><h3>3. <strong>聚合函数</strong></h3><ul><li><code>aggregate()</code>: 用于执行聚合操作（如求和、平均值等）。</li></ul><p>  - 示例: <code>aggregate(Sum(&#39;field_name&#39;))</code></p><ul><li><code>annotate()</code>: 在查询集上添加聚合值作为额外字段。</li></ul><h3>4. <strong>字段查找器（Field Lookups）</strong></h3><ul><li><code>exact</code>: 精确匹配，如 <code>filter(age__exact=25)</code>。</li><li><code>iexact</code>: 不区分大小写的精确匹配。</li><li><code>contains</code>: 包含指定内容，如 <code>filter(name__contains=&#39;John&#39;)</code>。</li><li><code>icontains</code>: 不区分大小写的包含。</li><li><code>in</code>: 是否在给定的集合内，如 <code>filter(id__in=[1, 2, 3])</code>。</li><li><code>gt</code>: 大于，如 <code>filter(age__gt=18)</code>。</li><li><code>gte</code>: 大于等于。</li><li><code>lt</code>: 小于。</li><li><code>lte</code>: 小于等于。</li><li><code>startswith</code> / <code>istartswith</code>: 以指定内容开头。</li><li><code>endswith</code> / <code>iendswith</code>: 以指定内容结尾。</li></ul><h3>5. <strong>关系查找</strong></h3><ul><li><code>select_related()</code>: 使用外键或一对一关系进行查询时，减少查询数量。</li><li><code>prefetch_related()</code>: 用于处理多对多关系或反向外键关系，减少查询次数。</li></ul><h3>6. <strong>更新与创建</strong></h3><ul><li><code>update(**kwargs)</code>: 批量更新查询集中的对象。</li><li><code>create(**kwargs)</code>: 创建并保存新对象。</li><li><code>bulk_create()</code>: 批量创建对象，减少数据库的交互次数。</li></ul><h3>7. <strong>事务管理</strong></h3><ul><li><code>transaction.atomic</code>: 用于确保一组数据库操作在一个事务中完成。</li><li><code>transaction.commit</code>: 手动提交事务。</li><li><code>transaction.rollback</code>: 手动回滚事务。</li></ul><p>这些方法和函数构成了 Django ORM 的核心，能帮助开发者高效地进行数据库操作。如果你需要更详细的使用示例或具体问题的解答，可以进一步说明。</p></div>
+      <aside class="sdt-ai-cta" aria-label="星门 StarGate AI 服务推荐">
+        <div class="sdt-ai-cta-body">
+          <div class="sdt-ai-cta-kicker">✦ 星门 StarGate · 低价不掺水</div>
+          <p class="sdt-ai-cta-title">实战需要调用 GPT-5.4 / Claude / Gemini？</p>
+          <p class="sdt-ai-cta-desc">OpenAI 0.06× 起 · Gemini 0.22× · Claude 0.25× · AI 生图 ¥0.05/张，1 元起用、不降智，主站星梦币通用。</p>
+        </div>
+        <div class="sdt-ai-cta-actions">
+          <a class="sdt-ai-cta-btn" href="https://ai.stardreamfly.com/" target="_blank" rel="noopener noreferrer">立即体验星门 AI →</a>
+          <a class="sdt-ai-cta-sub" href="https://qm.qq.com/q/GOSyPjy4CW" target="_blank" rel="noopener noreferrer">加入交流群</a>
+        </div>
+      </aside>
     </div>
   </main>
   <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>

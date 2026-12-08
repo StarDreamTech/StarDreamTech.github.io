@@ -47,7 +47,7 @@
       <h1>用Python手搓限流类-支持同步与异步，内存或者redis</h1>
       <div class="article-meta">
         <span>发布于 2025-03-11</span>
-        <span>阅读 9</span>
+        <span>阅读 11</span>
         <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
         
       </div>
@@ -311,6 +311,17 @@ d.append(4)  # [2, 3, 4]，1 被自动移除
             wait_time = (requests[0] + duration * 1000 - now) / 1000
             return False, wait_time
 </code></pre><p>这样确实减少了存储开销，但调用方必须保证每次传入的 <code>rate</code> 一致，否则会导致逻辑混乱。</p><p>---</p><h3>2. Redis 为什么不直接存储时间戳列表？</h3><p>在 Redis 实现中，代码使用的是有序集合（<code>zset</code>），而不是简单的时间戳列表（例如 Redis 的 <code>list</code>）。你建议“存储时间戳列表就好了”，我来分析一下这种设计的优劣：</p><h4>当前设计（使用 <code>zset</code>）</h4><ul><li><strong>为什么用 </strong><code>zset</code>：</li></ul><p>  - 有序集合以时间戳作为 score，可以高效地执行范围操作。例如：</p><p>    * <code>zremrangebyscore</code> 移除过期时间戳（早于窗口开始时间）。</p><p>    * <code>zcard</code> 获取当前窗口内的请求数量。</p><p>    * <code>zrange</code> 获取最早的时间戳以计算等待时间。</p><p>  - 时间复杂度很低（<code>O(log N)</code>），适合高并发场景。</p><ul><li><strong>优点</strong>：</li></ul><p>  - 支持滑动窗口的精确计算，能快速清理过期数据。</p><p>  - Redis 的原子性操作保证了并发安全。</p><h4>如果改用列表（<code>list</code>）</h4><ul><li><strong>实现方式</strong>：</li></ul><p>  - 使用 <code>LPUSH</code> 添加时间戳，<code>LTRIM</code> 或手动遍历移除过期时间戳。</p><p>  - 检查窗口内请求数需要用 <code>LRANGE</code> 获取列表并在代码中计算。</p><ul><li><strong>问题</strong>：</li></ul><p>  - <strong>性能问题</strong>：遍历列表检查过期时间戳的时间复杂度是 <code>O(N)</code>，在请求量大时效率低下。</p><p>  - <strong>并发性差</strong>：Redis 的 <code>list</code> 操作（如 <code>LPOP</code> 或 <code>LTRIM</code>）需要额外的锁机制来保证线程安全，而 <code>zset</code> 的范围操作天然支持高效并发。</p><p>  - <strong>数据清理麻烦</strong>：需要手动遍历列表移除过期时间戳，而不像 <code>zset</code> 那样可以用 <code>zremrangebyscore</code> 一次性完成。</p><h4>结论</h4><p>Redis 使用 <code>zset</code> 是更优的选择，因为它天然适合滑动窗口限流的场景。如果直接用列表，虽然存储结构更简单，但在性能和并发性上会逊色很多。</p><p>---</p><h3>3. 你的建议的可行性与优化方向</h3><p>你的想法（简化存储结构，只存时间戳）在某些场景下是可行的，尤其是当：</p><ul><li>限流规则固定且不会动态变化。</li><li>请求量不高，性能要求不严格。</li><li>不需要分布式环境（纯内存实现）。</li></ul><p>优化后的思路可以是：</p><ul><li><strong>内存版</strong>：只存 <code>deque</code>（时间戳队列），每次从 <code>rate</code> 解析规则。</li><li><strong>Redis 版</strong>：继续用 <code>zset</code>，但可以去掉 <code>limits</code> 字典的冗余存储，规则从参数动态传入。</li></ul><p>但在分布式、高并发、动态规则的场景下，现有设计（存储限流信息 + 时间戳）更健壮和灵活。</p><p>---</p><h3>回答你的问题</h3><ul><li><strong>为什么内存要存储限流信息？</strong></li></ul><p>  - 为了保持规则的上下文，支持动态调整，并减少调用方的负担。</p><p>  - 如果只存时间戳，可以简化存储，但需要外部保证规则一致性。</p><ul><li><strong>Redis 为什么不直接存时间戳列表？</strong></li></ul><p>  - <code>zset</code> 比 <code>list</code> 更高效，支持快速范围查询和清理，适合高并发和滑动窗口。</p><p>希望这个解答清楚地解释了设计意图！如果还有疑问，欢迎继续讨论。</p></div>
+      <aside class="sdt-ai-cta" aria-label="星门 StarGate AI 服务推荐">
+        <div class="sdt-ai-cta-body">
+          <div class="sdt-ai-cta-kicker">✦ 星门 StarGate · 低价不掺水</div>
+          <p class="sdt-ai-cta-title">实战需要调用 GPT-5.4 / Claude / Gemini？</p>
+          <p class="sdt-ai-cta-desc">OpenAI 0.06× 起 · Gemini 0.22× · Claude 0.25× · AI 生图 ¥0.05/张，1 元起用、不降智，主站星梦币通用。</p>
+        </div>
+        <div class="sdt-ai-cta-actions">
+          <a class="sdt-ai-cta-btn" href="https://ai.stardreamfly.com/" target="_blank" rel="noopener noreferrer">立即体验星门 AI →</a>
+          <a class="sdt-ai-cta-sub" href="https://qm.qq.com/q/GOSyPjy4CW" target="_blank" rel="noopener noreferrer">加入交流群</a>
+        </div>
+      </aside>
     </div>
   </main>
   <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>

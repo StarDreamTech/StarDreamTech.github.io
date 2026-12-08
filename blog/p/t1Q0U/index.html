@@ -47,7 +47,7 @@
       <h1>文本差异对比如此简单！</h1>
       <div class="article-meta">
         <span>发布于 2025-01-22</span>
-        <span>阅读 5</span>
+        <span>阅读 6</span>
         <span class="pill" style="padding:2px 9px;font-size:12px">public</span>
         
       </div>
@@ -94,6 +94,17 @@ equal 19 43 26 50
 </code></pre><p>尽管 <code>\n</code> 被标记为垃圾字符，它仍然在 <code>replace</code> 操作中被报告。SequenceMatcher 仍然会将其视为“文本内容”的一部分，而不是直接忽略它。</p><h3>如何真正忽略 <code>\n</code>：</h3><p>如果你希望完全忽略 <code>\n</code>，可以在传入 <code>difflib.SequenceMatcher</code> 之前手动去除它，例如：</p><pre><code class="lang-python">before = before.replace(&quot;\n&quot;, &quot;&quot;)
 after = after.replace(&quot;\n&quot;, &quot;&quot;)
 </code></pre><p>这样 <code>\n</code> 就不会在比较中出现，而不仅仅是被标记为垃圾字符。</p><p>---</p><p><strong>总结：</strong></p><p><code>isjunk</code> 不会移除字符，而是告诉算法尽量在匹配过程中忽略它们，但它们仍然会在最终的差异输出中被考虑。如果需要完全忽略某些字符，应在输入阶段手动处理。</p></div>
+      <aside class="sdt-ai-cta" aria-label="星门 StarGate AI 服务推荐">
+        <div class="sdt-ai-cta-body">
+          <div class="sdt-ai-cta-kicker">✦ 星门 StarGate · 低价不掺水</div>
+          <p class="sdt-ai-cta-title">实战需要调用 GPT-5.4 / Claude / Gemini？</p>
+          <p class="sdt-ai-cta-desc">OpenAI 0.06× 起 · Gemini 0.22× · Claude 0.25× · AI 生图 ¥0.05/张，1 元起用、不降智，主站星梦币通用。</p>
+        </div>
+        <div class="sdt-ai-cta-actions">
+          <a class="sdt-ai-cta-btn" href="https://ai.stardreamfly.com/" target="_blank" rel="noopener noreferrer">立即体验星门 AI →</a>
+          <a class="sdt-ai-cta-sub" href="https://qm.qq.com/q/GOSyPjy4CW" target="_blank" rel="noopener noreferrer">加入交流群</a>
+        </div>
+      </aside>
     </div>
   </main>
   <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
