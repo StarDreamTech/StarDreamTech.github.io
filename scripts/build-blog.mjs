@@ -5,7 +5,7 @@
  * 数据来源：https://api.stardreamfly.com/v1/blog/*
  * 产出：
  *   blog/p/<unique_id>/index.html   每篇一个可收录的独立网址
- *   sitemap.xml                     同步公开文章 URL（登录/会员可见的篇目不收录）
+ *   blog/sitemap.xml                     同步公开文章 URL（登录/会员可见的篇目不收录）
  *
  * 用法：node scripts/build-blog.mjs [--api=https://api.stardreamfly.com] [--dry]
  * 说明：登录可见 / 会员可见的文章只生成标题与摘要，正文不落盘，并加 noindex。
@@ -281,17 +281,18 @@ async function main() {
     if (!locked) publicUrls.push({ loc: canonical, lastmod: updated, title: post.title });
   }
 
-  // 同步 sitemap.xml：替换所有 /blog/p/ 条目，保留其余
-  const sitemapPath = join(ROOT, "sitemap.xml");
-  const sitemap = await readFile(sitemapPath, "utf8");
-  const kept = sitemap
-    .split(/\n/)
-    .filter((l) => !/^\s*<url><loc>https:\/\/stardreamfly\.com\/blog\/p\//.test(l));
+  // 博客属于主站。禁止用文章列表覆盖 tech 产品站地图。
+  if (failed) throw new Error("文章构建不完整，保留原地图");
+  const sitemapPath = join(ROOT, "blog", "sitemap.xml");
   const block = publicUrls
     .sort((a, b) => (a.lastmod < b.lastmod ? 1 : -1))
     .map((u) => `  <url><loc>${u.loc}</loc><lastmod>${u.lastmod}</lastmod></url>`)
     .join("\n");
-  const out = kept.join("\n").replace(/\n<\/urlset>/, `\n${block}\n</urlset>`);
+  const out = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${block}
+</urlset>
+`;
   if (!DRY) await writeFile(sitemapPath, out, "utf8");
 
   console.log(`生成 ${publicUrls.length} 篇公开文章，${gated} 篇登录/会员可见（noindex，不进 sitemap），失败 ${failed} 篇`);

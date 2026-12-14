@@ -1,23 +1,23 @@
 # StarDreamTech
 
-> 10 public product projects: desktop tools, AI assistants, monitoring and human verification. Includes released, developing and planned projects. Official site: https://stardreamfly.com/en/ . Contact email: hi@stardreamfly.com . Source organization: https://github.com/StarDreamTech .
+> 10 public product projects: desktop tools, AI assistants, monitoring and human verification. Includes released, developing and planned projects. Official site: https://tech.stardreamfly.com/en/ . Contact email: hi@stardreamfly.com . Source organization: https://github.com/StarDreamTech .
 
-English: https://stardreamfly.com/en/llms.txt
-中文: https://stardreamfly.com/llms.txt
+English: https://tech.stardreamfly.com/en/llms.txt
+中文: https://tech.stardreamfly.com/llms.txt
 
 ## Projects and demos
 
-- [Starclip](https://stardreamfly.com/en/projects/starclip/): Starclip is a Rust-powered local-first clipboard manager for text, images and file paths, with code snippets, visual cards and signed in-app updates.
-- [Starshot](https://stardreamfly.com/en/projects/starshot/): Starshot is a local-first desktop tool for screenshots, annotation, pinned images and styling, supporting Apple Silicon macOS and Windows x64.
-- [StarVault](https://stardreamfly.com/en/projects/starvault/): StarVault is a local-first AI conversation archive with incremental backups, attachments and Skill migration, available as a desktop app, CLI and MCP server.
-- [StarWatch](https://stardreamfly.com/en/projects/starwatch/): A self-hosted scheduled platform for monitoring website and API fields and comparing historical content. Source and Docker Compose setup are available without an official release or installer.
-- [StarLock](https://stardreamfly.com/en/projects/starlock/): StarLock provides a hosted CAPTCHA SDK for plain HTML, Vue 3 and React 18/19, a FastAPI verification service and Python / Go backend SDKs, with eight challenge types, dialogs and single-use token verification.
-- [StarEnvoy](https://stardreamfly.com/en/projects/starenvoy/): Filter BOSS jobs by location, keywords, salary and experience. Working source code is available without an installer; sign in and complete verification yourself in the browser.
-- [StarCode](https://stardreamfly.com/en/projects/starcode/): An open-source AI agent client derived from OpenCode. StarCode has no independent release yet; retained OpenCode installation channels belong to upstream.
-- [StarBuddy](https://stardreamfly.com/en/projects/starbuddy/): A personal assistant built around the original Xingya character. The frontend and growth-system preview use in-memory demo data and cannot yet schedule local agents such as Claude Code or Codex.
-- [StarPersona](https://stardreamfly.com/en/projects/starpersona/): A planned open-source fingerprint browser and multi-account environment manager. A public repository exists with a project description and license; core code and installable versions are not available yet.
-- [StarDash](https://stardreamfly.com/en/projects/stardash/): A planned cross-platform menu bar and tray status panel with animated SVG icons and themes. Only the project description and license are available; core code and installable versions are pending.
-- [StarLock interactive CAPTCHA demo](https://stardreamfly.com/en/projects/starlock/demo/): Try StarLock ring rotation, curved puzzles, variable-speed sliders, ordered text clicks, semantic image grids, digits, characters and arithmetic. A browser demo with refresh, keyboard controls and mobile dialogs.
+- [Starclip](https://tech.stardreamfly.com/en/projects/starclip/): Starclip is a Rust-powered local-first clipboard manager for text, images and file paths, with code snippets, visual cards and signed in-app updates.
+- [Starshot](https://tech.stardreamfly.com/en/projects/starshot/): Starshot is a local-first desktop tool for screenshots, annotation, pinned images and styling, supporting Apple Silicon macOS and Windows x64.
+- [StarVault](https://tech.stardreamfly.com/en/projects/starvault/): StarVault is a local-first AI conversation archive with incremental backups, attachments and Skill migration, available as a desktop app, CLI and MCP server.
+- [StarWatch](https://tech.stardreamfly.com/en/projects/starwatch/): A self-hosted scheduled platform for monitoring website and API fields and comparing historical content. Source and Docker Compose setup are available without an official release or installer.
+- [StarLock](https://tech.stardreamfly.com/en/projects/starlock/): StarLock provides a hosted CAPTCHA SDK for plain HTML, Vue 3 and React 18/19, a FastAPI verification service and Python / Go backend SDKs, with eight challenge types, dialogs and single-use token verification.
+- [StarEnvoy](https://tech.stardreamfly.com/en/projects/starenvoy/): Filter BOSS jobs by location, keywords, salary and experience. Working source code is available without an installer; sign in and complete verification yourself in the browser.
+- [StarCode](https://tech.stardreamfly.com/en/projects/starcode/): An open-source AI agent client derived from OpenCode. StarCode has no independent release yet; retained OpenCode installation channels belong to upstream.
+- [StarBuddy](https://tech.stardreamfly.com/en/projects/starbuddy/): A personal assistant built around the original Xingya character. The frontend and growth-system preview use in-memory demo data and cannot yet schedule local agents such as Claude Code or Codex.
+- [StarPersona](https://tech.stardreamfly.com/en/projects/starpersona/): A planned open-source fingerprint browser and multi-account environment manager. A public repository exists with a project description and license; core code and installable versions are not available yet.
+- [StarDash](https://tech.stardreamfly.com/en/projects/stardash/): A planned cross-platform menu bar and tray status panel with animated SVG icons and themes. Only the project description and license are available; core code and installable versions are pending.
+- [StarLock interactive CAPTCHA demo](https://tech.stardreamfly.com/en/projects/starlock/demo/): Try StarLock ring rotation, curved puzzles, variable-speed sliders, ordered text clicks, semantic image grids, digits, characters and arithmetic. A browser demo with refresh, keyboard controls and mobile dialogs.
 
 Project status was checked on November 25, 2026. Released desktop products listed here: Starclip v0.2.7, Starshot v0.3.3 and StarVault v0.1.4. StarLock 0.8.0 is a development version.
 

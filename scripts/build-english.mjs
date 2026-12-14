@@ -6,7 +6,7 @@ import { pages } from './site-pages.mjs';
 const root = resolve(import.meta.dirname, '..');
 const translations = JSON.parse(await readFile(`${root}/scripts/translations.en.json`, 'utf8'));
 const brandNames = new Set(['星梦科技', '星笺', '星镜', '星匣', '星锁', '星哨', '星使', '星码', '星搭子', '星相', '星盘']);
-const origin = 'https://stardreamfly.com';
+const origin = 'https://tech.stardreamfly.com';
 const pagePaths = new Set(pages.map(page => `/${page.path}`));
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
 

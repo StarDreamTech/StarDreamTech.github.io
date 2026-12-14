@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { projects, pages } from './site-pages.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const origin = 'https://stardreamfly.com';
+const origin = 'https://tech.stardreamfly.com';
 const translations = JSON.parse(await readFile(`${root}scripts/translations.en.json`, 'utf8'));
 const organization = {
   '@type': 'Organization', '@id': `${origin}/#organization`,

@@ -3,7 +3,7 @@ import { readFile, readdir, access } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const origin = 'https://stardreamfly.com';
+const origin = 'https://tech.stardreamfly.com';
 const cname = (await readFile(`${root}CNAME`, 'utf8')).trim();
 assert.equal(cname, new URL(origin).host, 'CNAME must match canonical site host');
 const folders = (await readdir(`${root}projects`, { withFileTypes: true }))
@@ -49,7 +49,7 @@ for (const path of paths) {
   const image = new URL(html.match(/property="og:image" content="([^"]+)"/)[1]);
   assert.equal(image.origin, origin);
   await access(`${root}${image.pathname}`);
-  assert.ok(html.includes(`href="/${isEnglish ? 'en/' : ''}llms.txt"`), path);
+  assert.ok(html.includes(`href="${origin}/${isEnglish ? 'en/' : ''}llms.txt"`), path);
 }
 const robots = await readFile(`${root}robots.txt`, 'utf8');
 assert.match(robots, /User-agent: \*\s+Allow: \//);

@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { pages } from './site-pages.mjs';
 
 const root = resolve(import.meta.dirname, '..');
-const origin = 'https://stardreamfly.com';
+const origin = 'https://tech.stardreamfly.com';
 const documents = new Map();
 const publicProjects = new Set(pages.map(page => page.slug).filter(Boolean));
 for (const prefix of ['', 'en/']) {
