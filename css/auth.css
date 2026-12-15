@@ -370,7 +370,7 @@ dialog.sdt-auth-dialog.is-wide{width:min(680px,calc(100vw - 28px))}
   background:rgba(5,6,15,.6);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
 }
 .sdt-av-sheet{
-  width:min(460px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;
+  width:min(580px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;
   border-radius:16px;border:1px solid var(--sdt-border);background:var(--sdt-panel);color:var(--sdt-ink);
   box-shadow:0 24px 64px rgba(0,0,0,.45);
 }
@@ -414,6 +414,59 @@ dialog.sdt-auth-dialog.is-wide{width:min(680px,calc(100vw - 28px))}
 }
 .sdt-av-preset:hover{border-color:var(--sdt-hover-border);background:var(--sdt-hover-bg);color:var(--sdt-ink);transform:translateY(-1px)}
 .sdt-av-preset img{width:42px;height:42px;border-radius:50%;object-fit:cover;display:block}
+.sdt-av-tabs{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:3px;border-radius:11px;
+  background:var(--sdt-chip);border:1px solid var(--sdt-border);
+}
+.sdt-av-tab{
+  height:32px;border:none;border-radius:8px;background:transparent;color:var(--sdt-ink2);
+  font:600 12.5px/1 var(--sans);cursor:pointer;transition:background .16s,color .16s,box-shadow .16s;
+}
+.sdt-av-tab:hover{color:var(--sdt-ink)}
+.sdt-av-tab.is-active{
+  background:var(--sdt-panel);color:var(--sdt-ink);box-shadow:0 1px 4px rgba(0,0,0,.14);
+}
+.sdt-av-panel{display:flex;flex-direction:column;gap:10px}
+.sdt-av-panel[hidden]{display:none}
+.sdt-av-gallery-split{
+  display:grid;grid-template-columns:116px minmax(0,1fr);gap:12px;align-items:start;
+}
+.sdt-av-styles{
+  display:flex;flex-direction:column;gap:4px;max-height:286px;overflow-y:auto;padding-right:4px;
+  scrollbar-width:thin;border-right:1px solid var(--sdt-border);
+}
+.sdt-av-style-pill{
+  flex:0 0 auto;width:100%;height:30px;padding:0 10px;border-radius:8px;border:1px solid transparent;
+  background:transparent;color:var(--sdt-ink2);font:550 12px/1 var(--sans);cursor:pointer;
+  text-align:left;white-space:nowrap;display:flex;align-items:center;justify-content:space-between;
+  transition:border-color .16s,background .16s,color .16s;
+}
+.sdt-av-style-pill:hover{background:var(--sdt-chip);color:var(--sdt-ink)}
+.sdt-av-style-pill.is-active{
+  border-color:rgba(99,102,241,.28);background:rgba(99,102,241,.13);color:#6366f1;font-weight:650;
+}
+.sdt-av-style-random{
+  border:1px dashed var(--sdt-border);background:var(--sdt-chip);color:var(--sdt-ink);margin-bottom:2px;
+}
+.sdt-av-style-random:hover{border-color:#6366f1;color:#6366f1}
+.sdt-av-dice-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sdt-av-dice-item{
+  aspect-ratio:1/1;padding:5px;border-radius:12px;border:1.5px solid var(--sdt-border);
+  background:var(--sdt-chip);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:border-color .16s,background .16s,transform .16s,box-shadow .16s;
+}
+.sdt-av-dice-item:hover{
+  border-color:#6366f1;background:var(--sdt-hover-bg);transform:translateY(-1px);
+}
+.sdt-av-dice-item.is-selected{
+  border-color:#6366f1;background:rgba(99,102,241,.12);box-shadow:0 0 0 2px rgba(99,102,241,.22);
+}
+.sdt-av-dice-item img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.sdt-av-credit{
+  display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--sdt-ink2);
+}
+.sdt-av-credit a{color:var(--sdt-ink2);text-decoration:underline;text-underline-offset:2px}
+.sdt-av-credit a:hover{color:var(--sdt-ink)}
 .sdt-av-foot{
   display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;
   border-top:1px solid var(--sdt-border);flex-shrink:0;
@@ -570,6 +623,10 @@ dialog.sdt-auth-dialog.is-wide{width:min(680px,calc(100vw - 28px))}
 }
 @media (max-width:520px){
   .sdt-av-presets{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sdt-av-gallery-split{grid-template-columns:1fr;gap:10px}
+  .sdt-av-styles{flex-direction:row;flex-wrap:wrap;max-height:none;border-right:none;padding-right:0}
+  .sdt-av-style-pill{width:auto;height:28px;padding:0 10px;border-radius:999px;border-color:var(--sdt-border);background:var(--sdt-chip)}
+  .sdt-av-dice-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
   .sdt-subtabs{grid-template-columns:repeat(2,1fr)}
 }
 .sdt-agree{display:flex;align-items:flex-start;gap:8px;margin:2px 0 10px;font-size:12.5px;line-height:1.55;color:var(--sdt-ink2);cursor:pointer}

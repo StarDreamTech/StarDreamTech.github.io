@@ -1246,10 +1246,29 @@
         }
       }
 
+      const DICEBEAR_BASE = 'https://stardreamfly.com/imgs/avatars';
+      const DICEBEAR_STYLES = [
+        { id: 'adventurer-neutral', label: '冒险家' },
+        { id: 'avataaars-neutral', label: '卡通' },
+        { id: 'bottts', label: '机器人' },
+        { id: 'fun-emoji', label: '趣表情' },
+        { id: 'lorelei', label: '插画' },
+        { id: 'pixel-art', label: '像素风' },
+        { id: 'notionists', label: '极简风' },
+        { id: 'shapes', label: '几何' },
+        { id: 'constellation', label: '星座' },
+        { id: 'planets', label: '星球' },
+        { id: 'toon-head', label: '漫头' },
+        { id: 'thumbs', label: '拇指' }
+      ];
+
       function openAvatarModal() {
         dialog.querySelector('#sdt-av-overlay')?.remove();
         let pendingFile = null;
         let previewObjUrl = '';
+        let activeTab = 'gallery';
+        let activeStyle = DICEBEAR_STYLES[0].id;
+        let selectedDiceKey = '';
         const wrap = document.createElement('div');
         wrap.id = 'sdt-av-overlay';
         wrap.className = 'sdt-av-overlay';
@@ -1263,31 +1282,51 @@
               <div class="sdt-av-stage">
                 <div class="sdt-av-preview" id="sdt-av-live">${av}</div>
                 <div class="sdt-av-tips">
-                  <div class="sdt-av-tip-title">支持静态图片与动态 SVG ✨</div>
-                  <div>• <b>PNG / JPG / WebP</b>：超过 300 KB 自动压缩为 512px 清晰头像</div>
-                  <div>• <b>动态 SVG</b>：支持 ≤ 200 KB 的 CSS / SMIL 动画，服务端自动安全消毒</div>
+                  <div class="sdt-av-tip-title">全站统一头像（星梦启航 · 星门 AI · 星锁 · 博客同步）</div>
+                  <div id="sdt-av-status-text">支持 144 款精选矢量头像、动态 SVG 或自定义图片上传</div>
                 </div>
               </div>
-              <div class="sdt-av-drop" id="sdt-av-drop" tabindex="0">
-                <input type="file" id="sdt-av-file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" hidden>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                <span id="sdt-av-drop-text">点击选择图片 / SVG，或将文件拖到这里</span>
+              <div class="sdt-av-tabs" role="tablist">
+                <button type="button" class="sdt-av-tab is-active" data-av-tab="gallery" role="tab" aria-selected="true">预设头像库 (144)</button>
+                <button type="button" class="sdt-av-tab" data-av-tab="custom" role="tab" aria-selected="false">上传图片 / 动态 SVG</button>
               </div>
-              <div class="sdt-av-presets-label">或一键选用动态 SVG 头像模板：</div>
-              <div class="sdt-av-presets">
-                ${SVG_PRESETS.map((p, idx) => `
-                  <button type="button" class="sdt-av-preset" data-preset="${idx}">
-                    <img src="data:image/svg+xml;utf8,${encodeURIComponent(p.svg)}" alt="${esc(p.name)}">
-                    <span>${esc(p.name)}</span>
-                  </button>
-                `).join('')}
+              <div class="sdt-av-panel" data-av-panel="gallery">
+                <div class="sdt-av-gallery-split">
+                  <div class="sdt-av-styles" id="sdt-av-styles">
+                    <button type="button" class="sdt-av-style-pill sdt-av-style-random" id="sdt-av-random">🎲 随机一款</button>
+                    ${DICEBEAR_STYLES.map((s, idx) => `
+                      <button type="button" class="sdt-av-style-pill${idx === 0 ? ' is-active' : ''}" data-av-style="${s.id}">${esc(s.label)}</button>
+                    `).join('')}
+                  </div>
+                  <div class="sdt-av-dice-grid" id="sdt-av-dice-grid"></div>
+                </div>
+                <div class="sdt-av-credit">
+                  <span>点选后点击「确认使用」即可全站生效</span>
+                  <a href="${DICEBEAR_BASE}/ATTRIBUTION.txt" target="_blank" rel="noopener noreferrer">DiceBear · 授权说明</a>
+                </div>
+              </div>
+              <div class="sdt-av-panel" data-av-panel="custom" hidden>
+                <div class="sdt-av-drop" id="sdt-av-drop" tabindex="0">
+                  <input type="file" id="sdt-av-file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" hidden>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span id="sdt-av-drop-text">点击选择 PNG / JPG / WebP / 动态 SVG，或拖到这里</span>
+                </div>
+                <div class="sdt-av-presets-label">或选用星梦原创动态 SVG 模板：</div>
+                <div class="sdt-av-presets">
+                  ${SVG_PRESETS.map((p, idx) => `
+                    <button type="button" class="sdt-av-preset" data-preset="${idx}">
+                      <img src="data:image/svg+xml;utf8,${encodeURIComponent(p.svg)}" alt="${esc(p.name)}">
+                      <span>${esc(p.name)}</span>
+                    </button>
+                  `).join('')}
+                </div>
               </div>
             </div>
             <div class="sdt-av-foot">
               ${u.avatar_url ? `<button type="button" class="sdt-btn sdt-btn-sm sdt-btn-danger" id="sdt-av-reset">恢复默认</button>` : '<span></span>'}
               <div style="display:flex;gap:8px">
                 <button type="button" class="sdt-btn sdt-btn-sm" id="sdt-av-cancel">取消</button>
-                <button type="button" class="sdt-btn sdt-btn-primary sdt-btn-sm" id="sdt-av-confirm" disabled>确认上传</button>
+                <button type="button" class="sdt-btn sdt-btn-primary sdt-btn-sm" id="sdt-av-confirm" disabled>确认使用</button>
               </div>
             </div>
           </div>
@@ -1299,11 +1338,13 @@
           wrap.remove();
         };
         const liveEl = wrap.querySelector('#sdt-av-live');
+        const statusText = wrap.querySelector('#sdt-av-status-text');
         const dropEl = wrap.querySelector('#sdt-av-drop');
         const dropText = wrap.querySelector('#sdt-av-drop-text');
         const fileEl = wrap.querySelector('#sdt-av-file');
         const confirmBtn = wrap.querySelector('#sdt-av-confirm');
         const resetBtn = wrap.querySelector('#sdt-av-reset');
+        const diceGrid = wrap.querySelector('#sdt-av-dice-grid');
 
         const selectFile = (file, labelText) => {
           if (!file) return;
@@ -1311,9 +1352,75 @@
           if (previewObjUrl) URL.revokeObjectURL(previewObjUrl);
           previewObjUrl = URL.createObjectURL(file);
           liveEl.innerHTML = `<img src="${previewObjUrl}" alt="预览">`;
-          dropText.textContent = labelText || `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
+          const summary = labelText || `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
+          if (statusText) statusText.textContent = summary;
+          if (dropText && activeTab === 'custom') dropText.textContent = summary;
           confirmBtn.disabled = false;
         };
+
+        const selectDiceAvatar = async (styleId, num) => {
+          const key = `${styleId}:${num}`;
+          selectedDiceKey = key;
+          diceGrid.querySelectorAll('.sdt-av-dice-item').forEach(el => {
+            el.classList.toggle('is-selected', el.dataset.diceKey === key);
+          });
+          const url = `${DICEBEAR_BASE}/${styleId}/${num}.svg`;
+          liveEl.innerHTML = `<img src="${url}" alt="预览">`;
+          confirmBtn.disabled = true;
+          if (statusText) statusText.textContent = '正在加载所选预设头像…';
+          try {
+            const resp = await fetch(url, { mode: 'cors' });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const svgText = await resp.text();
+            const blob = new Blob([svgText], { type: 'image/svg+xml' });
+            blob.name = `dicebear-${styleId}-${num}.svg`;
+            const st = DICEBEAR_STYLES.find(x => x.id === styleId);
+            selectFile(blob, `已选预设：${st ? st.label : styleId} #${num}`);
+          } catch (err) {
+            if (statusText) statusText.textContent = '加载该预设失败，请重试或切换其他头像';
+          }
+        };
+
+        const renderDiceGrid = (styleId) => {
+          activeStyle = styleId;
+          wrap.querySelectorAll('[data-av-style]').forEach(el => {
+            el.classList.toggle('is-active', el.dataset.avStyle === styleId);
+          });
+          const items = [];
+          for (let i = 1; i <= 12; i++) {
+            const key = `${styleId}:${i}`;
+            const sel = selectedDiceKey === key ? ' is-selected' : '';
+            items.push(`<button type="button" class="sdt-av-dice-item${sel}" data-dice-key="${key}" data-dice-num="${i}" aria-label="选择预设头像 ${i}"><img src="${DICEBEAR_BASE}/${styleId}/${i}.svg" alt="" loading="lazy" decoding="async"></button>`);
+          }
+          diceGrid.innerHTML = items.join('');
+          diceGrid.querySelectorAll('.sdt-av-dice-item').forEach(btn => {
+            btn.addEventListener('click', () => selectDiceAvatar(styleId, Number(btn.dataset.diceNum)));
+          });
+        };
+        renderDiceGrid(activeStyle);
+
+        wrap.querySelectorAll('[data-av-tab]').forEach(tabBtn => {
+          tabBtn.addEventListener('click', () => {
+            activeTab = tabBtn.dataset.avTab;
+            wrap.querySelectorAll('[data-av-tab]').forEach(b => {
+              const on = b.dataset.avTab === activeTab;
+              b.classList.toggle('is-active', on);
+              b.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            wrap.querySelectorAll('[data-av-panel]').forEach(p => {
+              p.hidden = p.dataset.avPanel !== activeTab;
+            });
+          });
+        });
+        wrap.querySelectorAll('[data-av-style]').forEach(btn => {
+          btn.addEventListener('click', () => renderDiceGrid(btn.dataset.avStyle));
+        });
+        wrap.querySelector('#sdt-av-random')?.addEventListener('click', () => {
+          const st = DICEBEAR_STYLES[Math.floor(Math.random() * DICEBEAR_STYLES.length)];
+          const num = 1 + Math.floor(Math.random() * 12);
+          renderDiceGrid(st.id);
+          selectDiceAvatar(st.id, num);
+        });
 
         wrap.addEventListener('click', e => { if (e.target === wrap) closeSheet(); });
         wrap.querySelector('.sdt-av-close').addEventListener('click', closeSheet);
@@ -2015,21 +2122,88 @@
 
   // Passive anonymized browser fingerprint collection (once per browser session, zero PII)
   try {
-    if (!sessionStorage.getItem('sdt_fp_sent')) {
-      sessionStorage.setItem('sdt_fp_sent', '1');
-      let glRenderer = '';
-      try {
-        const cv = document.createElement('canvas');
-        const gl = cv.getContext('webgl') || cv.getContext('experimental-webgl');
-        const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
-        if (ext) glRenderer = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '';
-      } catch {}
-      fetch(API_BASE + '/v1/fingerprints/collect', {
-        method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          site: window.location.host + (window.location.pathname.startsWith('/blog') ? '/blog' : ''),
-          js_signals: {
+    if (!sessionStorage.getItem('sdt_fp_sent_v2')) {
+      sessionStorage.setItem('sdt_fp_sent_v2', '1');
+      (async () => {
+        try {
+          const fmtRange = (v) => (v && v.length >= 2 ? v[0] + ', ' + v[1] : '');
+          let glRenderer = '', glVendor = '', glLimits;
+          try {
+            const cv = document.createElement('canvas');
+            const gl = cv.getContext('webgl') || cv.getContext('experimental-webgl');
+            if (gl) {
+              const ext = gl.getExtension('WEBGL_debug_renderer_info');
+              if (ext) {
+                glVendor = String(gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) || '');
+                glRenderer = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '');
+              }
+              glLimits = {
+                max_texture: Number(gl.getParameter(gl.MAX_TEXTURE_SIZE) || 0),
+                max_cube: Number(gl.getParameter(gl.MAX_CUBE_MAP_TEXTURE_SIZE) || 0),
+                max_renderbuffer: Number(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) || 0),
+                max_viewport: fmtRange(gl.getParameter(gl.MAX_VIEWPORT_DIMS)),
+                line_width_range: fmtRange(gl.getParameter(gl.ALIASED_LINE_WIDTH_RANGE)),
+                point_size_range: fmtRange(gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)),
+              };
+            }
+          } catch {}
+
+          let uach;
+          try {
+            if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === 'function') {
+              const hv = await navigator.userAgentData.getHighEntropyValues([
+                'platform', 'platformVersion', 'architecture', 'bitness', 'wow64', 'formFactors', 'fullVersionList',
+              ]);
+              uach = {
+                platform: hv.platform || '',
+                platformVersion: hv.platformVersion || '',
+                architecture: hv.architecture || '',
+                bitness: hv.bitness || '',
+                wow64: Boolean(hv.wow64),
+                formFactors: Array.isArray(hv.formFactors) ? hv.formFactors : [],
+                fullVersionList: Array.isArray(hv.fullVersionList)
+                  ? hv.fullVersionList.map((b) => b.brand + '/' + b.version)
+                  : [],
+              };
+            }
+          } catch {}
+
+          let webgpu;
+          try {
+            if (navigator.gpu && typeof navigator.gpu.requestAdapter === 'function') {
+              const adapter = await Promise.race([
+                navigator.gpu.requestAdapter(),
+                new Promise((r) => setTimeout(() => r(null), 1200)),
+              ]);
+              if (adapter && adapter.info) {
+                webgpu = {
+                  vendor: String(adapter.info.vendor || ''),
+                  architecture: String(adapter.info.architecture || ''),
+                };
+              }
+            }
+          } catch {}
+
+          let audio;
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) {
+              const ctx = new AC();
+              audio = { base_latency: Number(ctx.baseLatency || 0), output_latency: Number(ctx.outputLatency || 0) };
+              ctx.close().catch(() => {});
+            }
+          } catch {}
+
+          const conn = navigator.connection;
+          const net = conn
+            ? { effective_type: String(conn.effectiveType || ''), rtt: Number(conn.rtt || 0), downlink: Number(conn.downlink || 0) }
+            : undefined;
+          const jsSignals = {
             screen: screen.width + 'x' + screen.height,
+            avail_w: screen.availWidth || 0,
+            avail_h: screen.availHeight || 0,
+            avail_top: screen.availTop || 0,
+            color_depth: screen.colorDepth || 24,
             dpr: window.devicePixelRatio || 1,
             tz: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
             langs: navigator.languages || [navigator.language],
@@ -2039,9 +2213,24 @@
             touch: navigator.maxTouchPoints || 0,
             webdriver: Boolean(navigator.webdriver),
             webgl: glRenderer,
-          },
-        }),
-      }).catch(() => {});
+            webgl_vendor: glVendor,
+            js_heap_limit: Number((performance && performance.memory && performance.memory.jsHeapSizeLimit) || 0),
+          };
+          if (glLimits) jsSignals.webgl_limits = glLimits;
+          if (uach) jsSignals.uach = uach;
+          if (webgpu) jsSignals.webgpu = webgpu;
+          if (audio) jsSignals.audio = audio;
+          if (net) jsSignals.net = net;
+
+          fetch(API_BASE + '/v1/fingerprints/collect', {
+            method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              site: window.location.host + (window.location.pathname.startsWith('/blog') ? '/blog' : ''),
+              js_signals: jsSignals,
+            }),
+          }).catch(() => {});
+        } catch {}
+      })();
     }
   } catch {}
 })();
