@@ -1090,7 +1090,7 @@
               <button type="button" class="sdt-subtab" data-subtab="tx">收支明细</button>
             </div>
             <div class="sdt-subpanel is-active" data-subpanel="topup">
-              <div class="sdt-billing-notice" id="sdt-billing-notice">支付页仅显示基础 1:1 面额，满 50 元常规 +6% 加赠及首充 +66%（最高封顶赠 66 星梦币）将在支付成功后由星梦平台自动实时补发到账。</div>
+              <div class="sdt-billing-notice" id="sdt-billing-notice">首充送 6%，之后单笔满 50 元送 6%。支付页显示基础面额，赠币随充值到账。</div>
               <div style="font-size:12.5px;font-weight:650;color:var(--sdt-ink);margin-top:10px;margin-bottom:8px">支付宝直充星梦币（OPCPay · 1 RMB = 1 星梦币）</div>
               <div class="sdt-pkg-grid" id="sdt-pkg-grid"><div style="color:var(--sdt-ink2);font-size:12.5px">加载档位中…</div></div>
             </div>
@@ -1636,10 +1636,14 @@
             : paid ? `盲盒签到 ${p.checkin_range || '0.08~0.30'}` : `每日签到 +${p.checkin_range || '0.01'}`;
           chkBtn.title = paid ? '会员每日盲盒签到，随机拆出星梦币' : '每天签到领 0.01 星梦币；开通 Pro / Max 会员可升级为 0.08~0.50 盲盒签到';
           if (b && b.topup_packages) {
-            const isFirst = !!b.is_first_topup;
+            const isFirst = b.eligible_for_first_bonus ?? !!b.is_first_topup;
+            const notice = document.getElementById('sdt-billing-notice');
+            if (notice && b.first_topup_notice) {
+              notice.textContent = b.first_topup_notice + (b.topup_campaign && !isFirst ? ' 本期首充奖励已领取。' : '');
+            }
             pkgGrid.innerHTML = b.topup_packages.map(pk => {
               const total = isFirst ? pk.first_total : pk.regular_total;
-              const tag = isFirst ? `首充 +${pk.first_bonus}` : (Number(pk.regular_bonus) > 0 ? `赠 +${pk.regular_bonus}` : '');
+              const tag = isFirst ? `${b.topup_campaign ? '活动首充' : '首充'} +${pk.first_bonus}` : (Number(pk.regular_bonus) > 0 ? `赠 +${pk.regular_bonus}` : '');
               return `
                 <button type="button" class="sdt-pkg-card" data-topup-sku="${esc(pk.sku)}">
                   <div class="sdt-pkg-top"><span class="sdt-pkg-price">¥${pk.price_rmb}</span>${tag ? `<span class="sdt-pkg-tag">${esc(tag)}</span>` : ''}</div>
