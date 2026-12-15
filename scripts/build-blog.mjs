@@ -138,7 +138,7 @@ function page({ title, description, canonical, robots, jsonld, body, locked }) {
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261215">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=family1">
   ${THEME_INIT}
   <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -165,7 +165,7 @@ function page({ title, description, canonical, robots, jsonld, body, locked }) {
       ${body}
     </div>
   </main>
-  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261215"></script>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=family1"></script>
   ${locked ? '<script defer src="/blog/post-unlock.js?v=1"></script>' : ""}
 </body>
 </html>`;
