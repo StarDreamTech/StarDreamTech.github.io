@@ -29,3 +29,5 @@
 
 - 本地 `tar czf` 打包 `blog sitemap.xml`，经 `ai-server-ops/.private/racknerd-4h4g-20261124/ssh_run.py` 同款 SSH 参数上传，远端 `tar xzf - -C /var/www/start`；覆盖 sitemap 前先 `cp sitemap.xml sitemap.xml.bak-<日期>`。
 - 上传文件属主会是 root，需 `chmod -R a+r`，Caddy 才能读取。
+
+- 家族导航在星锁后显示星哨监控。同步维护中英文首页、产品页、博客首页和 `scripts/build-blog.mjs` 的文章模板，所有静态文章须保留唯一的 `data-sdt="watch"`。共享导航脚本与样式同步使用版本 `20261215`。 `[2026-12-15 | Codex | GPT-6]`

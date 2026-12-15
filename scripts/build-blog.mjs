@@ -120,6 +120,7 @@ const NAV = `<header class="sdt-bar">
       <a data-sdt="blog" href="${SITE}/blog/">技术博客</a>
       <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
       <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="watch" href="https://watch.stardreamfly.com/">星哨监控</a>
       <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
       <a data-sdt="more" href="${SITE}/more/support">+更多</a>
     </nav>
@@ -137,7 +138,7 @@ function page({ title, description, canonical, robots, jsonld, body, locked }) {
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261203">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=20261215">
   ${THEME_INIT}
   <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -164,7 +165,7 @@ function page({ title, description, canonical, robots, jsonld, body, locked }) {
       ${body}
     </div>
   </main>
-  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261203"></script>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=20261215"></script>
   ${locked ? '<script defer src="/blog/post-unlock.js?v=1"></script>' : ""}
 </body>
 </html>`;

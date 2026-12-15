@@ -9,7 +9,8 @@ const GA_MEASUREMENT_ID = 'G-X4TGP2S2YL';
 const CLARITY_PROJECT_ID = 'zccwljdddd';
 const SITE_HOST = 'stardreamfly.com';
 const ALLOWED_HOSTS = ['stardreamfly.com', 'stardreamtech.github.io'];
-const THEME_SCRIPT = "<script>(function(){var k='sdt-theme',t;try{t=localStorage.getItem(k)}catch(e){}t=(t==='light'||t==='dark')?t:(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t)})();</script>";
+const THEME_SCRIPT = "<script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);document.cookie='sdt-theme='+t+'; Domain=.stardreamfly.com; Path=/; Max-Age=31536000; SameSite=Lax; Secure';try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>";
+const POST_THEME_SCRIPT = "<script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>";
 
 const root = resolve(import.meta.dirname, '..');
 const analyticsPath = join(root, 'js', 'analytics.js');
@@ -46,14 +47,15 @@ assert.ok(pages.length >= 5, '至少应覆盖首页和四个项目介绍页');
 
 for (const file of pages) {
   const html = await readFile(file, 'utf8');
-  const isNotFoundPage = relative(root, file) === '404.html';
-  const rel = isNotFoundPage ? '/js/analytics.js' : relative(dirname(file), analyticsPath).split(sep).join('/');
+  const page = relative(root, file).split(sep).join('/');
+  const isPost = page.startsWith('blog/p/');
+  const rel = page === '404.html' || isPost ? '/js/analytics.js' : relative(dirname(file), analyticsPath).split(sep).join('/');
   const tag = `<script src="${rel}" defer></script>`;
   const head = html.match(/<head>([\s\S]*?)<\/head>/);
   assert.ok(head, `${file} 缺少 head`);
   assert.equal(head[1].split(tag).length - 1, 1, `${file} 的 head 应恰好引用一次 ${tag}`);
   assert.equal(html.split(tag).length - 1, 1, `${file} 不应在 head 之外重复引用统计脚本`);
-  const themeAt = head[1].indexOf(THEME_SCRIPT);
+  const themeAt = head[1].indexOf(isPost ? POST_THEME_SCRIPT : THEME_SCRIPT);
   const analyticsAt = head[1].indexOf(tag);
   assert.ok(themeAt !== -1 && themeAt < analyticsAt, `${file} 的主题初始化脚本应原样留在统计脚本之前`);
 }

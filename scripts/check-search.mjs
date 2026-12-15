@@ -30,6 +30,11 @@ for (const folder of folders) {
 }
 for (const path of paths) {
   const html = await readFile(`${root}${path}index.html`, 'utf8');
+  const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? '';
+  assert.equal((header.match(/data-sdt="watch" href="https:\/\/watch\.stardreamfly\.com\/"/g) ?? []).length, 1, path);
+  if (header.includes('data-sdt="lock"')) {
+    assert.match(header, /data-sdt="lock"[\s\S]*?data-sdt="watch"[\s\S]*?data-sdt="tech"/, path);
+  }
   const url = `${origin}/${path}`;
   const isEnglish = path.startsWith('en/');
   assert.equal((html.match(/rel="canonical"/g) || []).length, 1, path);
