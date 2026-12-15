@@ -1109,8 +1109,14 @@
               </div>
             </div>
             <div class="sdt-subpanel" data-subpanel="tx">
-              <div style="font-size:12.5px;font-weight:600;color:var(--sdt-ink2);margin-bottom:8px">最近星梦币明细</div>
-              <div class="sdt-tx-list" id="sdt-tx-list"><div style="color:var(--sdt-ink2);font-size:12.5px">加载明细中…</div></div>
+              <div class="sdt-svc-filters sdt-tx-bar" role="group" aria-label="收支分类">
+                <button type="button" class="sdt-svc-pill is-active" data-tx-scope="regular" aria-pressed="true">日常收支</button>
+                <button type="button" class="sdt-svc-pill" data-tx-scope="usage" aria-pressed="false">星门用量</button>
+                <button type="button" class="sdt-svc-pill" data-tx-scope="all" aria-pressed="false">全部流水</button>
+              </div>
+              <div class="sdt-tx-list" id="sdt-tx-list" aria-label="收支记录" role="region" tabindex="0"></div>
+              <div class="sdt-tx-status" role="status"></div>
+              <button type="button" class="sdt-tx-more" hidden>加载更多</button>
             </div>
           ` : activeTab === 'inbox' ? `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
@@ -1553,7 +1559,67 @@
       const pkgGrid = dialog.querySelector('#sdt-pkg-grid');
       const planGrid = dialog.querySelector('#sdt-plan-grid');
       const txEl = dialog.querySelector('#sdt-tx-list');
-      async function loadPoints() {
+      const txStatus = dialog.querySelector('.sdt-tx-status');
+      const txMore = dialog.querySelector('.sdt-tx-more');
+      const txFilters = dialog.querySelectorAll('[data-tx-scope]');
+      let txScope = 'regular';
+      let txCursor = '';
+      let txRequest = 0;
+      async function loadHistory(append = false) {
+        const request = ++txRequest;
+        const params = new URLSearchParams({ scope: txScope });
+        if (append && txCursor) {
+          params.set('before', txCursor);
+        } else {
+          txCursor = '';
+          txEl.replaceChildren();
+          txEl.scrollTop = 0;
+        }
+        txMore.hidden = true;
+        txStatus.textContent = '正在加载…';
+        try {
+          const page = await api('/v1/points/transactions?' + params);
+          if (request !== txRequest || !txEl.isConnected) return;
+          const rows = page.transactions;
+          const previousHeight = txEl.scrollHeight;
+          const dates = new Intl.DateTimeFormat('zh-CN', {
+            dateStyle: 'short', timeStyle: 'medium', hour12: false,
+            timeZone: window.StarDreamAuth?.timezone || undefined,
+          });
+          txEl.insertAdjacentHTML('beforeend', rows.map(t => {
+            const credit = Number(t.delta_display) > 0;
+            return `
+              <div class="sdt-tx-row">
+                <div><div>${esc(t.note || t.source)}</div><time>${esc(dates.format(new Date(t.created_at)))}</time></div>
+                <strong data-credit="${credit}">${credit ? '+' : ''}${esc(t.delta_display)}</strong>
+              </div>`;
+          }).join(''));
+          if (append && rows.length) txEl.scrollTop = previousHeight;
+          txCursor = page.next_before || '';
+          txMore.textContent = '加载更多';
+          txMore.hidden = !txCursor;
+          txStatus.textContent = txEl.childElementCount ? '' : ({
+            regular: '暂无日常收支，星门扣费可在「星门用量」查看。',
+            usage: '暂无星门用量记录。', all: '暂无收支记录。',
+          })[txScope];
+        } catch (err) {
+          if (request !== txRequest) return;
+          txStatus.textContent = err.message || '明细加载失败';
+          txMore.textContent = '重试';
+          txMore.hidden = false;
+        }
+      }
+      txFilters.forEach(btn => btn.addEventListener('click', () => {
+        txScope = btn.dataset.txScope;
+        txFilters.forEach(filter => {
+          filter.classList.toggle('is-active', filter === btn);
+          filter.setAttribute('aria-pressed', String(filter === btn));
+        });
+        loadHistory();
+      }));
+      txMore.addEventListener('click', () => loadHistory(Boolean(txCursor)));
+      async function loadPoints(refreshHistory = true) {
+        if (refreshHistory && txEl.closest('.sdt-subpanel').classList.contains('is-active')) loadHistory();
         try {
           const [p, b] = await Promise.all([api('/v1/points/me'), api('/v1/billing/status').catch(() => null)]);
           balEl.textContent = `${p.balance_display || '0.00'} 星梦币`;
@@ -1627,16 +1693,9 @@
               });
             });
           }
-          const txs = p.transactions || [];
-          txEl.innerHTML = txs.length ? txs.map(t => `
-            <div class="sdt-tx-row">
-              <div><div style="font-weight:500">${esc(t.note || t.source)}</div><div style="font-size:11px;color:var(--sdt-ink2)">${new Date(t.created_at).toLocaleString('zh-CN',{hour12:false})}</div></div>
-              <div style="font-weight:700;color:${t.delta>=0?'#22c55e':'#f87171'}">${t.delta>=0?'+':''}${esc(t.delta_display || t.delta)}</div>
-            </div>
-          `).join('') : '<div style="color:var(--sdt-ink2);font-size:12.5px">暂无星梦币明细（1 RMB = 1 星梦币，首次绑定 GitHub/Google 各送 1 币）。</div>';
         } catch (err) {
-          balEl.textContent = '0.00 星梦币';
-          txEl.innerHTML = `<div style="color:var(--sdt-ink2);font-size:12.5px">${esc(err.message || '加载失败')}</div>`;
+          balEl.textContent = '余额暂不可用';
+          subEl.textContent = err.message || '余额加载失败';
         }
       }
       chkBtn.addEventListener('click', async () => {
@@ -1706,6 +1765,7 @@
         const activateSub = (target) => {
           subTabsEl.querySelectorAll('[data-subtab]').forEach(b => b.classList.toggle('is-active', b.dataset.subtab === target));
           dialog.querySelectorAll('[data-subpanel]').forEach(p => p.classList.toggle('is-active', p.dataset.subpanel === target));
+          if (target === 'tx') loadHistory();
           syncModalHash('points', target);
         };
         if (subTab && subTab !== 'topup') activateSub(subTab);
@@ -1713,7 +1773,7 @@
           btn.addEventListener('click', () => activateSub(btn.dataset.subtab));
         });
       }
-      loadPoints();
+      loadPoints(false);
     }
 
     if (activeTab === 'inbox') {
