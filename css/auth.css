@@ -446,6 +446,36 @@ dialog.sdt-auth-dialog.is-wide{
 .sdt-home-link:hover{text-decoration:underline}
 .sdt-home-link .sdt-icon{width:14px;height:14px}
 
+.sdt-share-open{
+  display:grid;place-items:center;flex:none;width:40px;height:40px;border:1px solid var(--sdt-border);
+  color:var(--sdt-accent);background:var(--sdt-panel);border-radius:12px;cursor:pointer;padding:0;
+}
+.sdt-share-open:hover{background:var(--sdt-tint)}
+.sdt-share-open .sdt-icon,.sdt-share-actions .sdt-icon{width:19px;height:19px}
+dialog.sdt-auth-dialog.sdt-share{width:min(644px,calc(100vw - 24px));overflow-y:auto}
+.sdt-share .sdt-modal-head{min-height:58px;padding:12px 18px 10px 22px;border:0}
+.sdt-share-preview{
+  display:grid;place-items:center;position:relative;flex:none;
+  aspect-ratio:5/3;margin:0 22px;border-radius:17px;overflow:hidden;background:var(--sdt-chip);
+}
+.sdt-share-preview[aria-busy=true]::before{
+  content:"";width:22px;height:22px;border:2px solid var(--sdt-border);border-top-color:var(--sdt-accent);
+  border-radius:50%;animation:sdt-share-spin .8s linear infinite;
+}
+@keyframes sdt-share-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.sdt-share-preview[aria-busy=true]::before{animation:none}}
+.sdt-share-preview img{display:block;width:100%;height:auto}
+.sdt-share-actions{display:flex;align-items:center;gap:10px;padding:16px 22px 20px;flex:none}
+.sdt-share-actions [role=status]{flex:1;min-width:0;font-size:13px;color:var(--sdt-ink2)}
+.sdt-share-actions .sdt-btn{width:44px;height:44px;padding:0;flex:none}
+@media(max-width:520px){
+  .sdt-share-preview{margin:0 10px;border-radius:12px}
+  .sdt-share-actions,.sdt-share .sdt-modal-head{padding:12px 14px}
+  .sdt-share-actions [role=status]{font-size:12px}
+  .sdt-profile-hero:has(.sdt-share-open){gap:9px}
+  .sdt-profile-hero .sdt-share-open{width:36px;height:36px}
+}
+
 /* Avatar Picker & Security Overlay Sheet (Inside Dialog) */
 .sdt-av-overlay{
   position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;

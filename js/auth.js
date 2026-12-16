@@ -635,6 +635,8 @@
 
   // Small, decorative account icons share one stroke and inherit the surrounding text color.
   const iconPaths = {
+    share: '<path d="M12 15V3m-5 5 5-5 5 5M5 11H4a1 1 0 0 0-1 1v6a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-6a1 1 0 0 0-1-1h-1"/>',
+    download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2"/>',
     edit: '<path d="m15 5 4 4M4 20l4.7-1 11-11a2.8 2.8 0 0 0-4-4l-11 11Z"/><path d="M13 20h7"/>',
     close: '<path d="m6 6 12 12M6 18 18 6"/>',
     lock: '<rect x="4.5" y="10" width="15" height="11" rx="3" fill="currentColor" fill-opacity=".09"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2"/><circle cx="12" cy="14.5" r="1.2" fill="currentColor" stroke="none"/>',
@@ -952,6 +954,332 @@
     } catch {}
   }
 
+  // Build one PNG on demand. The displayed image is the same blob that is copied or saved.
+  function openShareCard(user) {
+    const panel = document.createElement('dialog');
+    panel.className = 'sdt-auth-dialog sdt-share';
+    panel.setAttribute('aria-labelledby', 'sdt-share-title');
+    const title = isEn ? 'Share profile card' : '分享名片';
+    const copyLabel = isEn ? 'Copy image' : '复制图片';
+    const saveLabel = isEn ? 'Save image' : '保存图片';
+    panel.innerHTML = `
+      <div class="sdt-modal-head">
+        <h3 class="sdt-modal-title" id="sdt-share-title">${title}</h3>
+        <button type="button" class="sdt-modal-close" aria-label="${isEn ? 'Close' : '关闭'}">${accountIcon('close')}</button>
+      </div>
+      <div class="sdt-share-preview" aria-busy="true"></div>
+      <div class="sdt-share-actions">
+        <div role="status" aria-live="polite">${isEn ? 'Preparing your card…' : '正在生成名片…'}</div>
+        <button type="button" class="sdt-btn sdt-btn-primary" data-card-copy title="${copyLabel}" aria-label="${copyLabel}" disabled>${accountIcon('copy')}</button>
+        <button type="button" class="sdt-btn" data-card-save title="${saveLabel}" aria-label="${saveLabel}" disabled>${accountIcon('download')}</button>
+      </div>`;
+    const preview = panel.querySelector('.sdt-share-preview');
+    const status = panel.querySelector('[role=status]');
+    const copy = panel.querySelector('[data-card-copy]');
+    const save = panel.querySelector('[data-card-save]');
+    const controller = new AbortController();
+    let png, imageUrl;
+    panel.querySelector('.sdt-modal-close').onclick = () => panel.close();
+    panel.onclick = e => { if (e.target === panel) panel.close(); };
+    panel.onclose = () => {
+      controller.abort();
+      if (imageUrl) URL.revokeObjectURL(imageUrl);
+      panel.remove();
+    };
+    document.body.appendChild(panel);
+    panel.showModal();
+
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+        if (!panel.open) return;
+        status.textContent = isEn ? 'Image copied' : '图片已复制';
+        copy.innerHTML = accountIcon('check');
+        setTimeout(() => { copy.innerHTML = accountIcon('copy'); }, 1800);
+      } catch {
+        status.textContent = isEn ? 'Copy unavailable. Save the image instead.' : '无法复制，请保存图片或长按预览图';
+      }
+    };
+    save.onclick = () => {
+      const a = document.createElement('a');
+      a.href = imageUrl;
+      a.download = 'StarDream-' + user.id + '.png';
+      panel.appendChild(a);
+      a.click();
+      a.remove();
+    };
+    async function render() {
+      try {
+        const [card, avatar] = await Promise.all([
+          api('/v1/me/share-card', { signal: controller.signal }),
+          cardAvatar(user.avatar_url),
+        ]);
+        if (!panel.open) return;
+        if (card.id !== user.id || !Number.isSafeInteger(card.ordinal) || card.ordinal < 1) throw Error();
+        const canvas = paintShareCard(user, card, avatar);
+        png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        if (!panel.open) return;
+        if (!png) throw Error();
+        imageUrl = URL.createObjectURL(png);
+        const image = new Image();
+        image.alt = (isEn ? 'StarDream member ' : '星梦启航第 ') + card.ordinal +
+          (isEn ? ' · ' : ' 位用户 · ') + (user.nickname || user.handle) + ' · UID ' + user.id + ' ' + (user.signature || '');
+        image.src = imageUrl;
+        await image.decode();
+        if (!panel.open) return;
+        preview.replaceChildren(image);
+        status.textContent = user.avatar_url && !avatar
+          ? (isEn ? 'Using initials. Avatar unavailable.' : '头像暂时不可用，已用名字首字代替')
+          : (isEn ? 'StarDream member #' + card.ordinal : '星梦启航第 ' + card.ordinal + ' 位用户');
+        copy.disabled = save.disabled = false;
+      } catch {
+        if (!panel.open) return;
+        if (imageUrl) URL.revokeObjectURL(imageUrl);
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'sdt-btn';
+        retry.textContent = isEn ? 'Try again' : '重新生成';
+        retry.onclick = () => {
+          preview.replaceChildren();
+          status.textContent = isEn ? 'Preparing…' : '正在生成名片…';
+          preview.setAttribute('aria-busy', 'true');
+          render();
+        };
+        preview.replaceChildren(retry);
+        status.textContent = isEn ? 'Could not load your profile.' : '暂时无法读取名片信息';
+      } finally {
+        preview.setAttribute('aria-busy', 'false');
+      }
+    }
+    render();
+  }
+
+  function cardAvatar(url) {
+    if (!url) return Promise.resolve(null);
+    return new Promise(resolve => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.referrerPolicy = 'no-referrer';
+      const timeout = setTimeout(() => finish(null), 6500);
+      function finish(result) {
+        clearTimeout(timeout);
+        img.onload = img.onerror = null;
+        resolve(result);
+      }
+      img.onload = () => {
+        if (!img.naturalWidth || !img.naturalHeight) return finish(null);
+        // Freeze animated SVG/GIF avatars before sampling and drawing them.
+        const buf = document.createElement('canvas');
+        buf.width = buf.height = 384;
+        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        try {
+          buf.getContext('2d').drawImage(img, (img.naturalWidth-side)/2, (img.naturalHeight-side)/2, side, side, 0, 0, 384, 384);
+          buf.getContext('2d').getImageData(0, 0, 1, 1);
+          finish(buf);
+        } catch { finish(null); }
+      };
+      img.onerror = () => finish(null);
+      img.src = url;
+    });
+  }
+
+  function cardHue(avatar) {
+    if (!avatar) return 236;
+    const sample = document.createElement('canvas');
+    sample.width = sample.height = 32;
+    const pen = sample.getContext('2d');
+    pen.drawImage(avatar, 0, 0, 32, 32);
+    const pixels = pen.getImageData(0, 0, 32, 32).data;
+    const votes = new Float32Array(24);
+    // Vote by hue rather than average RGB: complementary colors would turn gray.
+    for (let i = 0; i < pixels.length; i += 4) {
+      const [r,g,b,a] = pixels.subarray(i, i + 4);
+      const max = Math.max(r,g,b), span = max - Math.min(r,g,b);
+      if (a < 130 || span < 22 || max < 48) continue;
+      const phase = max === r ? (g-b)/span : max === g ? (b-r)/span + 2 : (r-g)/span + 4;
+      votes[(Math.round(phase * 4) + 24) % 24] += span;
+    }
+    const peak = Math.max(...votes);
+    return peak ? votes.indexOf(peak) * 15 : 236;
+  }
+
+  function paintShareCard(user, card, avatar) {
+    const hue = cardHue(avatar);
+    const accent = hue + (hue < 65 ? -46 : 42);
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 720;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(2,2);
+    const face = getComputedStyle(dialog).fontFamily;
+    const mono = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+    const pale = 'hsl(' + hue + ' 96% 86%)';
+    const color = (h, s, l, a=1) => 'hsla(' + h + ',' + s + '%,' + l + '%,' + a + ')';
+    const font = (size, weight=500, family=face) => { ctx.font = weight + ' ' + size + 'px ' + family; };
+    const text = (value, x, y, fill='#fff', align='left') => {
+      ctx.textAlign = align;
+      ctx.fillStyle = fill;
+      ctx.fillText(value, x, y);
+    };
+    const circle = (x,y,r,fill) => {
+      ctx.beginPath();
+      ctx.arc(x,y,r,0,Math.PI*2);
+      ctx.fillStyle = fill;
+      ctx.fill();
+    };
+    const glow = (x,y,r,h,opacity) => {
+      const gradient = ctx.createRadialGradient(x,y,0,x,y,r);
+      gradient.addColorStop(0,color(h,85,60,opacity));
+      gradient.addColorStop(1,color(h,80,46,0));
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0,0,600,360);
+    };
+    const sparkle = (x,y,r,fill) => {
+      ctx.beginPath();
+      ctx.moveTo(x,y-r);
+      ctx.quadraticCurveTo(x+1,y-1,x+r,y);
+      ctx.quadraticCurveTo(x+1,y+1,x,y+r);
+      ctx.quadraticCurveTo(x-1,y+1,x-r,y);
+      ctx.quadraticCurveTo(x-1,y-1,x,y-r);
+      ctx.fillStyle = fill;
+      ctx.fill();
+    };
+
+    // A dusk sky with two broad washes of color and a tilted orbital track.
+    const sky = ctx.createLinearGradient(0,0,600,360);
+    sky.addColorStop(0,color(hue,54,20));
+    sky.addColorStop(.55,color(hue,43,10));
+    sky.addColorStop(1,color(accent,64,20));
+    ctx.fillStyle = sky;
+    ctx.fillRect(0,0,600,360);
+    glow(84,-48,336,hue,.46);
+    glow(495,120,225,hue,.29);
+    glow(610,250,225,accent,.52);
+    glow(40,400,235,accent,.22);
+    for (let i=1; i<124; i++) {
+      const x = (i * 127.73) % 600, y = (i * i * 21.53) % 360;
+      circle(x, y, i%8 ? .55 : .97, color(hue,65,90,i%5 ? .25 : .54));
+    }
+    ctx.strokeStyle = '#ffffff26';
+    ctx.lineWidth = .8;
+    for (const delta of [0,8]) {
+      ctx.beginPath();
+      ctx.ellipse(502,167,185+delta,70+delta,-.48,0,Math.PI*2);
+      ctx.stroke();
+      ctx.strokeStyle = '#ffffff10';
+    }
+    sparkle(362,185,6,pale);
+    sparkle(553,82,8,'white');
+    sparkle(540,76,3,pale);
+    sparkle(507,209,4,pale);
+
+    // Rounded star with the brand's code glyph.
+    ctx.save();
+    ctx.translate(50,44);
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    for (let i=0; i<10; i++) {
+      const angle = i*Math.PI/5 - Math.PI/2, r = i%2 ? 9.3 : 15;
+      ctx.lineTo(Math.cos(angle)*r, Math.sin(angle)*r);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = color(hue,64,43);
+    ctx.lineWidth = 1.45;
+    ctx.stroke(new Path2D('M-4 -1 -7 1.5 -4 4 M1 -2 -1 5 M4 -1 7 1.5 4 4'));
+    ctx.restore();
+    font(18,650);
+    text(isEn ? 'StarDream' : '星梦启航',76,50);
+    const joined = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date(card.joined_at)).replaceAll('-','.');
+    font(12,500,mono);
+    text('JOINED   ' + joined,562,48,'#ffffffbd','right');
+
+    // Identity. Preserve whole grapheme clusters when shortening long names.
+    const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter() : null;
+    const letters = s => segmenter ? Array.from(segmenter.segment(s), part => part.segment) : Array.from(s);
+    const fit = (s,width) => {
+      if (ctx.measureText(s).width <= width) return s;
+      const parts = letters(s);
+      while (parts.length && ctx.measureText(parts.join('') + '…').width > width) parts.pop();
+      return parts.join('') + '…';
+    };
+    const wrap = (s, width) => {
+      const lines = [''];
+      for (const part of letters(s)) {
+        if (ctx.measureText(lines.at(-1) + part).width > width) lines.push(part);
+        else lines[lines.length-1] += part;
+      }
+      return lines;
+    };
+    const signature = (user.signature || '').trim().replace(/\s+/g,' ');
+    const name = user.nickname || user.handle || 'StarDream';
+    ctx.save();
+    if (!signature) ctx.translate(0,34);
+    circle(86,148,51,'#ffffff21');
+    circle(86,148,48,'#ffffffe8');
+    circle(86,148,46,color(hue,54,34));
+    if (avatar) {
+      ctx.save();
+      ctx.clip();
+      ctx.drawImage(avatar,40,102,92,92);
+      ctx.restore();
+    } else {
+      font(36,650);
+      text(letters(name)[0],86,161,'white','center');
+    }
+    let size = 30;
+    font(size,700);
+    while (size > 22 && ctx.measureText(name).width > 200) font(--size,700);
+    let names = wrap(name,200);
+    while (size > 15 && names.length > 2) {
+      font(--size,700);
+      names = wrap(name,200);
+    }
+    if (names.length > 2) names[1] = fit(names.slice(1).join(''),200);
+    const offset = names.length > 1 ? (size + 5) / 2 : 0;
+    text(names[0],155,145-offset);
+    if (offset) text(names[1],155,145+offset);
+    const handle = '@' + user.handle;
+    font(15,450);
+    if (ctx.measureText(handle).width > 200) font(12,450);
+    text(fit(handle,200),156,174+offset,'#ffffffc7');
+    const number = String(card.ordinal).padStart(4,'0');
+    const foil = ctx.createLinearGradient(410,105,502,190);
+    foil.addColorStop(0,'#fff');
+    foil.addColorStop(.54,pale);
+    foil.addColorStop(1,color(accent,94,80));
+    font(Math.min(58,Math.floor(285/number.length)),700,mono);
+    const length = ctx.measureText(number).width;
+    text(number,476,160,foil,'center');
+    font(23,600,mono);
+    text('#',473-length/2,158,pale,'right');
+    font(13,550);
+    text(isEn ? 'MEMBER NO.' : '注册序号',465,189,'#ffffffd9','center');
+    ctx.restore();
+
+    if (signature) {
+      let lines;
+      for (let px=19; px>=12; px--) {
+        font(px,400);
+        lines = wrap(signature,518);
+        if (lines.length <= (px > 16 ? 2 : 3)) break;
+      }
+      if (lines.length > 3) lines[2] = fit(lines.slice(2).join(''),518);
+      const count = Math.min(3,lines.length);
+      lines.slice(0,count).forEach((line,i) => text(line,39,255+(i-(count-1)/2)*23,'#fffffff0'));
+    }
+    ctx.fillStyle = '#ffffff30';
+    ctx.fillRect(38,300,524,.7);
+    font(13,550,mono);
+    text('UID  ' + user.id,39,334,'#ffffffd9');
+    font(14,500);
+    text('stardreamfly.com',561,334,'#ffffffcf','right');
+    return canvas;
+  }
+
   function openProfileModal(activeTab = 'profile', activeSubTab = '') {
     if (!VALID_PROFILE_TABS.has(activeTab)) activeTab = 'profile';
     const subTab = activeTab === 'points' ? (VALID_POINTS_SUBTABS.has(activeSubTab) ? activeSubTab : 'topup') : '';
@@ -1024,6 +1352,8 @@
                 <div class="sdt-meta-line">${esc(u.email || '@' + u.handle)}</div>
                 <a class="sdt-home-link" href="https://stardreamfly.com/u/@${encodeURIComponent(u.handle)}" target="_blank" rel="noopener">${isEn ? 'Public profile' : '公开主页'}${accountIcon('external')}</a>
               </div>
+              <button type="button" class="sdt-share-open" aria-haspopup="dialog"
+                title="${isEn ? 'Share profile card' : '分享名片'}" aria-label="${isEn ? 'Share profile card' : '分享名片'}">${accountIcon('share')}</button>
             </div>
             <div style="display:flex;flex-direction:column;gap:10px" id="sdt-inline-fields">
               ${[
@@ -1175,6 +1505,7 @@
     });
 
     if (activeTab === 'profile') {
+      dialog.querySelector('.sdt-share-open').addEventListener('click', () => openShareCard(u));
       const avTrigger = dialog.querySelector('#sdt-avatar-trigger');
 
       const SVG_PRESETS = [
