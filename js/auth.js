@@ -681,6 +681,8 @@
         <path d="${star}" transform="translate(0 1.8)" fill="#bd5c14" stroke="#693629" stroke-width="1.5"/>
         <path d="${star}" fill="url(#${id}-gold)" stroke="#fff0a8" stroke-width="1.5"/>
         <path d="M31.8 16 33 31 16 28l9.1-1.6q2-.3 2.8-2.6Z" fill="#fff" opacity=".45"/>
+        <path d="M26 28.5 21.6 33 26 37.5 M34 26.7 30 39.3 M38 28.5 42.4 33 38 37.5"
+              stroke="#332260" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
       </svg>
       <span class="sdt-coin-sheen"></span>
       <svg class="sdt-coin-glint" viewBox="0 0 16 16" fill="#fffce9"><path d="M8 0C9 6 10 7 16 8 10 9 9 10 8 16 7 10 6 9 0 8 6 7 7 6 8 0Z"/></svg>
@@ -1027,7 +1029,11 @@
         image.src = imageUrl;
         await image.decode();
         if (!panel.open) return;
-        preview.replaceChildren(image);
+        const face = document.createElement('div');
+        face.className = 'sdt-share-face';
+        face.appendChild(image);
+        preview.replaceChildren(face);
+        bindShareTilt(preview, face, controller.signal);
         status.textContent = user.avatar_url && !avatar
           ? (isEn ? 'Using initials. Avatar unavailable.' : '头像暂时不可用，已用名字首字代替')
           : (isEn ? 'StarDream member #' + card.ordinal : '星梦启航第 ' + card.ordinal + ' 位用户');
@@ -1052,6 +1058,43 @@
       }
     }
     render();
+  }
+
+  // Keep the hit area still while the image, diffraction band and specular spot move.
+  function bindShareTilt(preview, face, signal) {
+    const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    let frame = 0, x, y;
+    function reset() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      face.removeAttribute('data-tilt');
+      face.removeAttribute('style');
+    }
+    function update() {
+      frame = 0;
+      const rect = preview.getBoundingClientRect();
+      const dx = Math.max(-1, Math.min(1, 2 * (x - rect.left) / rect.width - 1));
+      const dy = Math.max(-1, Math.min(1, 2 * (y - rect.top) / rect.height - 1));
+      face.dataset.tilt = '';
+      face.style.setProperty('--rx', -dy * 7 + 'deg');
+      face.style.setProperty('--ry', dx * 8 + 'deg');
+      face.style.setProperty('--shine-x', dx * 24 + '%');
+      face.style.setProperty('--shine-y', dy * 21 + '%');
+      face.style.setProperty('--foil-x', -dx * 14 + '%');
+      face.style.setProperty('--foil-y', -dy * 10 + '%');
+    }
+    const options = { signal, passive: true };
+    preview.addEventListener('pointermove', e => {
+      if (!motion.matches || e.pointerType === 'touch') return;
+      x = e.clientX;
+      y = e.clientY;
+      if (!frame) frame = requestAnimationFrame(update);
+    }, options);
+    preview.addEventListener('pointerleave', reset, options);
+    preview.addEventListener('pointercancel', reset, options);
+    motion.addEventListener('change', reset, options);
+    window.addEventListener('blur', reset, options);
+    signal.addEventListener('abort', reset, { once: true });
   }
 
   function cardAvatar(url) {

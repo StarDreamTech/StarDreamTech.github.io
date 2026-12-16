@@ -456,7 +456,7 @@ dialog.sdt-auth-dialog.sdt-share{width:min(644px,calc(100vw - 24px));overflow-y:
 .sdt-share .sdt-modal-head{min-height:58px;padding:12px 18px 10px 22px;border:0}
 .sdt-share-preview{
   display:grid;place-items:center;position:relative;flex:none;
-  aspect-ratio:5/3;margin:0 22px;border-radius:17px;overflow:hidden;background:var(--sdt-chip);
+  aspect-ratio:5/3;margin:0 22px;border-radius:17px;perspective:1200px;
 }
 .sdt-share-preview[aria-busy=true]::before{
   content:"";width:22px;height:22px;border:2px solid var(--sdt-border);border-top-color:var(--sdt-accent);
@@ -465,6 +465,34 @@ dialog.sdt-auth-dialog.sdt-share{width:min(644px,calc(100vw - 24px));overflow-y:
 @keyframes sdt-share-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.sdt-share-preview[aria-busy=true]::before{animation:none}}
 .sdt-share-preview img{display:block;width:100%;height:auto}
+.sdt-share-face{
+  position:absolute;inset:0;border-radius:inherit;overflow:hidden;isolation:isolate;
+  box-shadow:0 1px 2px #06042635,0 6px 14px -8px #1206356b;
+  transition:transform .55s cubic-bezier(.22,1,.36,1);
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .sdt-share-face[data-tilt]{
+    transform:translateY(-5px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition-duration:.18s;
+    box-shadow:0 2px 1px #342960,0 16px 24px -10px #0e083572;
+  }
+  .sdt-share-face::before,.sdt-share-face::after{
+    content:"";position:absolute;inset:-50%;pointer-events:none;opacity:0;
+    mix-blend-mode:screen;transition:opacity .34s ease, transform .38s cubic-bezier(.22,1,.36,1);
+  }
+  .sdt-share-face::before{
+    background:repeating-linear-gradient(115deg,transparent 0 8%,#6accff70 12%,#88ffdc48 14%,#ffe28d55 16%,#ff89a771 18%,#994eff5e 21%,transparent 26% 33%),
+      repeating-linear-gradient(46deg,#ffffff1c 0 1px,transparent 1px 4px);
+    transform:translate3d(var(--foil-x,0%),var(--foil-y,0%),0);
+  }
+  .sdt-share-face::after{
+    background:radial-gradient(ellipse 22% 32% at center,#ffffffe3,#dfffff54 40%,transparent 90%),
+      radial-gradient(#fff9 0 .6px,transparent .95px) 0 0/11px 11px;
+    transform:translate3d(var(--shine-x,0%),var(--shine-y,0%),0);
+  }
+  .sdt-share-face[data-tilt]::before{opacity:.56}
+  .sdt-share-face[data-tilt]::after{opacity:.32}
+}
 .sdt-share-actions{display:flex;align-items:center;gap:10px;padding:16px 22px 20px;flex:none}
 .sdt-share-actions [role=status]{flex:1;min-width:0;font-size:13px;color:var(--sdt-ink2)}
 .sdt-share-actions .sdt-btn{width:44px;height:44px;padding:0;flex:none}

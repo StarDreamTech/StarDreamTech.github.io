@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-12-16T09:01:17+00:00",
+  "updated_at": "2026-12-16T10:15:10+00:00",
   "files": {
-    "css/auth.css": "8619b41276a0cfd01d77e2c1cacdf2a78efd0d3fd25ced7a8d681e5a3ca87e14",
-    "js/auth.js": "7cb3907f9b2ee818fdf94e69889dc9a5328e73b9a93d8cfc9754481478ee0b1e"
+    "css/auth.css": "a4b339ac9ca4dfe8369f71789bd596d3364869051c17c5307e795627acf8add4",
+    "js/auth.js": "280f99432a94ca1f57e3e7fca3401add058237c238134c02d601838d0c32719e"
   }
 }
