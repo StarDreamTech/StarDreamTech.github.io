@@ -43,15 +43,18 @@ body:has(> .sdt-bar),.sdt-bar,dialog.sdt-auth-dialog,.sdt-toast-host{
   transition:border-color .2s,background .2s,transform .2s,box-shadow .2s;
 }
 .nav-auth-btn:hover{border-color:var(--sdt-hover-border);transform:translateY(-1px)}
-.nav-auth-btn.is-authed{padding:3px 12px 3px 4px}
+.nav-auth-btn.is-authed{
+  padding:0;width:36px;flex:none;justify-content:center;border:0;background:transparent;
+}
+.nav-auth-btn.is-authed:hover .nav-auth-avatar{box-shadow:0 0 0 3px #8881fa38}
 .nav-auth-avatar{
-  width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;
+  width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;box-sizing:border-box;
   background:linear-gradient(135deg,#7c5cff,#38bdf8);color:#fff;
   display:inline-flex;align-items:center;justify-content:center;font:600 12px/1 var(--sans);
   overflow:hidden;border:1px solid rgba(255,255,255,.18);
 }
 .nav-auth-avatar img{width:100%;height:100%;object-fit:cover;display:block}
-.nav-auth-name{max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-auth-name{display:none}
 
 .sdt-bell-btn{
   position:relative;display:inline-flex;align-items:center;justify-content:center;
@@ -256,8 +259,38 @@ dialog.sdt-auth-dialog::backdrop{
 .sdt-wallet-actions .sdt-btn{background:#ffffff12;border-color:#ffffff36;color:white}
 .sdt-wallet-actions .sdt-btn:hover:not(:disabled){background:#ffffff29;border-color:#ffffff60}
 .sdt-wallet-actions .sdt-btn.sdt-checkin-done{opacity:1;background:#ffffff0a;border:0;color:#c3f5e6}
-.sdt-coin-stage{display:inline-flex;width:24px;height:24px;flex:none}
+/* Glazed coin. The sweep rests off the face between passes. */
+.sdt-coin-stage{position:relative;display:inline-flex;width:24px;height:24px;flex:none;isolation:isolate}
 .sdt-coin-svg{width:100%;height:100%;display:block}
+.sdt-side-tab .sdt-coin-stage{width:22px;height:22px;margin-inline:-2px}
+.sdt-wallet-label .sdt-coin-stage{width:34px;height:34px}
+.sdt-coin-sheen{position:absolute;inset:4%;overflow:hidden;border-radius:50%;pointer-events:none}
+.sdt-coin-sheen::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(112deg,transparent 32%,#fff5 44%,#fffC 49%,#fff2 54%,transparent 65%);
+  animation:sdt-coin-light 4.8s ease-in-out infinite;
+}
+.sdt-coin-glint{
+  position:absolute;z-index:1;right:-7%;top:-9%;width:43%;height:43%;opacity:.85;
+  filter:drop-shadow(0 0 1px #ffbd38);animation:sdt-coin-twinkle 4.8s ease-in-out infinite;
+}
+@keyframes sdt-coin-twinkle{
+  0%,35%,100%{opacity:0;transform:scale(.3) rotate(-18deg)}
+  15%,24%{opacity:1;transform:scale(1.12) rotate(12deg)}
+  20%{opacity:.68;transform:scale(.6) rotate(0)}
+}
+@keyframes sdt-coin-light{
+  0%,100%{transform:translateX(-85%);opacity:0}
+  5%{opacity:.95}
+  21%{transform:translateX(85%);opacity:0}
+  99%{transform:translateX(85%);opacity:0}
+}
+.sdt-coin-stage::before{content:"";position:absolute;inset:3%;z-index:-1;border-radius:50%;box-shadow:0 1px 3px #c684374a}
+.sdt-wallet-label .sdt-coin-stage::before{box-shadow:0 1px 9px #ffbc4544}
+@media (prefers-reduced-motion:reduce){
+  .sdt-coin-glint{animation:none}
+  .sdt-coin-sheen{display:none}
+}
 
 /* Fixed list slot avoids empty, loading and paged states resizing the filters. */
 .sdt-subpanel[data-subpanel="tx"].is-active{
@@ -326,10 +359,12 @@ dialog.sdt-auth-dialog.is-wide{
 .sdt-info-label{font-size:12px;color:var(--sdt-ink2);margin-bottom:3px}
 .sdt-info-val{font-size:14px;color:var(--sdt-ink);font-weight:500;word-break:break-word}
 .sdt-edit-btn{
-  height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--sdt-border);background:var(--sdt-panel);
-  color:var(--sdt-ink2);font:500 12px/1 var(--sans);cursor:pointer;flex-shrink:0;white-space:nowrap;
+  align-self:center;display:grid;place-items:center;flex:none;
+  width:36px;height:36px;padding:0;border:0;border-radius:10px;
+  color:var(--sdt-ink2);background:transparent;cursor:pointer;transition:background .16s,color .16s;
 }
-.sdt-edit-btn:hover{border-color:var(--sdt-hover-border);color:var(--sdt-ink)}
+.sdt-edit-btn .sdt-icon{width:17px;height:17px}
+.sdt-edit-btn:is(:hover,:focus-visible){color:var(--sdt-accent);background:var(--sdt-tint)}
 @media (max-width:720px){
   dialog.sdt-auth-dialog.is-wide{
     width:calc(100vw - 20px);max-width:calc(100vw - 20px);height:min(740px,calc(100dvh - 24px));
@@ -351,8 +386,7 @@ dialog.sdt-auth-dialog.is-wide{
 
 @media (max-width:760px){
   .nav-auth-btn{height:34px;padding:0 10px;font-size:12.5px}
-  .nav-auth-btn.is-authed{padding:3px 8px 3px 3px}
-  .nav-auth-name{max-width:64px}
+  .nav-auth-btn.is-authed{height:36px;padding:0}
 }
 
 /* Luxury Role & VIP Badges */
@@ -405,7 +439,12 @@ dialog.sdt-auth-dialog.is-wide{
 .sdt-avatar-mask svg{width:16px;height:16px}
 .sdt-avatar-editable:hover .sdt-avatar-mask,
 .sdt-avatar-editable:focus-visible .sdt-avatar-mask{opacity:1}
-.sdt-meta-hint{font-size:11.5px;color:var(--sdt-ink2);line-height:1.4}
+.sdt-home-link{
+  display:inline-flex;align-self:flex-start;align-items:center;gap:3px;
+  color:var(--sdt-accent);font-size:13px;font-weight:500;text-decoration:none;
+}
+.sdt-home-link:hover{text-decoration:underline}
+.sdt-home-link .sdt-icon{width:14px;height:14px}
 
 /* Avatar Picker & Security Overlay Sheet (Inside Dialog) */
 .sdt-av-overlay{
@@ -619,6 +658,8 @@ dialog.sdt-auth-dialog.is-wide{
   display:block;color:var(--sdt-ink2);font:400 13px/1.65 var(--sdt-font);margin:6px 0 0;
 }
 .sdt-ref-share .sdt-row{margin-top:16px;align-items:center}
+#sdt-ref-copy{width:42px;height:42px;flex:none;padding:0}
+#sdt-ref-copy .sdt-icon{width:18px;height:18px}
 .sdt-ref-share input{background:var(--sdt-panel);height:42px}
 #sdt-ref-copy{height:42px}
 .sdt-ref-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -666,7 +707,6 @@ dialog.sdt-auth-dialog.is-wide{
   .sdt-wallet-label{flex-wrap:wrap;gap:4px 8px}
   .sdt-ref-stack{gap:12px}
   .sdt-ref-share,.sdt-ref-stat,.sdt-ref-settings{padding:15px}
-  .sdt-ref-share .sdt-row{align-items:stretch;flex-direction:column}
   .sdt-ref-stats{gap:10px}
   .sdt-ref-stat svg{width:16px;height:16px;grid-row:1}
   .sdt-ref-stat b{grid-column:1 / -1}
@@ -743,9 +783,8 @@ dialog.sdt-auth-dialog.is-wide{
 .sdt-checkin-done{opacity:.7}
 .sdt-coin-fx{position:fixed;z-index:2147483600;display:flex;align-items:center;gap:6px;transform:translate(-50%,0);pointer-events:none;animation:sdt-coin-up 1.2s cubic-bezier(.22,1,.36,1) forwards}
 .sdt-coin-fx b{color:#f59e0b;font-size:15px;font-weight:800;text-shadow:0 2px 8px rgba(245,158,11,.4)}
-.sdt-coin-ico{display:block;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c2,#fbbf24 45%,#d97706);box-shadow:inset 0 -2px 0 rgba(0,0,0,.15),0 4px 10px rgba(217,119,6,.45);animation:sdt-coin-spin .6s linear 2}
 @keyframes sdt-coin-up{0%{opacity:0;transform:translate(-50%,6px) scale(.6)}20%{opacity:1;transform:translate(-50%,-18px) scale(1.1)}70%{opacity:1;transform:translate(-50%,-44px) scale(1)}100%{opacity:0;transform:translate(-50%,-60px) scale(.95)}}
-@keyframes sdt-coin-spin{to{transform:rotateY(360deg)}}
+@media (prefers-reduced-motion:reduce){.sdt-coin-fx{animation:none;transform:translate(-50%,-32px)}}
 
 /* 异常流量人机验证弹窗 */
 .sdt-guard { max-width: 380px; padding: 0; border: 0; border-radius: 18px; background: var(--sdt-bg, #fff); color: var(--sdt-ink, #0f172a); box-shadow: 0 30px 80px -20px rgba(15, 23, 42, .45); }
@@ -755,18 +794,18 @@ dialog.sdt-auth-dialog.is-wide{
 .sdt-guard-box p { margin: 8px 0 12px; font-size: 13.5px; color: var(--sdt-ink2, #64748b); line-height: 1.6; }
 .sdt-guard-msg { color: #dc2626 !important; min-height: 1em; }
 
-/* 顶栏签到胶囊 */
+/* 顶栏日历按钮 */
 .sdt-checkin-pill{
-  display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 13px 0 11px;border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;box-sizing:border-box;border-radius:50%;
   border:1px solid rgba(245,158,11,.45);background:linear-gradient(135deg,rgba(251,191,36,.18),rgba(249,115,22,.12));
   color:var(--sdt-ink);font:600 13px/1 var(--sans);cursor:pointer;flex-shrink:0;white-space:nowrap;
   transition:transform .18s ease,border-color .18s ease,opacity .18s ease;
 }
-.sdt-checkin-pill svg{width:16px;height:16px;color:#f59e0b}
+.sdt-checkin-pill svg{width:19px;height:19px;color:#f59e0b}
 .sdt-checkin-pill:hover:not(:disabled){transform:translateY(-1px);border-color:#f59e0b}
-.sdt-checkin-pill.is-done{border-color:var(--sdt-border);background:var(--sdt-glass);color:var(--sdt-ink2);cursor:default}
+.sdt-checkin-pill.is-done{border-color:transparent;background:transparent;cursor:default}
 .sdt-checkin-pill.is-done svg{color:#10b981}
-@media (max-width:640px){.sdt-checkin-pill span{display:none}.sdt-checkin-pill{width:36px;padding:0;justify-content:center}}
+.sdt-checkin-pill span{display:none}
 
 .sdt-wallet-actions .sdt-btn.sdt-polling{color:#e3e7ff;border-color:#ffffff65}
 .sdt-spin{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sdt-spin .7s linear infinite;vertical-align:-2px}

@@ -117,7 +117,7 @@ const NAV = `<header class="sdt-bar">
     <nav class="sdt-links" aria-label="星梦">
       <a data-sdt="start" href="${SITE}/">星梦启航</a>
       <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
-      <a data-sdt="blog" href="${SITE}/blog/">技术博客</a>
+      <a data-sdt="blog" href="${SITE}/blog/">博客</a>
       <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
       <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
       <a data-sdt="watch" href="https://watch.stardreamfly.com/">星哨监控</a>
@@ -153,9 +153,9 @@ function page({ title, description, canonical, robots, jsonld, body, locked }) {
   <meta property="og:site_name" content="星梦科技 StarDreamTech">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/blog/blog.css">
-  <link rel="stylesheet" href="/css/auth.css?v=18">
+  <link rel="stylesheet" href="/css/auth.css?v=19">
   <script src="/js/analytics.js" defer></script>
-  <script src="/js/auth.js?v=31" defer></script>
+  <script src="/js/auth.js?v=32" defer></script>
   ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ""}
 </head>
 <body>

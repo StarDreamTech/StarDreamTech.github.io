@@ -234,10 +234,11 @@
   bellBtn.className = 'sdt-bell-btn';
   bellBtn.style.display = 'none';
   bellBtn.setAttribute('aria-label', isEn ? 'Inbox' : '站内信与公告');
+  bellBtn.title = bellBtn.getAttribute('aria-label');
   bellBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="sdt-bell-dot" style="display:none">0</span>`;
   bellBtn.addEventListener('click', () => openProfileModal('inbox'));
 
-  // 顶栏签到：登录后常驻在铃铛左边，一键签到，签过显示「已签到」
+  // 顶栏签到与铃铛对齐，提示和读屏标签保留签到状态。
   const checkinBtn = document.createElement('button');
   checkinBtn.type = 'button';
   checkinBtn.className = 'sdt-checkin-pill';
@@ -246,8 +247,9 @@
   function setCheckin(done, range) {
     checkinBtn.classList.toggle('is-done', !!done);
     checkinBtn.disabled = !!done;
-    checkinBtn.innerHTML = CHECK_ICO + `<span>${done ? (isEn ? 'Checked in' : '已签到') : (isEn ? 'Check in' : '签到')}</span>`;
-    checkinBtn.title = done ? (isEn ? 'Come back tomorrow' : '今天已签到，明天再来') : (isEn ? 'Daily check-in' : `每日签到领星梦币 ${range || ''}`.trim());
+    checkinBtn.innerHTML = CHECK_ICO;
+    checkinBtn.setAttribute('aria-label', done ? (isEn ? 'Checked in today' : '今天已签到') : (isEn ? 'Daily check-in' : '每日签到'));
+    checkinBtn.title = done ? (isEn ? 'Checked in today. Come back tomorrow' : '今天已签到，明天再来') : (isEn ? 'Daily check-in' : `每日签到领星梦币 ${range || ''}`.trim());
   }
   async function refreshCheckin() {
     if (!currentUser) { checkinBtn.style.display = 'none'; return; }
@@ -352,6 +354,8 @@
       bellBtn.style.display = 'none';
       checkinBtn.style.display = 'none';
       navBtn.classList.remove('is-authed');
+      navBtn.removeAttribute('title');
+      navBtn.removeAttribute('aria-haspopup');
       navBtn.innerHTML = `<span>${esc(T.signIn)}</span>`;
       navBtn.setAttribute('aria-label', T.signIn);
       return;
@@ -364,7 +368,9 @@
     const av = currentUser.avatar_url
       ? `<img src="${esc(currentUser.avatar_url)}" alt="">`
       : esc(initials(currentUser));
-    navBtn.innerHTML = `<span class="nav-auth-avatar">${av}</span><span class="nav-auth-name">${esc(currentUser.nickname || currentUser.handle)}</span>`;
+    navBtn.innerHTML = `<span class="nav-auth-avatar" data-initial="${esc(initials(currentUser))}" aria-hidden="true">${av}</span>`;
+    navBtn.title = T.profileTitle;
+    navBtn.setAttribute('aria-haspopup', 'dialog');
     navBtn.setAttribute('aria-label', T.profileTitle);
   }
 
@@ -510,7 +516,7 @@
     fx.className = 'sdt-coin-fx';
     fx.style.left = (r.left + r.width / 2) + 'px';
     fx.style.top = r.top + 'px';
-    fx.innerHTML = '<i class="sdt-coin-ico"></i><b>' + esc(text) + '</b>';
+    fx.innerHTML = starCoin() + '<b>' + esc(text) + '</b>';
     document.body.appendChild(fx);
     setTimeout(() => fx.remove(), 1300);
   }
@@ -629,6 +635,7 @@
 
   // Small, decorative account icons share one stroke and inherit the surrounding text color.
   const iconPaths = {
+    edit: '<path d="m15 5 4 4M4 20l4.7-1 11-11a2.8 2.8 0 0 0-4-4l-11 11Z"/><path d="M13 20h7"/>',
     close: '<path d="m6 6 12 12M6 18 18 6"/>',
     lock: '<rect x="4.5" y="10" width="15" height="11" rx="3" fill="currentColor" fill-opacity=".09"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2"/><circle cx="12" cy="14.5" r="1.2" fill="currentColor" stroke="none"/>',
     shuffle: '<path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 4.5-3M14.5 9C16 7 17 6 19 6h2m-3-3 3 3-3 3"/>',
@@ -644,6 +651,38 @@
   };
   function accountIcon(name) {
     return `<svg class="sdt-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${iconPaths[name]}</svg>`;
+  }
+
+  // Small enough for the account rail, with a larger version on the wallet card.
+  // Local paint IDs keep simultaneous coins (including check-in rewards) independent.
+  let coinSequence = 0;
+  function starCoin() {
+    const id = 'sdt-gold-' + (++coinSequence);
+    const star = 'M32 13Q33.8 13 35 15.9L38.4 23Q39 24.3 40.7 24.6L48.1 25.8Q53 26.7 49.5 30.5L44 36Q43 37 43.3 38.7L44.4 46Q45 50.6 40.6 48.5L33.6 45Q32 44.2 30.4 45L23.4 48.5Q19 50.6 19.6 46L20.7 38.7Q21 37 20 36L14.5 30.5Q11 26.7 15.9 25.8L23.3 24.6Q25 24.3 25.6 23L29 15.9Q30.2 13 32 13Z';
+    return `<span class="sdt-coin-stage" aria-hidden="true">
+      <svg class="sdt-coin-svg" viewBox="0 0 64 64" fill="none">
+        <defs>
+          <linearGradient id="${id}-rim" x2=".68" y2="1">
+            <stop stop-color="#fffad5"/><stop offset=".27" stop-color="#ffdc67"/><stop offset=".5" stop-color="#e98b1c"/><stop offset=".78" stop-color="#ffdd62"/><stop offset="1" stop-color="#f8a323"/>
+          </linearGradient>
+          <radialGradient id="${id}-face" cx=".35" cy=".2" r=".83">
+            <stop stop-color="#8684ff"/><stop offset=".58" stop-color="#5144ba"/><stop offset="1" stop-color="#282060"/>
+          </radialGradient>
+          <linearGradient id="${id}-gold" x2=".35" y2="1">
+            <stop stop-color="#fffece"/><stop offset=".55" stop-color="#ffde61"/><stop offset="1" stop-color="#ffac29"/>
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="33" r="30" fill="#b76314"/>
+        <circle cx="32" cy="30.5" r="29.5" fill="url(#${id}-rim)" stroke="#ffdf87"/>
+        <circle cx="32" cy="30.5" r="24.8" fill="url(#${id}-face)" stroke="#b86926" stroke-width="1.5"/>
+        <path d="M12 17A24 24 0 0 1 43 9M46 51A25 25 0 0 1 19 52" stroke="#fff9cd" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
+        <path d="${star}" transform="translate(0 1.8)" fill="#bd5c14" stroke="#693629" stroke-width="1.5"/>
+        <path d="${star}" fill="url(#${id}-gold)" stroke="#fff0a8" stroke-width="1.5"/>
+        <path d="M31.8 16 33 31 16 28l9.1-1.6q2-.3 2.8-2.6Z" fill="#fff" opacity=".45"/>
+      </svg>
+      <span class="sdt-coin-sheen"></span>
+      <svg class="sdt-coin-glint" viewBox="0 0 16 16" fill="#fffce9"><path d="M8 0C9 6 10 7 16 8 10 9 9 10 8 16 7 10 6 9 0 8 6 7 7 6 8 0Z"/></svg>
+    </span>`;
   }
 
   function openLoginModal(mode = 'code', prefillEmail = '') {
@@ -956,7 +995,7 @@
       <div class="sdt-split">
         <aside class="sdt-side" aria-label="${isEn ? 'Account settings' : '账号设置'}">
           <button type="button" class="sdt-side-tab ${activeTab==='profile'?'is-active':''}" data-ptab="profile"><svg class="sdt-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>${isEn?'Profile':'基本资料'}</span></button>
-          <button type="button" class="sdt-side-tab ${activeTab==='points'?'is-active':''}" data-ptab="points"><svg class="sdt-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7.5 1.35 2.75 3.05.44-2.2 2.14.52 3.03L12 14.43l-2.72 1.43.52-3.03-2.2-2.14 3.05-.44z"/></svg><span>${isEn?'Coins':'星梦币'}</span></button>
+          <button type="button" class="sdt-side-tab ${activeTab==='points'?'is-active':''}" data-ptab="points">${starCoin()}<span>${isEn?'Coins':'星梦币'}</span></button>
           <button type="button" class="sdt-side-tab ${activeTab==='inbox'?'is-active':''}" data-ptab="inbox"><svg class="sdt-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>${isEn?'Inbox':'站内信'}</span></button>
           <button type="button" class="sdt-side-tab ${activeTab==='security'?'is-active':''}" data-ptab="security"><svg class="sdt-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v6c0 4.6 3 7.9 7 9 4-1.1 7-4.4 7-9V6z"/><path d="m9.5 12 1.7 1.7 3.5-3.6"/></svg><span>${isEn?'Security':'账号安全'}</span></button>
           <button type="button" class="sdt-side-tab ${activeTab==='promo'?'is-active':''}" data-ptab="promo"><svg class="sdt-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>${isEn?'Refer':'推广'}</span></button>
@@ -971,11 +1010,10 @@
 
           ${activeTab === 'profile' ? `
             <div class="sdt-profile-hero">
-              <button type="button" class="sdt-avatar-lg sdt-avatar-editable" id="sdt-avatar-trigger" title="点击更换头像（支持动态 SVG）" aria-label="更换头像">
+              <button type="button" class="sdt-avatar-lg sdt-avatar-editable" id="sdt-avatar-trigger" title="${isEn ? 'Change avatar (animated SVG supported)' : '更换头像（支持动态 SVG）'}" aria-label="${isEn ? 'Change avatar' : '更换头像'}">
                 <span class="sdt-avatar-inner" id="sdt-avatar-preview">${av}</span>
                 <span class="sdt-avatar-mask" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                  <span>更换</span>
                 </span>
               </button>
               <div class="sdt-profile-meta">
@@ -984,10 +1022,7 @@
                   ${roleBadge}${vipBadge}
                 </div>
                 <div class="sdt-meta-line">${esc(u.email || '@' + u.handle)}</div>
-                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:5px">
-                  <a class="sdt-btn sdt-btn-sm" href="https://stardreamfly.com/u/@${encodeURIComponent(u.handle)}" target="_blank" rel="noopener" style="text-decoration:none">我的公开主页 ↗</a>
-                  <span class="sdt-meta-hint" style="margin-top:0">点击头像可更换 · 支持动态 SVG</span>
-                </div>
+                <a class="sdt-home-link" href="https://stardreamfly.com/u/@${encodeURIComponent(u.handle)}" target="_blank" rel="noopener">${isEn ? 'Public profile' : '公开主页'}${accountIcon('external')}</a>
               </div>
             </div>
             <div style="display:flex;flex-direction:column;gap:10px" id="sdt-inline-fields">
@@ -1003,7 +1038,7 @@
                     <div class="sdt-info-val" data-view="${f.key}">${f.val ? esc((f.prefix||'') + f.val) : '<span style="color:var(--sdt-ink2);font-weight:400">未设置</span>'}</div>
                     <div data-editor="${f.key}" style="display:none;margin-top:6px">
                       ${f.area
-                        ? `<textarea class="sdt-textarea" data-inp="${f.key}" maxlength="${f.max}" placeholder="${esc(f.ph)}">${esc(f.val)}</textarea>`
+                        ? `<textarea class="sdt-textarea" data-inp="${f.key}" aria-label="${esc(f.label)}" maxlength="${f.max}" placeholder="${esc(f.ph)}">${esc(f.val)}</textarea>`
                         : `<input class="sdt-input" data-inp="${f.key}" type="text" maxlength="${f.max}" value="${esc(f.val)}" placeholder="${esc(f.ph)}">`}
                       ${f.key==='handle' ? '<div class="sdt-handle-hint" id="sdt-handle-hint" style="margin-top:4px"></div>' : ''}
                       <div style="display:flex;gap:8px;margin-top:8px">
@@ -1012,76 +1047,15 @@
                       </div>
                     </div>
                   </div>
-                  <button type="button" class="sdt-edit-btn" data-edit-field="${f.key}">${isEn?'Edit':'编辑'}</button>
+                  <button type="button" class="sdt-edit-btn" data-edit-field="${f.key}"
+                    title="${isEn ? 'Edit ' : '编辑'}${esc(f.label)}" aria-label="${isEn ? 'Edit ' : '编辑'}${esc(f.label)}">${accountIcon('edit')}</button>
                 </div>
               `).join('')}
             </div>
           ` : activeTab === 'points' ? `
             <div class="sdt-points-card" title="${isEn ? '1 RMB = 1 coin · Up to 6 decimal places' : '1 元 = 1 星梦币 · 全站通用 · 支持 6 位小数'}">
               <div class="sdt-wallet-label">
-                  <span class="sdt-coin-stage" aria-hidden="true">
-                    <svg class="sdt-coin-svg" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
-                      <defs>
-                        <linearGradient id="sdCoinRim" x1="10" y1="6" x2="70" y2="74" gradientUnits="userSpaceOnUse">
-                          <stop offset="0%" stop-color="#fffbeb"/>
-                          <stop offset="24%" stop-color="#fde047"/>
-                          <stop offset="56%" stop-color="#f59e0b"/>
-                          <stop offset="84%" stop-color="#b45309"/>
-                          <stop offset="100%" stop-color="#fef08a"/>
-                        </linearGradient>
-                        <linearGradient id="sdCoinBevel" x1="70" y1="10" x2="10" y2="70" gradientUnits="userSpaceOnUse">
-                          <stop offset="0%" stop-color="#fef9c3"/>
-                          <stop offset="50%" stop-color="#d97706"/>
-                          <stop offset="100%" stop-color="#fef08a"/>
-                        </linearGradient>
-                        <radialGradient id="sdCoinCosmos" cx="34%" cy="28%" r="74%">
-                          <stop offset="0%" stop-color="#4f46e5"/>
-                          <stop offset="46%" stop-color="#1e1b4b"/>
-                          <stop offset="100%" stop-color="#090d1f"/>
-                        </radialGradient>
-                        <linearGradient id="sdStarLight" x1="20" y1="16" x2="58" y2="62" gradientUnits="userSpaceOnUse">
-                          <stop offset="0%" stop-color="#ffffff"/>
-                          <stop offset="35%" stop-color="#fef08a"/>
-                          <stop offset="100%" stop-color="#f59e0b"/>
-                        </linearGradient>
-                        <linearGradient id="sdStarShade" x1="40" y1="22" x2="56" y2="62" gradientUnits="userSpaceOnUse">
-                          <stop offset="0%" stop-color="#fbbf24"/>
-                          <stop offset="100%" stop-color="#b45309"/>
-                        </linearGradient>
-                        <linearGradient id="sdOrbit" x1="14" y1="54" x2="66" y2="26" gradientUnits="userSpaceOnUse">
-                          <stop offset="0%" stop-color="rgba(125,211,252,0)"/>
-                          <stop offset="35%" stop-color="#7dd3fc"/>
-                          <stop offset="68%" stop-color="#fde047"/>
-                          <stop offset="100%" stop-color="rgba(253,224,71,0)"/>
-                        </linearGradient>
-                      </defs>
-                      <!-- 外金圈与精雕齿纹 -->
-                      <circle cx="40" cy="40" r="37" fill="url(#sdCoinRim)"/>
-                      <circle cx="40" cy="40" r="33.2" fill="none" stroke="rgba(120,53,15,0.45)" stroke-width="1.3" stroke-dasharray="2.4 2.4"/>
-                      <circle cx="40" cy="40" r="30.6" fill="url(#sdCoinBevel)"/>
-                      <!-- 星夜深空币面 -->
-                      <circle cx="40" cy="40" r="28.4" fill="url(#sdCoinCosmos)"/>
-                      <circle cx="40" cy="40" r="26.2" fill="none" stroke="rgba(254,240,138,0.28)" stroke-width="0.9"/>
-                      <!-- 背景星尘与星轨环 -->
-                      <circle cx="24" cy="24" r="1.2" fill="#e0f2fe" opacity="0.85"/>
-                      <circle cx="57" cy="26" r="1" fill="#fef08a" opacity="0.9"/>
-                      <circle cx="54" cy="56" r="1.2" fill="#c4b5fd" opacity="0.8"/>
-                      <ellipse cx="40" cy="40" rx="23" ry="9.5" transform="rotate(-26 40 40)" fill="none" stroke="url(#sdOrbit)" stroke-width="1.6" opacity="0.85"/>
-                      <!-- 立体切面星梦之星（亮面+暗面浮雕 + 标志性 </> 代码徽标） -->
-                      <path fill="url(#sdStarLight)" d="M40 16.5L45.4 31.8L61 36.2L47.8 45.2L51.5 60.5L40 51.8L28.5 60.5L32.2 45.2L19 36.2L34.6 31.8Z"/>
-                      <path fill="url(#sdStarShade)" d="M40 16.5L45.4 31.8L61 36.2L47.8 45.2L51.5 60.5L40 51.8V39.5Z" opacity="0.58"/>
-                      <g fill="none" stroke="#1e1b4b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M35.5 36.5L31.5 40L35.5 43.5"/>
-                        <path d="M44.5 36.5L48.5 40L44.5 43.5"/>
-                        <path d="M41.6 35.4L38.4 44.6"/>
-                      </g>
-                      <g fill="none" stroke="#ffffff" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" opacity="0.88" transform="translate(-0.4,-0.4)">
-                        <path d="M35.5 36.5L31.5 40L35.5 43.5"/>
-                        <path d="M44.5 36.5L48.5 40L44.5 43.5"/>
-                        <path d="M41.6 35.4L38.4 44.6"/>
-                      </g>
-                    </svg>
-                  </span>
+                ${starCoin()}
                 <span>${isEn ? 'Available balance' : '可用余额'}</span>
                 <span id="sdt-pts-disc" style="display:none"></span>
               </div>
@@ -1173,7 +1147,7 @@
             <div class="sdt-pref-card">
               <div>
                 <div style="font-weight:600;font-size:13.5px">${isEn?'18+ Adult Content':'18+ 成人内容显示'}</div>
-                <div style="font-size:12px;color:var(--sdt-ink2);margin-top:3px">${isEn?'Hidden by default. Only enable if you are 18+.':'默认隐藏。勾选确认已年满 18 周岁后，将在星梦启航导航中显示 18+ 分类站点。'}</div>
+                <div style="font-size:12px;color:var(--sdt-ink2);margin-top:3px">${isEn?'Hidden by default. Only enable if you are 18+.':'默认隐藏。仅限年满 18 周岁的用户在导航、搜索和榜单中开启。'}</div>
               </div>
               <input id="sdt-show-nsfw" type="checkbox" ${u.show_nsfw ? 'checked' : ''} style="width:18px;height:18px;margin-top:2px;cursor:pointer;flex-shrink:0">
             </div>
@@ -1528,6 +1502,7 @@
           editor.style.display = 'none';
           view.style.display = '';
           btn.style.display = '';
+          btn.focus({ preventScroll: true });
         });
 
         if (k === 'handle') {
@@ -2043,7 +2018,7 @@
               <p>${isEn ? 'Registrations via your link count toward your referrals, including Google and GitHub.' : '好友通过此链接使用邮箱、Google 或 GitHub 注册，均计入你的推荐。'}</p>
               <div class="sdt-row">
                 <input id="sdt-ref-link" class="sdt-input" aria-label="${isEn ? 'Referral link' : '推荐链接'}" type="text" readonly value="${esc(view.link)}">
-                <button type="button" class="sdt-btn sdt-btn-primary" id="sdt-ref-copy">${accountIcon('copy')}${isEn ? 'Copy' : '复制链接'}</button>
+                <button type="button" class="sdt-btn sdt-btn-primary" id="sdt-ref-copy" title="${isEn ? 'Copy link' : '复制链接'}" aria-label="${isEn ? 'Copy referral link' : '复制推荐链接'}">${accountIcon('copy')}</button>
               </div>
             </section>
             <div class="sdt-ref-stats">
@@ -2113,6 +2088,11 @@
           } catch {}
           if (!ok) {
             try { ok = document.execCommand('copy'); } catch {}
+          }
+          if (ok) {
+            const button = box.querySelector('#sdt-ref-copy');
+            button.innerHTML = accountIcon('check');
+            setTimeout(() => { button.innerHTML = accountIcon('copy'); }, 1600);
           }
           showMsg(msgEl, ok ? (isEn ? 'Link copied.' : '链接已复制。') : (isEn ? 'Link selected. Press Command+C.' : '链接已选中，按 Command+C 复制。'), false);
         });
