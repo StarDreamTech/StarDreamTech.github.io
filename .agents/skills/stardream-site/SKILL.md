@@ -16,7 +16,7 @@ StarDreamTech.github.io — 简体中文（默认） | [English](README.en.md) `
 - 每次新增或修订进展时，附带 Agent 留痕标记 `[YYYY-MM-DD | <Agent/宿主> | <模型> | <可选短会话ID>]`。
 - 不写入密钥、Token、Cookie 或隐私信息；更新文档不代表授权提交、推送或部署。
 
-- 统一账号「星梦币 → 收支明细」使用 /v1/points/transactions，每页 20 条，默认日常收支（含星门独立补偿），可切换星门用量和全部流水。未合并预扣与结算。已在 /tg#sdt=points:tx 验证补偿显示、分类和加载更多，320/390/1180 像素无横向溢出。主站引用 auth.js?v=29 与 auth.css?v=17，变更后须同步更新版本以避开旧缓存。[2026-12-15 | Codex | GPT-6]
+- [统一账号弹窗与收支明细](references/account-dialog.md) 包含响应式布局、字体、缓存更新与回归验收方法。 [2026-12-16 | Codex | GPT-6]
 
 ## 资料索引
 

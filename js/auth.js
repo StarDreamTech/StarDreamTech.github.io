@@ -314,6 +314,7 @@
   }
   dialog.className = 'sdt-auth-dialog';
   dialog.setAttribute('aria-modal', 'true');
+  dialog.setAttribute('aria-labelledby', 'sdt-dialog-title');
   document.body.appendChild(dialog);
 
   const captchaSlot = document.createElement('div');
@@ -480,7 +481,7 @@
         : kind === 'info'
           ? '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><path d="M10 9v5m0-8h.01" stroke-linecap="round"/></svg>'
           : '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><path d="M6.8 10.3l2.2 2.2 4.4-4.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    item.innerHTML = `<span class="sdt-toast-ico">${iconSvg}</span><span class="sdt-toast-text">${esc(msg)}</span><button type="button" class="sdt-toast-x" aria-label="关闭">&times;</button>`;
+    item.innerHTML = `<span class="sdt-toast-ico">${iconSvg}</span><span class="sdt-toast-text">${esc(msg)}</span><button type="button" class="sdt-toast-x" aria-label="关闭">${accountIcon('close')}</button>`;
     const remove = () => {
       if (!item.parentNode) return;
       item.classList.add('is-leaving');
@@ -626,13 +627,32 @@
     }
   }
 
+  // Small, decorative account icons share one stroke and inherit the surrounding text color.
+  const iconPaths = {
+    close: '<path d="m6 6 12 12M6 18 18 6"/>',
+    lock: '<rect x="4.5" y="10" width="15" height="11" rx="3" fill="currentColor" fill-opacity=".09"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2"/><circle cx="12" cy="14.5" r="1.2" fill="currentColor" stroke="none"/>',
+    shuffle: '<path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 4.5-3M14.5 9C16 7 17 6 19 6h2m-3-3 3 3-3 3"/>',
+    copy: '<rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a1 1 0 0 0-1-1H6a3 3 0 0 0-3 3v8a1 1 0 0 0 1 1h1"/>',
+    link: '<path d="m10 13 4-4m-4.5-1.5L13 4a5 5 0 0 1 7 7l-3.5 3.5m-9-5L4 13a5 5 0 0 0 7 7l3.5-3.5"/>',
+    visits: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    join: '<circle cx="9" cy="8" r="4"/><path d="M2 20a7 6 0 0 1 14 0m0-9h6m-3-3v6"/>',
+    check: '<path d="m4.5 12 5 5 10-10"/>',
+    sync: '<path d="M20 10a8 8 0 0 0-14-3l-2 3m0-5v5h5m-5 4a8 8 0 0 0 14 3l2-3m0 5v-5h-5"/>',
+    debit: '<path d="M6 18 18 6M7 6h11v11"/>',
+    credit: '<path d="M18 6 6 18m0-11v11h11"/>',
+    external: '<path d="M5 19 19 5M7 5h12v12"/>',
+  };
+  function accountIcon(name) {
+    return `<svg class="sdt-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${iconPaths[name]}</svg>`;
+  }
+
   function openLoginModal(mode = 'code', prefillEmail = '') {
     if (mode === 'reset') { openResetPasswordModal(prefillEmail); return; }
     const isPwd = mode === 'password';
     dialog.innerHTML = `
       <div class="sdt-modal-head">
-        <h3 class="sdt-modal-title">${esc(T.loginTitle)}</h3>
-        <button type="button" class="sdt-modal-close" aria-label="Close">×</button>
+        <h3 class="sdt-modal-title" id="sdt-dialog-title">${esc(T.loginTitle)}</h3>
+        <button type="button" class="sdt-modal-close" aria-label="${isEn ? 'Close' : '关闭'}">${accountIcon('close')}</button>
       </div>
       <form class="sdt-modal-body" id="sdt-login-form" novalidate>
         <div class="sdt-tabs" role="tablist">
@@ -783,8 +803,8 @@
   function openResetPasswordModal(prefillEmail = '') {
     dialog.innerHTML = `
       <div class="sdt-modal-head">
-        <h3 class="sdt-modal-title">${esc(T.resetTitle)}</h3>
-        <button type="button" class="sdt-modal-close" aria-label="Close">×</button>
+        <h3 class="sdt-modal-title" id="sdt-dialog-title">${esc(T.resetTitle)}</h3>
+        <button type="button" class="sdt-modal-close" aria-label="${isEn ? 'Close' : '关闭'}">${accountIcon('close')}</button>
       </div>
       <form class="sdt-modal-body" id="sdt-reset-form" novalidate>
         <p class="sdt-modal-sub">${esc(T.resetSub)}</p>
@@ -898,6 +918,9 @@
     const subTab = activeTab === 'points' ? (VALID_POINTS_SUBTABS.has(activeSubTab) ? activeSubTab : 'topup') : '';
     syncModalHash(activeTab, subTab);
     if (!currentUser) { openLoginModal(); return; }
+    const previousSide = dialog.querySelector('.sdt-side');
+    const previousScroll = [previousSide?.scrollLeft || 0, previousSide?.scrollTop || 0];
+    const restoreFocus = previousSide?.contains(document.activeElement);
     dialog.classList.add('is-wide');
     const u = currentUser;
     const av = u.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="">` : esc(initials(u));
@@ -921,11 +944,17 @@
 
     dialog.innerHTML = `
       <div class="sdt-modal-head">
-        <h3 class="sdt-modal-title">${esc(T.profileTitle)}</h3>
-        <button type="button" class="sdt-modal-close" aria-label="Close">×</button>
+        <h3 class="sdt-modal-title" id="sdt-dialog-title">
+          <span class="sdt-account-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="currentColor"><path d="M14 3C15.9 12 17 13.1 26 15c-9 1.9-10.1 3-12 12C12.1 18 11 16.9 2 15 11 13.1 12.1 12 14 3Z"/><path d="M24 1.5 25.5 6 30 7.5 25.5 9 24 13.5 22.5 9 18 7.5 22.5 6ZM24 19l1.3 3.7L29 24l-3.7 1.3L24 29l-1.3-3.7L19 24l3.7-1.3Z" opacity=".75"/></svg>
+          </span>
+          ${isEn ? 'StarDream Account' : '星梦账号'}
+          <span class="sdt-section-name"></span>
+        </h3>
+        <button type="button" class="sdt-modal-close" aria-label="${isEn ? 'Close' : '关闭'}">${accountIcon('close')}</button>
       </div>
       <div class="sdt-split">
-        <aside class="sdt-side">
+        <aside class="sdt-side" aria-label="${isEn ? 'Account settings' : '账号设置'}">
           <button type="button" class="sdt-side-tab ${activeTab==='profile'?'is-active':''}" data-ptab="profile"><svg class="sdt-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>${isEn?'Profile':'基本资料'}</span></button>
           <button type="button" class="sdt-side-tab ${activeTab==='points'?'is-active':''}" data-ptab="points"><svg class="sdt-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7.5 1.35 2.75 3.05.44-2.2 2.14.52 3.03L12 14.43l-2.72 1.43.52-3.03-2.2-2.14 3.05-.44z"/></svg><span>${isEn?'Coins':'星梦币'}</span></button>
           <button type="button" class="sdt-side-tab ${activeTab==='inbox'?'is-active':''}" data-ptab="inbox"><svg class="sdt-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>${isEn?'Inbox':'站内信'}</span></button>
@@ -934,7 +963,7 @@
           <button type="button" class="sdt-side-tab ${activeTab==='prefs'?'is-active':''}" data-ptab="prefs"><svg class="sdt-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>${isEn?'Prefs':'偏好设置'}</span></button>
           ${(u.role === 'admin' || u.role === 'super_admin') ? `
             <div class="sdt-side-sep"></div>
-            <a class="sdt-side-tab sdt-side-admin" href="https://api.stardreamfly.com/admin" target="_blank" rel="noopener"><svg class="sdt-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg><span>${isEn?'Admin ↗':'管理后台 ↗'}</span></a>
+            <a class="sdt-side-tab sdt-side-admin" href="https://api.stardreamfly.com/admin" target="_blank" rel="noopener"><svg class="sdt-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg><span>${isEn?'Admin':'管理后台'}</span>${accountIcon('external')}</a>
           ` : ''}
         </aside>
         <div class="sdt-main" id="sdt-profile-body">
@@ -988,15 +1017,9 @@
               `).join('')}
             </div>
           ` : activeTab === 'points' ? `
-            <div class="sdt-points-card">
-              <div>
-                <div style="font-size:12px;color:var(--sdt-ink2);display:flex;align-items:center;gap:6px">
-                  <span>${isEn?'StarDream Coin (1 RMB = 1 Coin)':'星梦币（1 RMB = 1 星梦币 · 全站通用）'}</span>
-                  <span class="sdt-badge" id="sdt-pts-disc" style="display:none"></span>
-                </div>
-                <div class="sdt-points-val" style="margin-top:8px">
+            <div class="sdt-points-card" title="${isEn ? '1 RMB = 1 coin · Up to 6 decimal places' : '1 元 = 1 星梦币 · 全站通用 · 支持 6 位小数'}">
+              <div class="sdt-wallet-label">
                   <span class="sdt-coin-stage" aria-hidden="true">
-                    <span class="sdt-coin-halo"></span>
                     <svg class="sdt-coin-svg" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
                       <defs>
                         <linearGradient id="sdCoinRim" x1="10" y1="6" x2="70" y2="74" gradientUnits="userSpaceOnUse">
@@ -1031,14 +1054,6 @@
                           <stop offset="68%" stop-color="#fde047"/>
                           <stop offset="100%" stop-color="rgba(253,224,71,0)"/>
                         </linearGradient>
-                        <linearGradient id="sdCoinSheen" x1="0" y1="0" x2="1" y2="0.4">
-                          <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
-                          <stop offset="50%" stop-color="rgba(255,255,255,0.68)"/>
-                          <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
-                        </linearGradient>
-                        <clipPath id="sdCoinClip">
-                          <circle cx="40" cy="40" r="36"/>
-                        </clipPath>
                       </defs>
                       <!-- 外金圈与精雕齿纹 -->
                       <circle cx="40" cy="40" r="37" fill="url(#sdCoinRim)"/>
@@ -1065,25 +1080,22 @@
                         <path d="M44.5 36.5L48.5 40L44.5 43.5"/>
                         <path d="M41.6 35.4L38.4 44.6"/>
                       </g>
-                      <!-- 镜面扫光 -->
-                      <g clip-path="url(#sdCoinClip)">
-                        <rect class="sdt-coin-sheen-bar" x="-48" y="-12" width="32" height="104" transform="skewX(-22)" fill="url(#sdCoinSheen)"/>
-                      </g>
                     </svg>
-                    <svg class="sdt-sparkle sdt-sp-1" viewBox="0 0 16 16" fill="#fef08a"><path d="M8 0l1.9 6.1L16 8l-6.1 1.9L8 16l-1.9-6.1L0 8l6.1-1.9z"/></svg>
-                    <svg class="sdt-sparkle sdt-sp-2" viewBox="0 0 16 16" fill="#7dd3fc"><path d="M8 0l1.9 6.1L16 8l-6.1 1.9L8 16l-1.9-6.1L0 8l6.1-1.9z"/></svg>
-                    <svg class="sdt-sparkle sdt-sp-3" viewBox="0 0 16 16" fill="#fcd34d"><path d="M8 0l1.9 6.1L16 8l-6.1 1.9L8 16l-1.9-6.1L0 8l6.1-1.9z"/></svg>
                   </span>
-                  <span id="sdt-pts-balance">…</span>
-                </div>
-                <div style="font-size:11.5px;color:var(--sdt-ink2);margin-top:4px" id="sdt-pts-sub">支持微精度小数扣费 · 可用于星门中转站、星锁 Cloud 与爬虫百战成神</div>
+                <span>${isEn ? 'Available balance' : '可用余额'}</span>
+                <span id="sdt-pts-disc" style="display:none"></span>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <button type="button" class="sdt-btn sdt-btn-primary sdt-btn-sm" id="sdt-checkin-btn" disabled>加载中…</button>
-                <button type="button" class="sdt-btn sdt-btn-sm" id="sdt-sync-pay-btn">同步充值到账</button>
+              <div class="sdt-points-val"><span id="sdt-pts-balance">—</span><small>${isEn ? 'Coins' : '星梦币'}</small></div>
+              <div id="sdt-pts-sub">
+                <span>${isEn ? 'Earned' : '累计获得'} <b>—</b></span>
+                <span>${isEn ? 'Spent' : '累计消耗'} <b>—</b></span>
+              </div>
+              <div class="sdt-wallet-actions">
+                <button type="button" class="sdt-btn sdt-btn-sm" id="sdt-checkin-btn" disabled>加载中…</button>
+                <button type="button" class="sdt-btn sdt-btn-sm" id="sdt-sync-pay-btn">${accountIcon('sync')}同步充值到账</button>
               </div>
             </div>
-            <div class="sdt-subtabs" id="sdt-pts-subtabs" role="tablist">
+            <div class="sdt-subtabs" id="sdt-pts-subtabs" role="group" aria-label="星梦币服务">
               <button type="button" class="sdt-subtab is-active" data-subtab="topup">充值星梦币</button>
               <button type="button" class="sdt-subtab" data-subtab="vip">开通会员</button>
               <button type="button" class="sdt-subtab" data-subtab="cdk">卡密兑换</button>
@@ -1176,8 +1188,16 @@
 
     const msgEl = dialog.querySelector('#sdt-profile-msg');
     dialog.querySelector('.sdt-modal-close').addEventListener('click', () => { dialog.classList.remove('is-wide'); dialog.close(); });
+    const selected = dialog.querySelector('[data-ptab].is-active');
+    selected.setAttribute('aria-current', 'page');
+    dialog.querySelector('.sdt-section-name').textContent = selected.textContent.trim();
+    const side = selected.parentElement;
+    side.scrollLeft = previousScroll[0];
+    side.scrollTop = previousScroll[1];
     dialog.querySelectorAll('[data-ptab]').forEach(btn => {
-      btn.addEventListener('click', () => openProfileModal(btn.dataset.ptab));
+      btn.addEventListener('click', () => {
+        if (btn !== selected) openProfileModal(btn.dataset.ptab);
+      });
     });
 
     if (activeTab === 'profile') {
@@ -1282,7 +1302,7 @@
           <div class="sdt-av-sheet" role="dialog" aria-modal="true" aria-label="更换头像">
             <div class="sdt-av-head">
               <h4>更换头像</h4>
-              <button type="button" class="sdt-av-close" aria-label="关闭">&times;</button>
+              <button type="button" class="sdt-av-close" aria-label="关闭">${accountIcon('close')}</button>
             </div>
             <div class="sdt-av-body">
               <div class="sdt-av-stage">
@@ -1299,7 +1319,7 @@
               <div class="sdt-av-panel" data-av-panel="gallery">
                 <div class="sdt-av-gallery-split">
                   <div class="sdt-av-styles" id="sdt-av-styles">
-                    <button type="button" class="sdt-av-style-pill sdt-av-style-random" id="sdt-av-random">🎲 随机一款</button>
+                    <button type="button" class="sdt-av-style-pill sdt-av-style-random" id="sdt-av-random">${accountIcon('shuffle')} 随机一款</button>
                     ${DICEBEAR_STYLES.map((s, idx) => `
                       <button type="button" class="sdt-av-style-pill${idx === 0 ? ' is-active' : ''}" data-av-style="${s.id}">${esc(s.label)}</button>
                     `).join('')}
@@ -1576,6 +1596,7 @@
           txEl.scrollTop = 0;
         }
         txMore.hidden = true;
+        txEl.setAttribute('aria-busy', 'true');
         txStatus.textContent = '正在加载…';
         try {
           const page = await api('/v1/points/transactions?' + params);
@@ -1590,6 +1611,7 @@
             const credit = Number(t.delta_display) > 0;
             return `
               <div class="sdt-tx-row">
+                <span class="sdt-flow-icon" data-credit="${credit}">${accountIcon(credit ? 'credit' : 'debit')}</span>
                 <div><div>${esc(t.note || t.source)}</div><time>${esc(dates.format(new Date(t.created_at)))}</time></div>
                 <strong data-credit="${credit}">${credit ? '+' : ''}${esc(t.delta_display)}</strong>
               </div>`;
@@ -1607,9 +1629,12 @@
           txStatus.textContent = err.message || '明细加载失败';
           txMore.textContent = '重试';
           txMore.hidden = false;
+        } finally {
+          if (request === txRequest) txEl.setAttribute('aria-busy', 'false');
         }
       }
       txFilters.forEach(btn => btn.addEventListener('click', () => {
+        if (txScope === btn.dataset.txScope) return;
         txScope = btn.dataset.txScope;
         txFilters.forEach(filter => {
           filter.classList.toggle('is-active', filter === btn);
@@ -1622,8 +1647,12 @@
         if (refreshHistory && txEl.closest('.sdt-subpanel').classList.contains('is-active')) loadHistory();
         try {
           const [p, b] = await Promise.all([api('/v1/points/me'), api('/v1/billing/status').catch(() => null)]);
-          balEl.textContent = `${p.balance_display || '0.00'} 星梦币`;
-          subEl.textContent = `累计获得 ${p.total_earned || '0.00'} · 累计消耗 ${p.total_spent || '0.00'} · 支持小数点后 6 位精度`;
+          if (!balEl.isConnected) return;
+          balEl.textContent = p.balance_display || '0.00';
+          balEl.nextElementSibling.hidden = false;
+          const totals = subEl.querySelectorAll('b');
+          totals[0].textContent = p.total_earned || '0.00';
+          totals[1].textContent = p.total_spent || '0.00';
           if (p.member_discount && p.member_discount < 1) {
             discEl.style.display = 'inline-flex';
             discEl.textContent = `会员消费 ${Math.round(p.member_discount * 100) / 10} 折`;
@@ -1632,8 +1661,9 @@
           chkBtn.disabled = !!p.checked_in_today || !p.can_checkin;
           chkBtn.classList.toggle('sdt-checkin-done', !!p.checked_in_today);
           chkBtn.textContent = p.checked_in_today
-            ? '✓ 今日已签到'
+            ? '今日已签到'
             : paid ? `盲盒签到 ${p.checkin_range || '0.08~0.30'}` : `每日签到 +${p.checkin_range || '0.01'}`;
+          if (p.checked_in_today) chkBtn.insertAdjacentHTML('afterbegin', accountIcon('check'));
           chkBtn.title = paid ? '会员每日盲盒签到，随机拆出星梦币' : '每天签到领 0.01 星梦币；开通 Pro / Max 会员可升级为 0.08~0.50 盲盒签到';
           if (b && b.topup_packages) {
             const isFirst = b.eligible_for_first_bonus ?? !!b.is_first_topup;
@@ -1698,8 +1728,10 @@
             });
           }
         } catch (err) {
+          if (!balEl.isConnected) return;
           balEl.textContent = '余额暂不可用';
-          subEl.textContent = err.message || '余额加载失败';
+          balEl.nextElementSibling.hidden = true;
+          showMsg(msgEl, err.message || '余额加载失败', true);
         }
       }
       chkBtn.addEventListener('click', async () => {
@@ -1720,7 +1752,7 @@
           syncBtn.classList.toggle('sdt-polling', active);
           syncBtn.innerHTML = active
             ? '<span class="sdt-spin" aria-hidden="true"></span>正在等待到账…'
-            : '同步充值到账';
+            : `${accountIcon('sync')}同步充值到账`;
         },
         credited(r) {
           if (!document.body.contains(syncBtn)) return;
@@ -1767,14 +1799,20 @@
       const subTabsEl = dialog.querySelector('#sdt-pts-subtabs');
       if (subTabsEl) {
         const activateSub = (target) => {
-          subTabsEl.querySelectorAll('[data-subtab]').forEach(b => b.classList.toggle('is-active', b.dataset.subtab === target));
+          subTabsEl.querySelectorAll('[data-subtab]').forEach(b => {
+            const active = b.dataset.subtab === target;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', String(active));
+          });
           dialog.querySelectorAll('[data-subpanel]').forEach(p => p.classList.toggle('is-active', p.dataset.subpanel === target));
           if (target === 'tx') loadHistory();
           syncModalHash('points', target);
         };
-        if (subTab && subTab !== 'topup') activateSub(subTab);
+        activateSub(subTab);
         subTabsEl.querySelectorAll('[data-subtab]').forEach(btn => {
-          btn.addEventListener('click', () => activateSub(btn.dataset.subtab));
+          btn.addEventListener('click', () => {
+            if (!btn.classList.contains('is-active')) activateSub(btn.dataset.subtab);
+          });
         });
       }
       loadPoints(false);
@@ -1953,7 +1991,7 @@
                   <div class="sdt-av-sheet" style="width:min(400px,100%)" role="dialog" aria-modal="true" aria-label="解绑安全验证">
                     <div class="sdt-av-head">
                       <h4>安全验证 · 解绑 ${esc(provLabel)}</h4>
-                      <button type="button" class="sdt-av-close" aria-label="关闭">&times;</button>
+                      <button type="button" class="sdt-av-close" aria-label="关闭">${accountIcon('close')}</button>
                     </div>
                     <div class="sdt-av-body" style="align-items:center;padding:18px">
                       <div style="font-size:12.5px;color:var(--sdt-ink2);text-align:center">请完成下方星锁人机验证以确认解绑 ${esc(provLabel)} 账号</div>
@@ -2000,31 +2038,32 @@
         const locked = !!view.slug_locked || Boolean(view.slug);
         box.innerHTML = `
           <div class="sdt-ref-stack">
-            <div class="sdt-pwd-box">
-              <div style="font-size:13.5px;font-weight:650;margin-bottom:4px">${isEn ? 'Your referral link' : '我的专属推荐链接'}</div>
-              <div style="font-size:12px;color:var(--sdt-ink2);margin-bottom:10px;line-height:1.55">${isEn ? 'Share this link. New sign-ups (including Google / GitHub) keep your attribution.' : '分享此链接，新用户通过邮箱、Google 或 GitHub 注册都将自动归因到您的账号。'}</div>
+            <section class="sdt-ref-share">
+              <h4>${accountIcon('link')}${isEn ? 'Your referral link' : '专属推荐链接'}</h4>
+              <p>${isEn ? 'Registrations via your link count toward your referrals, including Google and GitHub.' : '好友通过此链接使用邮箱、Google 或 GitHub 注册，均计入你的推荐。'}</p>
               <div class="sdt-row">
-                <input id="sdt-ref-link" class="sdt-input" type="text" readonly value="${esc(view.link)}">
-                <button type="button" class="sdt-btn sdt-btn-primary sdt-btn-sm" id="sdt-ref-copy" style="height:40px;padding:0 14px">${isEn ? 'Copy' : '复制链接'}</button>
+                <input id="sdt-ref-link" class="sdt-input" aria-label="${isEn ? 'Referral link' : '推荐链接'}" type="text" readonly value="${esc(view.link)}">
+                <button type="button" class="sdt-btn sdt-btn-primary" id="sdt-ref-copy">${accountIcon('copy')}${isEn ? 'Copy' : '复制链接'}</button>
               </div>
-            </div>
+            </section>
             <div class="sdt-ref-stats">
-              <div class="sdt-ref-stat"><small>${isEn ? 'Total Visits' : '累计推荐访问'}</small><b>${view.hits || 0}</b></div>
-              <div class="sdt-ref-stat"><small>${isEn ? 'Referred Sign-ups' : '成功带来注册'}</small><b>${view.signups || 0}</b></div>
+              <div class="sdt-ref-stat">${accountIcon('visits')}<small>${isEn ? 'Total visits' : '累计推荐访问'}</small><b>${esc(view.hits || 0)}</b></div>
+              <div class="sdt-ref-stat">${accountIcon('join')}<small>${isEn ? 'Sign-ups' : '推荐注册'}</small><b>${esc(view.signups || 0)}</b></div>
             </div>
-            <div class="sdt-pref-card">
-              <div>
-                <div style="font-weight:600;font-size:13.5px">${isEn ? 'Enable custom promo link' : '开启专属推广链接'}</div>
-                <div style="font-size:12px;color:var(--sdt-ink2);margin-top:3px">${isEn ? 'When off, your link falls back to the default code.' : '开启后对外展示自定义后缀；关闭则恢复使用系统默认码。'}</div>
-              </div>
-              <input id="sdt-ref-on" type="checkbox" ${slugOn ? 'checked' : ''} style="width:18px;height:18px;margin-top:2px;cursor:pointer;flex-shrink:0">
-            </div>
-            <div id="sdt-ref-slug-wrap" style="${slugOn ? '' : 'display:none'}">
+            <section class="sdt-ref-settings">
+              <label class="sdt-pref-card" for="sdt-ref-on">
+                <span><b>${isEn ? 'Use custom link' : '使用专属推广链接'}</b>
+                  <small>${isEn ? 'Turning this off restores the default code.' : '关闭后，推荐链接将使用系统默认码。'}</small>
+                </span>
+                <input id="sdt-ref-on" role="switch" type="checkbox" ${slugOn ? 'checked' : ''}>
+              </label>
+              <div id="sdt-ref-slug-wrap" style="${slugOn ? '' : 'display:none'}">
               ${locked ? `
                 <div class="sdt-ref-locked">
+                  ${accountIcon('lock')}
                   <div>
-                    <div style="font-weight:650">🔒 已锁定专属后缀：<code>${esc(view.slug)}</code></div>
-                    <div style="font-size:11.5px;color:var(--sdt-ink2);margin-top:2px">为避免用户迁移与推广归因冲突，每个账号仅支持自定义一次，设置后不可修改。</div>
+                    <b>${isEn ? 'Locked suffix' : '专属后缀已锁定'}</b> <code>${esc(view.slug)}</code>
+                    <small>${isEn ? 'You can set your suffix only once. It cannot be changed.' : '每个账号只能设置一次专属后缀，设置后无法修改。'}</small>
                   </div>
                 </div>
               ` : `
@@ -2037,11 +2076,13 @@
                   <div><button type="button" class="sdt-btn sdt-btn-primary sdt-btn-sm" id="sdt-ref-save">${isEn ? 'Confirm & Lock Suffix' : '确认设置并永久锁定'}</button></div>
                 </div>
               `}
-            </div>
+              </div>
+            </section>
           </div>
         `;
         box.querySelector('#sdt-ref-on').addEventListener('change', async (e) => {
           const enabled = e.target.checked;
+          e.target.disabled = true;
           box.querySelector('#sdt-ref-slug-wrap').style.display = enabled ? '' : 'none';
           showMsg(msgEl, '', false);
           try {
@@ -2053,6 +2094,9 @@
             paint(next);
             showMsg(dialog.querySelector('#sdt-profile-msg'), enabled ? '已开启推广链接。' : '已切换回默认推荐码。', false);
           } catch (err) {
+            e.target.checked = slugOn;
+            e.target.disabled = false;
+            box.querySelector('#sdt-ref-slug-wrap').style.display = slugOn ? '' : 'none';
             showMsg(msgEl, err.message || T.netErr, true);
           }
         });
@@ -2135,6 +2179,8 @@
     }
 
     if (!dialog.open) dialog.showModal();
+    if (restoreFocus) selected.focus({ preventScroll: true });
+    selected.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   }
 
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });

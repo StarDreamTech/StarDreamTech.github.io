@@ -153,9 +153,9 @@ function page({ title, description, canonical, robots, jsonld, body, locked }) {
   <meta property="og:site_name" content="星梦科技 StarDreamTech">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/blog/blog.css">
-  <link rel="stylesheet" href="/css/auth.css">
+  <link rel="stylesheet" href="/css/auth.css?v=18">
   <script src="/js/analytics.js" defer></script>
-  <script src="/js/auth.js?v=5" defer></script>
+  <script src="/js/auth.js?v=31" defer></script>
   ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ""}
 </head>
 <body>
