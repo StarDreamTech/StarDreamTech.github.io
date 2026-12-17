@@ -156,6 +156,7 @@
   };
 
   let currentUser = null;
+  let pendingPreference = null;
   let oauthProviders = { github: false, google: false };
   let cooldownTimer = 0;
   let cooldownLeft = 0;
@@ -467,6 +468,8 @@
       }
       document.body.appendChild(host);
     }
+    const layer = dialog.open ? dialog : document.body;
+    if (host.parentElement !== layer) layer.appendChild(host);
     if (typeof host.showPopover === 'function') {
       try { if (!host.matches(':popover-open')) host.showPopover(); } catch {}
     }
@@ -561,6 +564,55 @@
     }
     if (text) {
       showToast(text, isErr ? 'error' : 'success');
+    }
+  }
+
+  // Keep feedback with its control, including in nested sheets and scrolled dialogs.
+  function saveStatus(anchor) {
+    const existing = anchor.nextElementSibling;
+    const el = existing?.classList.contains('sdt-save-status') ? existing : document.createElement('div');
+    el.className = 'sdt-save-status';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.setAttribute('aria-atomic', 'true');
+    if (el !== existing) anchor.after(el);
+    return (state = '', text = '') => {
+      el.dataset.state = state;
+      el.replaceChildren();
+      if (!text) return;
+      const icon = document.createElement('span');
+      icon.setAttribute('aria-hidden', 'true');
+      if (state === 'success' || state === 'error') icon.innerHTML = accountIcon(state === 'success' ? 'check' : 'close');
+      el.append(icon, document.createTextNode(text));
+      if (el.isConnected && (state === 'error' || state === 'success')) el.scrollIntoView({ block: 'nearest' });
+    };
+  }
+
+  const unconfirmed = isEn ? 'Changes could not be confirmed. Please try again.' : '未能确认保存结果，请重试。';
+  function savedUser(result, userId) {
+    if (!result?.user || result.user.id !== userId) throw new Error(unconfirmed);
+    return result.user;
+  }
+
+  async function runSave(button, controls, status, save, busyText = T.saving) {
+    if (button.disabled) return;
+    const restore = [button, ...controls].filter(Boolean).map(el => [el, el.disabled]);
+    const label = button.textContent;
+    const canLabel = button.tagName === 'BUTTON';
+    restore.forEach(([el]) => { el.disabled = true; });
+    button.setAttribute('aria-busy', 'true');
+    if (canLabel) button.textContent = busyText;
+    status(canLabel ? 'busy' : 'pending', busyText);
+    try {
+      const message = await save();
+      if (message) status('success', message);
+    } catch (err) {
+      const reason = err instanceof TypeError ? T.netErr : err.message || T.netErr;
+      status('error', (isEn ? 'Save failed. ' : '保存失败，') + reason);
+    } finally {
+      button.removeAttribute('aria-busy');
+      if (canLabel) button.textContent = label;
+      restore.forEach(([el, disabled]) => { el.disabled = disabled; });
     }
   }
 
@@ -1529,7 +1581,9 @@
               <input id="sdt-nsfw-agree" type="checkbox" ${u.show_nsfw ? 'checked' : ''}>
               <span>${isEn ? 'I confirm I am 18 or older and agree to the <a href="'+TERMS_URL+'#adult" target="_blank" rel="noopener">18+ content terms</a>.' : '我确认已年满 18 周岁，并同意<a href="'+TERMS_URL+'#adult" target="_blank" rel="noopener">《18+ 内容条款》</a>，自愿查看且自行承担相应责任。'}</span>
             </label>
-            <button type="button" class="sdt-btn sdt-btn-primary" id="sdt-pref-save-btn">${isEn?'Save Preferences':'保存偏好设置'}</button>
+            <div class="sdt-save-row">
+              <button type="button" class="sdt-btn sdt-btn-primary" id="sdt-pref-save-btn">${isEn?'Save preferences':'保存偏好设置'}</button>
+            </div>
           `}
         </div>
       </div>`;
@@ -1549,8 +1603,9 @@
     });
 
     if (activeTab === 'profile') {
-      dialog.querySelector('.sdt-share-open').addEventListener('click', () => openShareCard(u));
+      dialog.querySelector('.sdt-share-open').addEventListener('click', () => openShareCard(currentUser));
       const avTrigger = dialog.querySelector('#sdt-avatar-trigger');
+      const avatarStatus = saveStatus(avTrigger.closest('.sdt-profile-hero'));
 
       const SVG_PRESETS = [
         {
@@ -1638,6 +1693,8 @@
       ];
 
       function openAvatarModal() {
+        const av = currentUser.avatar_url
+          ? `<img src="${esc(currentUser.avatar_url)}" alt="">` : esc(initials(currentUser));
         dialog.querySelector('#sdt-av-overlay')?.remove();
         let pendingFile = null;
         let previewObjUrl = '';
@@ -1698,7 +1755,7 @@
               </div>
             </div>
             <div class="sdt-av-foot">
-              ${u.avatar_url ? `<button type="button" class="sdt-btn sdt-btn-sm sdt-btn-danger" id="sdt-av-reset">恢复默认</button>` : '<span></span>'}
+              ${currentUser.avatar_url ? `<button type="button" class="sdt-btn sdt-btn-sm sdt-btn-danger" id="sdt-av-reset">恢复默认</button>` : '<span></span>'}
               <div style="display:flex;gap:8px">
                 <button type="button" class="sdt-btn sdt-btn-sm" id="sdt-av-cancel">取消</button>
                 <button type="button" class="sdt-btn sdt-btn-primary sdt-btn-sm" id="sdt-av-confirm" disabled>确认使用</button>
@@ -1721,8 +1778,10 @@
         const resetBtn = wrap.querySelector('#sdt-av-reset');
         const diceGrid = wrap.querySelector('#sdt-av-dice-grid');
 
+        const sheetStatus = saveStatus(wrap.querySelector('.sdt-av-body'));
         const selectFile = (file, labelText) => {
-          if (!file) return;
+          if (!file || confirmBtn.hasAttribute('aria-busy') || resetBtn?.hasAttribute('aria-busy')) return;
+          sheetStatus();
           pendingFile = file;
           if (previewObjUrl) URL.revokeObjectURL(previewObjUrl);
           previewObjUrl = URL.createObjectURL(file);
@@ -1797,7 +1856,7 @@
           selectDiceAvatar(st.id, num);
         });
 
-        wrap.addEventListener('click', e => { if (e.target === wrap) closeSheet(); });
+        wrap.addEventListener('click', e => { if (e.target === wrap && !wrap.querySelector('[aria-busy="true"]')) closeSheet(); });
         wrap.querySelector('.sdt-av-close').addEventListener('click', closeSheet);
         wrap.querySelector('#sdt-av-cancel').addEventListener('click', closeSheet);
         dropEl.addEventListener('click', () => fileEl.click());
@@ -1822,41 +1881,41 @@
           });
         });
 
-        confirmBtn.addEventListener('click', async () => {
-          if (!pendingFile) return;
-          confirmBtn.disabled = true;
-          confirmBtn.textContent = '处理上传中…';
-          try {
-            const { blob, name, note } = await prepareAvatarPayload(pendingFile);
-            const fd = new FormData(); fd.append('file', blob, name);
-            const res = await api('/v1/me/avatar', { method: 'POST', body: fd });
-            closeSheet();
-            currentUser = res.user; renderNav(); openProfileModal('profile');
-            showMsg(dialog.querySelector('#sdt-profile-msg'), note, false);
-          } catch (err) {
-            showMsg(msgEl, err.message || T.netErr, true);
-            confirmBtn.disabled = false;
-            confirmBtn.textContent = '确认上传';
-          }
-        });
-
-        if (resetBtn) {
-          resetBtn.addEventListener('click', async () => {
-            resetBtn.disabled = true;
-            try {
-              const res = await api('/v1/me/avatar', { method: 'DELETE' });
-              closeSheet();
-              currentUser = res.user; renderNav(); openProfileModal('profile');
-              showMsg(dialog.querySelector('#sdt-profile-msg'), '已恢复默认头像', false);
-            } catch (err) {
-              showMsg(msgEl, err.message || T.netErr, true);
-              resetBtn.disabled = false;
+        function updateAvatar(button, reset) {
+          const controls = [...wrap.querySelectorAll('button, input')].filter(el => el !== button);
+          const busy = reset ? (isEn ? 'Resetting…' : '恢复中…') : (isEn ? 'Uploading…' : '上传中…');
+          runSave(button, controls, sheetStatus, async () => {
+            const options = { method: reset ? 'DELETE' : 'POST' };
+            let message = isEn ? 'Default avatar restored.' : '已恢复默认头像';
+            if (!reset) {
+              const { blob, name, note } = await prepareAvatarPayload(pendingFile);
+              options.body = new FormData();
+              options.body.append('file', blob, name);
+              message = note || T.avatarSaved;
             }
-          });
+            const user = savedUser(await api('/v1/me/avatar', options), u.id);
+            if (currentUser?.id !== u.id) return;
+            currentUser = { ...currentUser, avatar_url: user.avatar_url };
+            renderNav();
+            if (!avTrigger.isConnected || !dialog.open) return;
+            closeSheet();
+            dialog.querySelector('#sdt-avatar-preview').innerHTML = user.avatar_url
+              ? `<img src="${esc(user.avatar_url)}" alt="">` : esc(initials(currentUser));
+            avTrigger.focus({ preventScroll: true });
+            avatarStatus('success', message);
+          }, busy);
         }
+
+        confirmBtn.addEventListener('click', () => {
+          if (pendingFile) updateAvatar(confirmBtn, false);
+        });
+        resetBtn?.addEventListener('click', () => updateAvatar(resetBtn, true));
       }
 
-      if (avTrigger) avTrigger.addEventListener('click', openAvatarModal);
+      avTrigger.addEventListener('click', () => {
+        avatarStatus();
+        openAvatarModal();
+      });
 
       dialog.querySelectorAll('[data-edit-field]').forEach(btn => {
         const k = btn.dataset.editField;
@@ -1867,13 +1926,18 @@
         const saveBtn = box.querySelector(`[data-save-field="${k}"]`);
         const cancelBtn = box.querySelector(`[data-cancel-field="${k}"]`);
 
+        const status = saveStatus(editor);
+        inp.addEventListener('input', () => status());
         btn.addEventListener('click', () => {
+          status();
           view.style.display = 'none';
           btn.style.display = 'none';
           editor.style.display = 'block';
           inp.focus();
         });
         cancelBtn.addEventListener('click', () => {
+          status();
+          inp.value = currentUser[k] || '';
           editor.style.display = 'none';
           view.style.display = '';
           btn.style.display = '';
@@ -1893,6 +1957,7 @@
             handleCheckTimer = setTimeout(async () => {
               try {
                 const r = await api('/v1/users/handle-available?handle=' + encodeURIComponent(val));
+                if (inp.disabled || inp.value.trim() !== val || !inp.isConnected) return;
                 handleHint.textContent = r.available ? ('✓ ' + T.handleOk) : ('✕ ' + (r.reason || '不可用'));
                 handleHint.className = 'sdt-handle-hint ' + (r.available ? 'is-ok' : 'is-err');
               } catch {}
@@ -1900,23 +1965,33 @@
           });
         }
 
-        saveBtn.addEventListener('click', async () => {
-          const val = inp.value.trim();
-          showMsg(msgEl, '', false); saveBtn.disabled = true;
-          try {
-            const payload = {};
-            payload[k] = val;
-            const res = await api('/v1/me', {
-              method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload),
-            });
-            currentUser = res.user; renderNav(); openProfileModal('profile');
-            showMsg(dialog.querySelector('#sdt-profile-msg'), T.saved, false);
-          } catch (err) {
-            showMsg(msgEl, err.message || T.netErr, true);
-            saveBtn.disabled = false;
+        saveBtn.addEventListener('click', () => runSave(saveBtn, [inp, cancelBtn], status, async () => {
+          if (k === 'handle') {
+            clearTimeout(handleCheckTimer);
+            box.querySelector('#sdt-handle-hint').textContent = '';
           }
-        });
+          const res = await api('/v1/me', {
+            method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ [k]: inp.value.trim() }),
+          });
+          const user = savedUser(res, u.id);
+          if (typeof user[k] !== 'string') throw new Error(unconfirmed);
+          if (currentUser?.id !== u.id) return;
+          currentUser = { ...currentUser, [k]: user[k] };
+          renderNav();
+          if (!box.isConnected || !dialog.open) return;
+          inp.value = user[k];
+          view.textContent = user[k] ? (k === 'handle' ? '@' : '') + user[k] : (isEn ? 'Not set' : '未设置');
+          if (k === 'handle') {
+            dialog.querySelector('.sdt-home-link').href = 'https://stardreamfly.com/u/@' + encodeURIComponent(user.handle);
+            if (!user.email) dialog.querySelector('.sdt-meta-line').textContent = '@' + user.handle;
+          }
+          if (!currentUser.avatar_url) dialog.querySelector('#sdt-avatar-preview').textContent = initials(currentUser);
+          editor.style.display = 'none';
+          view.style.display = btn.style.display = '';
+          btn.focus({ preventScroll: true });
+          return T.saved;
+        }));
       });
     }
 
@@ -2033,7 +2108,7 @@
             }).join('');
             pkgGrid.querySelectorAll('[data-topup-sku]').forEach(btn => {
               btn.addEventListener('click', async () => {
-                btn.disabled = true; showMsg(msgEl, '正在创建支付宝收银台…', false);
+                btn.disabled = true; showToast('正在创建支付宝收银台…', 'info');
                 try {
                   const res = await api('/v1/billing/topup/checkout', {
                     method: 'POST',
@@ -2111,7 +2186,7 @@
         },
       });
       syncBtn.addEventListener('click', async () => {
-        syncBtn.disabled = true; showMsg(msgEl, '正在同步支付宝到账状态…', false);
+        syncBtn.disabled = true; showToast('正在同步支付宝到账状态…', 'info');
         try {
           const r = await api('/v1/billing/topup/sync', { method: 'POST' });
           if (r.credited_coins > 0) {
@@ -2266,27 +2341,54 @@
           });
         });
       }
-      dialog.querySelector('#sdt-inbox-readall').addEventListener('click', async () => {
-        try { await api('/v1/notifications/read-all', { method: 'POST' }); loadInbox(); showMsg(msgEl, '已全部标为已读', false); } catch {}
-      });
+      const readAll = dialog.querySelector('#sdt-inbox-readall');
+      const readStatus = saveStatus(readAll.parentElement);
+      readAll.addEventListener('click', () => runSave(readAll, [], readStatus, async () => {
+        await api('/v1/notifications/read-all', { method: 'POST' });
+        loadInbox();
+        return isEn ? 'All marked as read.' : '已全部标为已读';
+      }, isEn ? 'Updating…' : '标记中…'));
       loadInbox();
     }
 
     if (activeTab === 'security') {
       const pwdSaveBtn = dialog.querySelector('#sdt-pwd-save-btn');
-      pwdSaveBtn.addEventListener('click', async () => {
-        const curPwd = dialog.querySelector('#sdt-cur-pwd')?.value || '';
-        const newPwd = dialog.querySelector('#sdt-new-pwd')?.value || '';
-        if (!newPwd) return;
-        showMsg(msgEl, '', false); pwdSaveBtn.disabled = true;
-        try {
+      const curPwd = dialog.querySelector('#sdt-cur-pwd');
+      const newPwd = dialog.querySelector('#sdt-new-pwd');
+      const status = saveStatus(pwdSaveBtn);
+      [curPwd, newPwd].forEach(input => input?.addEventListener('input', () => status()));
+      pwdSaveBtn.addEventListener('click', () => {
+        if (curPwd && !curPwd.value) {
+          status('error', T.curPwdPlaceholder);
+          curPwd.focus();
+          return;
+        }
+        if (newPwd.value.length < 8) {
+          status('error', isEn ? 'Enter at least 8 characters.' : '新密码至少需要 8 个字符。');
+          newPwd.focus();
+          return;
+        }
+        runSave(pwdSaveBtn, [curPwd, newPwd], status, async () => {
           const res = await api('/v1/me/password', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ current_password: curPwd, new_password: newPwd }),
+            body: JSON.stringify({ current_password: curPwd?.value || '', new_password: newPwd.value }),
           });
-          currentUser = res.user; openProfileModal('security');
-          showMsg(dialog.querySelector('#sdt-profile-msg'), T.pwdSaved, false);
-        } catch (err) { showMsg(msgEl, err.message || T.netErr, true); pwdSaveBtn.disabled = false; }
+          const user = savedUser(res, u.id);
+          if (!user.has_password) throw new Error(unconfirmed);
+          if (currentUser?.id !== u.id) return;
+          currentUser = { ...currentUser, has_password: true };
+          newPwd.value = '';
+          if (curPwd) curPwd.value = '';
+          if (!pwdSaveBtn.isConnected || !dialog.open) return;
+          if (!curPwd) {
+            openProfileModal('security');
+            const next = dialog.querySelector('#sdt-pwd-save-btn');
+            next.focus({ preventScroll: true });
+            saveStatus(next)('success', T.pwdSaved);
+            return;
+          }
+          return T.pwdSaved;
+        });
       });
 
       async function doLogout(endpoint) {
@@ -2430,25 +2532,27 @@
             </section>
           </div>
         `;
-        box.querySelector('#sdt-ref-on').addEventListener('change', async (e) => {
-          const enabled = e.target.checked;
-          e.target.disabled = true;
-          box.querySelector('#sdt-ref-slug-wrap').style.display = enabled ? '' : 'none';
-          showMsg(msgEl, '', false);
-          try {
-            const next = await api('/v1/me/referral', {
-              method: 'PATCH',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ promo_enabled: enabled }),
-            });
-            paint(next);
-            showMsg(dialog.querySelector('#sdt-profile-msg'), enabled ? '已开启推广链接。' : '已切换回默认推荐码。', false);
-          } catch (err) {
-            e.target.checked = slugOn;
-            e.target.disabled = false;
-            box.querySelector('#sdt-ref-slug-wrap').style.display = slugOn ? '' : 'none';
-            showMsg(msgEl, err.message || T.netErr, true);
-          }
+        const toggle = box.querySelector('#sdt-ref-on');
+        const toggleStatus = saveStatus(toggle.closest('label'));
+        toggle.addEventListener('change', () => {
+          const enabled = toggle.checked;
+          runSave(toggle, [saveBtn, slugInput], toggleStatus, async () => {
+            try {
+              const next = await api('/v1/me/referral', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ promo_enabled: enabled }),
+              });
+              if (next?.promo_enabled !== enabled) throw new Error(unconfirmed);
+              paint(next);
+              saveStatus(box.querySelector('#sdt-ref-on').closest('label'))('success', enabled
+                ? (isEn ? 'Custom link enabled.' : '已开启专属推广链接')
+                : (isEn ? 'Default code restored.' : '已切换回默认推荐码'));
+            } catch (err) {
+              toggle.checked = slugOn;
+              throw err;
+            }
+          });
         });
         box.querySelector('#sdt-ref-copy').addEventListener('click', async () => {
           const input = box.querySelector('#sdt-ref-link');
@@ -2481,24 +2585,23 @@
         }
         const saveBtn = box.querySelector('#sdt-ref-save');
         if (saveBtn) {
-          saveBtn.addEventListener('click', async () => {
+          const slugStatus = saveStatus(saveBtn.parentElement);
+          slugInput.addEventListener('input', () => slugStatus());
+          saveBtn.addEventListener('click', () => {
             const slug = (slugInput?.value || '').trim().toLowerCase();
-            if (!slug) { showMsg(msgEl, '请先输入要设置的专属后缀', true); return; }
+            if (!slug) { slugStatus('error', isEn ? 'Enter a suffix.' : '请先输入要设置的专属后缀'); slugInput.focus(); return; }
             if (!confirm(`确认将专属推广后缀设为「${slug}」吗？设置后将永久锁定，不可再次修改。`)) return;
-            saveBtn.disabled = true;
-            showMsg(msgEl, '', false);
-            try {
+            runSave(saveBtn, [toggle, slugInput], slugStatus, async () => {
               const next = await api('/v1/me/referral', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ promo_enabled: true, slug }),
               });
+              if (next?.slug !== slug) throw new Error(unconfirmed);
               paint(next);
-              showMsg(dialog.querySelector('#sdt-profile-msg'), '专属推广后缀已设置并永久锁定！', false);
-            } catch (err) {
-              showMsg(msgEl, err.message || T.netErr, true);
-              saveBtn.disabled = false;
-            }
+              saveStatus(box.querySelector('#sdt-ref-on').closest('label'))('success',
+                isEn ? 'Custom suffix saved and locked.' : '专属推广后缀已保存并锁定');
+            });
           });
         }
       };
@@ -2511,31 +2614,65 @@
       const savePrefBtn = dialog.querySelector('#sdt-pref-save-btn');
       const nsfwBox = dialog.querySelector('#sdt-show-nsfw');
       const nsfwRow = dialog.querySelector('#sdt-nsfw-agree-row');
-      nsfwBox?.addEventListener('change', () => {
-        if (nsfwRow) nsfwRow.hidden = !nsfwBox.checked;
-        const consent = dialog.querySelector('#sdt-nsfw-agree');
-        if (consent && !nsfwBox.checked) consent.checked = false;
-        nsfwRow?.classList.remove('is-shake');
-        showMsg(msgEl, '', false);
-      });
-      savePrefBtn.addEventListener('click', async () => {
-        const nsfw = Boolean(nsfwBox?.checked);
-        if (nsfw && !dialog.querySelector('#sdt-nsfw-agree')?.checked) {
-          showMsg(msgEl, isEn ? 'Please confirm the 18+ terms first.' : '开启 18+ 内容前，请先勾选同意《18+ 内容条款》', true);
-          nsfwRow?.classList.remove('is-shake'); void nsfwRow?.offsetWidth; nsfwRow?.classList.add('is-shake');
+      const consent = dialog.querySelector('#sdt-nsfw-agree');
+      const status = saveStatus(savePrefBtn);
+      const edited = () => {
+        nsfwRow.hidden = !nsfwBox.checked;
+        if (!nsfwBox.checked) consent.checked = false;
+        nsfwRow.classList.remove('is-shake');
+        consent.removeAttribute('aria-invalid');
+        if (nsfwBox.checked !== currentUser?.show_nsfw) {
+          status('dirty', isEn ? 'Unsaved changes' : '有未保存的更改');
+        } else status();
+      };
+      nsfwBox.addEventListener('change', edited);
+      consent.addEventListener('change', edited);
+
+      const showResult = enabled => enabled
+        ? (isEn ? 'Saved · 18+ content is visible' : '已保存 · 18+ 内容已开启')
+        : (isEn ? 'Saved · 18+ content is hidden' : '已保存 · 18+ 内容已隐藏');
+
+      function followSave(request) {
+        return runSave(savePrefBtn, [nsfwBox, consent], status, async () => {
+          const enabled = await request;
+          nsfwBox.checked = consent.checked = enabled;
+          nsfwRow.hidden = !enabled;
+          return showResult(enabled);
+        });
+      }
+
+      // Reopening the panel while the request is pending must follow the same result.
+      if (pendingPreference?.userId === u.id) {
+        nsfwBox.checked = consent.checked = pendingPreference.nsfw;
+        nsfwRow.hidden = !nsfwBox.checked;
+        followSave(pendingPreference.request);
+      }
+      savePrefBtn.addEventListener('click', () => {
+        const nsfw = nsfwBox.checked;
+        if (nsfw && !consent.checked) {
+          consent.setAttribute('aria-invalid', 'true');
+          consent.focus();
+          status('error', isEn ? 'Please confirm the 18+ terms first.' : '请先确认年龄并同意《18+ 内容条款》');
+          nsfwRow.classList.add('is-shake');
           return;
         }
-        showMsg(msgEl, '', false); savePrefBtn.disabled = true;
-        try {
-          const res = await api('/v1/me', {
-            method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ show_nsfw: nsfw, nsfw_agree: nsfw && Boolean(dialog.querySelector('#sdt-nsfw-agree')?.checked) }),
-          });
-          currentUser = res.user;
-          showMsg(msgEl, T.saved, false);
-          window.dispatchEvent(new CustomEvent('sdt:profile-updated', { detail: currentUser }));
-        } catch (err) { showMsg(msgEl, err.message || T.netErr, true); }
-        finally { savePrefBtn.disabled = false; }
+        if (savePrefBtn.disabled) return;
+        const request = api('/v1/me', {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ show_nsfw: nsfw, nsfw_agree: nsfw && consent.checked }),
+        }).then(res => {
+          const user = savedUser(res, u.id);
+          if (user.show_nsfw !== nsfw) throw new Error(unconfirmed);
+          if (currentUser?.id === u.id) {
+            currentUser = { ...currentUser, show_nsfw: nsfw };
+            window.dispatchEvent(new CustomEvent('sdt:profile-updated', { detail: currentUser }));
+          }
+          return nsfw;
+        }).finally(() => {
+          if (pendingPreference?.request === request) pendingPreference = null;
+        });
+        pendingPreference = { userId: u.id, nsfw, request };
+        followSave(request);
       });
     }
 

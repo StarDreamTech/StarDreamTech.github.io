@@ -19,4 +19,8 @@
 
 - `bindShareTilt` 以固定预览区读取鼠标位置，卡面悬浮倾斜，镭射光带和高光按不同方向移动。触屏与减少动态效果模式停用，导出 PNG 保持静态。币面中央的深色代码符号在 `starCoin()` 内绘制，保留扫光与闪点。 [2026-12-14 | Codex | GPT-6]
 
-- `js/auth.js` 的偏好设置和 `css/auth.css` 中的 `.sdt-privacy` 使用带 18+ 标记的开关，开启后显示年龄和条款确认。关闭时清空勾选，保存成功后广播 `sdt:profile-updated` 给主站更新展示范围。主站与账号入口使用 auth.css v22 和 auth.js v35。 [2026-12-14 | Codex | GPT-6]
+- `js/auth.js` 的偏好设置和 `css/auth.css` 中的 `.sdt-privacy` 使用带 18+ 标记的开关，开启后显示年龄和条款确认。关闭时清空勾选，保存成功后广播 `sdt:profile-updated` 给主站更新展示范围。主站与账号入口使用 auth.css v23 和 auth.js v36。 [2026-12-14 | Codex | GPT-6]
+
+## 账号操作反馈
+
+- `js/auth.js` 的 `runSave` 负责锁定相关控件、显示进行中状态并在请求结束后恢复。用 `saveStatus` 把反馈放在弹窗内对应操作旁。偏好保存核对返回的用户和开关值后广播，切换标签再返回时复用同一请求。资料单字段保存保留其他字段草稿。样式见 `css/auth.css` 的 `.sdt-save-status`。 [2026-12-14 | Codex | GPT-6]

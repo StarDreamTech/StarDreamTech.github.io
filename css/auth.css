@@ -888,6 +888,45 @@ dialog.sdt-auth-dialog.sdt-share{width:min(644px,calc(100vw - 24px));overflow-y:
 .sdt-privacy #sdt-show-nsfw:checked:before{transform:translateX(18px)}
 .sdt-privacy #sdt-show-nsfw:focus-visible{outline:3px solid #818cf8;outline-offset:3px}
 .sdt-privacy:has(:checked) .sdt-age-mark{background:#818cf81f;color:var(--sdt-accent,#818cf8)}
-#sdt-nsfw-agree-row{margin:4px 2px 18px;align-items:flex-start}
+#sdt-nsfw-agree-row{margin:2px;align-items:flex-start}
 @media(max-width:460px){.sdt-main .sdt-privacy{gap:10px;padding:13px}.sdt-privacy .sdt-age-mark{flex-basis:36px;height:36px;border-radius:11px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.sdt-privacy #sdt-show-nsfw:before{transition:none}}
+
+/* Keep each result attached to the control, even inside the avatar sheet. */
+.sdt-save-row{
+  display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;
+  padding-top:16px;border-top:1px solid var(--sdt-border);
+}
+.sdt-save-row .sdt-btn{min-width:9em}
+.sdt-save-row .sdt-save-status{flex:1 1 180px;min-height:24px}
+.sdt-save-status{
+  display:flex;align-items:center;gap:7px;min-width:0;
+  font:500 12.5px/1.55 var(--sdt-font);color:var(--sdt-ink2);overflow-wrap:anywhere;
+}
+.sdt-save-row .sdt-save-status[data-state="busy"]{clip-path:inset(50%)}
+:not(.sdt-save-row)>.sdt-save-status:empty,:not(.sdt-save-row)>.sdt-save-status[data-state="busy"]{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+}
+.sdt-save-status[data-state="success"]{color:var(--sdt-green)}
+.sdt-save-status[data-state="error"]{color:var(--sdt-red)}
+.sdt-save-status>span{
+  display:grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;
+  background:color-mix(in srgb,currentColor 12%,transparent);
+}
+.sdt-save-status svg{width:13px;height:13px}
+.sdt-save-status[data-state="dirty"]>span{width:6px;height:6px;background:var(--sdt-accent)}
+.sdt-info-row .sdt-save-status:not(:empty),.sdt-ref-settings .sdt-save-status:not(:empty){margin-top:6px}
+.sdt-av-sheet>.sdt-save-status:not(:empty){padding:6px 18px}
+.sdt-auth-dialog .sdt-btn[aria-busy="true"]{cursor:progress;opacity:.9}
+.sdt-btn[aria-busy="true"]::before,.sdt-save-status[data-state="pending"]>span{
+  content:"";box-sizing:border-box;width:14px;height:14px;border-radius:50%;background:none;
+  border:2px solid currentColor;border-right-color:transparent;animation:sdt-saving .75s linear infinite;
+}
+@keyframes sdt-saving{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){
+  .sdt-btn[aria-busy="true"]::before,.sdt-save-status[data-state="pending"]>span{animation:none}
+}
+@media(max-width:520px){
+  .sdt-save-row{flex-direction:column;align-items:stretch}
+  .sdt-save-row .sdt-save-status{flex:none;justify-content:center}
+}
