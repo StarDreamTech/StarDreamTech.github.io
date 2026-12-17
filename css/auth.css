@@ -869,3 +869,25 @@ dialog.sdt-auth-dialog.sdt-share{width:min(644px,calc(100vw - 24px));overflow-y:
 .sdt-spin{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sdt-spin .7s linear infinite;vertical-align:-2px}
 @keyframes sdt-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.sdt-spin{animation-duration:2s}}
+
+.sdt-main .sdt-privacy{
+ display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;
+ padding:18px;margin:0 0 14px;border-radius:18px;color:var(--sdt-ink);
+ background:var(--sdt-chip);border:1px solid var(--sdt-border)
+}
+.sdt-privacy .sdt-age-mark{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:14px;
+ font:750 16px var(--sdt-display);color:var(--sdt-ink2);background:var(--sdt-glass);border:1px solid var(--sdt-border)}
+.sdt-age-copy{display:grid;gap:4px;flex:1;min-width:0}
+.sdt-age-copy strong{font-size:14px;font-weight:650}
+.sdt-age-copy small{color:var(--sdt-ink2);font:400 12.5px/1.6 var(--sdt-font)}
+.sdt-privacy #sdt-show-nsfw{appearance:none;-webkit-appearance:none;position:relative;display:block;
+ width:44px;flex:none;height:26px;padding:0;border:0;border-radius:20px;background:#8491a68a;margin:0;cursor:pointer}
+.sdt-privacy #sdt-show-nsfw:before{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;
+ background:white;border-radius:50%;box-shadow:0 1px 4px #19243c38;transition:transform .2s cubic-bezier(.22,1,.36,1)}
+.sdt-privacy #sdt-show-nsfw:checked{background:linear-gradient(120deg,#5264ed,#814cdc)}
+.sdt-privacy #sdt-show-nsfw:checked:before{transform:translateX(18px)}
+.sdt-privacy #sdt-show-nsfw:focus-visible{outline:3px solid #818cf8;outline-offset:3px}
+.sdt-privacy:has(:checked) .sdt-age-mark{background:#818cf81f;color:var(--sdt-accent,#818cf8)}
+#sdt-nsfw-agree-row{margin:4px 2px 18px;align-items:flex-start}
+@media(max-width:460px){.sdt-main .sdt-privacy{gap:10px;padding:13px}.sdt-privacy .sdt-age-mark{flex-basis:36px;height:36px;border-radius:11px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.sdt-privacy #sdt-show-nsfw:before{transition:none}}

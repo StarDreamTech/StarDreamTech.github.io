@@ -1517,13 +1517,14 @@
           ` : activeTab === 'promo' ? `
             <div id="sdt-ref-box"><div style="color:var(--sdt-ink2);font-size:12.5px">${isEn ? 'Loading your link…' : '正在读取推荐链接…'}</div></div>
           ` : `
-            <div class="sdt-pref-card">
-              <div>
-                <div style="font-weight:600;font-size:13.5px">${isEn?'18+ Adult Content':'18+ 成人内容显示'}</div>
-                <div style="font-size:12px;color:var(--sdt-ink2);margin-top:3px">${isEn?'Hidden by default. Only enable if you are 18+.':'默认隐藏。仅限年满 18 周岁的用户在导航、搜索和榜单中开启。'}</div>
-              </div>
-              <input id="sdt-show-nsfw" type="checkbox" ${u.show_nsfw ? 'checked' : ''} style="width:18px;height:18px;margin-top:2px;cursor:pointer;flex-shrink:0">
-            </div>
+            <label class="sdt-pref-card sdt-privacy" for="sdt-show-nsfw">
+              <span class="sdt-age-mark" aria-hidden="true">18+</span>
+              <span class="sdt-age-copy">
+                <strong>${isEn?'Show 18+ content':'显示成人内容'}</strong>
+                <small id="sdt-age-info">${isEn?'Hidden by default in the directory, search and rankings. Available to adults only.':'默认在导航、搜索和榜单中隐藏。仅限年满 18 周岁的用户开启。'}</small>
+              </span>
+              <input id="sdt-show-nsfw" type="checkbox" role="switch" aria-describedby="sdt-age-info" aria-controls="sdt-nsfw-agree-row" aria-label="${isEn?'Show 18+ content':'显示 18+ 成人内容'}" ${u.show_nsfw ? 'checked' : ''}>
+            </label>
             <label class="sdt-agree" id="sdt-nsfw-agree-row" ${u.show_nsfw ? '' : 'hidden'}>
               <input id="sdt-nsfw-agree" type="checkbox" ${u.show_nsfw ? 'checked' : ''}>
               <span>${isEn ? 'I confirm I am 18 or older and agree to the <a href="'+TERMS_URL+'#adult" target="_blank" rel="noopener">18+ content terms</a>.' : '我确认已年满 18 周岁，并同意<a href="'+TERMS_URL+'#adult" target="_blank" rel="noopener">《18+ 内容条款》</a>，自愿查看且自行承担相应责任。'}</span>
@@ -2510,7 +2511,13 @@
       const savePrefBtn = dialog.querySelector('#sdt-pref-save-btn');
       const nsfwBox = dialog.querySelector('#sdt-show-nsfw');
       const nsfwRow = dialog.querySelector('#sdt-nsfw-agree-row');
-      nsfwBox?.addEventListener('change', () => { if (nsfwRow) nsfwRow.hidden = !nsfwBox.checked; });
+      nsfwBox?.addEventListener('change', () => {
+        if (nsfwRow) nsfwRow.hidden = !nsfwBox.checked;
+        const consent = dialog.querySelector('#sdt-nsfw-agree');
+        if (consent && !nsfwBox.checked) consent.checked = false;
+        nsfwRow?.classList.remove('is-shake');
+        showMsg(msgEl, '', false);
+      });
       savePrefBtn.addEventListener('click', async () => {
         const nsfw = Boolean(nsfwBox?.checked);
         if (nsfw && !dialog.querySelector('#sdt-nsfw-agree')?.checked) {
