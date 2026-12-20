@@ -7,6 +7,8 @@
 
 ## 生成脚本 `scripts/build-blog.mjs`
 
+- 博客列表和文章页的标签页图标共用 `https://stardreamfly.com/nav/blog.svg`。它由共享导航导出，图案是金星与蓝色书页。发布者的结构化数据继续使用站点标识。 [2026-12-14 | Codex | GPT-6]
+
 - 数据源 `https://api.stardreamfly.com/v1/blog/{sets,posts,posts/:id}`；匿名请求即可取公开文章正文。
 - 产出 `blog/p/<unique_id>/index.html`：独立 `<title>`、`description`、`canonical`、OG、`BlogPosting` JSON-LD（作者/发布者=星梦科技），正文由与前端同源的 `renderMarkdown` 预渲染。
 - 登录可见 / 会员可见的文章（`detail.locked` 非空）静态层仍只生成标题、摘要与登录引导（正文不落盘，加 `noindex,follow` 不进 sitemap），并挂载 `blog/post-unlock.js` 在客户端带 Cookie 请求 `/v1/blog/posts/:id` 自动解锁渲染正文（同时监听 `sdt:profile-updated` 实现登录后免刷新解锁）；导航栏 `<header class="sdt-bar">` 同步包含 `.nav-links sdt-tools` 挂载点，保证主题切换、签到、通知与登录头像正常渲染。`[2026-12-07 | Antigravity | Gemini 4 Neon | ab36f57b]`

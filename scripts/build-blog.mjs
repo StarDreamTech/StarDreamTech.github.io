@@ -151,7 +151,7 @@ function page({ title, description, canonical, robots, jsonld, body, locked }) {
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${esc(canonical)}">
   <meta property="og:site_name" content="星梦科技 StarDreamTech">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="https://stardreamfly.com/nav/blog.svg">
   <link rel="stylesheet" href="/blog/blog.css">
   <link rel="stylesheet" href="/css/auth.css?v=23">
   <script src="/js/analytics.js" defer></script>
