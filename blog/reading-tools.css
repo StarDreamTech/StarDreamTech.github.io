@@ -68,15 +68,22 @@
   position: absolute;
   right: calc(100% + 10px);
   bottom: 0;
-  width: min(295px, calc(100vw - 88px));
-  padding: 10px 46px 10px 14px;
+  width: min(360px, calc(100vw - 88px));
+  padding: 12px 14px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
   box-shadow: 0 6px 20px #13142b20;
 }
-.reading-manual input {
+.reading-manual label {
+  display: block;
+  padding-right: 28px;
+}
+.reading-manual textarea {
+  display: block;
   width: 100%;
+  max-height: 40vh;
+  resize: none;
   font: inherit;
   font-size: 16px;
   margin-top: 6px;

@@ -17,7 +17,7 @@
         <path d="M5 5l14 14M19 5 5 19"/>
       </svg>
     </button>
-    <button type="button" aria-label="复制分享链接" title="复制分享链接">
+    <button type="button" aria-label="复制文章标题和链接" title="复制文章标题和链接">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M10 13.5a4.5 4.5 0 0 0 6.6.3l3.1-3.1a4.5 4.5 0 0 0-6.4-6.4l-1.8 1.8M14 10.5a4.5 4.5 0 0 0-6.6-.3l-3.1 3.1a4.5 4.5 0 0 0 6.4 6.4l1.8-1.8"/>
         <path d="m4 12 5 5L20 6"/>
@@ -25,7 +25,8 @@
     </button>
     <div class="reading-status" role="status"></div>
     <div class="reading-manual" hidden>
-      <label>请手动复制链接<input type="text" readonly></label>
+      <label for="reading-share-text">请手动复制标题和链接</label>
+      <textarea id="reading-share-text" rows="5" readonly></textarea>
       <button type="button" aria-label="关闭">×</button>
     </div>`;
   document.body.append(tools);
@@ -33,8 +34,8 @@
   const [top, reading, copy, close] = tools.querySelectorAll("button");
   const status = tools.querySelector(".reading-status");
   const manual = tools.querySelector(".reading-manual");
-  const input = manual.querySelector("input");
-  input.value = url;
+  const input = manual.querySelector("textarea");
+  const shareText = `${title.textContent.trim().replace(/\s+/g, " ")}\n${url}`;
   let timer;
 
   function updateTop() {
@@ -87,15 +88,16 @@
     clearFeedback();
     manual.hidden = true;
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(shareText);
     } catch {
+      input.value = shareText;
       manual.hidden = false;
       input.focus({ preventScroll: true });
       input.select();
       return;
     }
     copy.classList.add("copied");
-    status.textContent = "分享链接已复制";
+    status.textContent = "文章标题和链接已复制";
     timer = setTimeout(clearFeedback, 1800);
   });
 })();
