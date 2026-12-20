@@ -16,6 +16,11 @@
 - 用法：`node scripts/build-blog.mjs [--dry] [--api=...]`。文章有增删后重跑并重新部署。
 - 2026-12-07 实跑结果：123 篇中 50 篇 `public`、73 篇登录/会员可见，sitemap 共 57 条。`[2026-12-07 | Antigravity | Gemini 4 Neon | ab36f57b]`
 
+## 文章阅读工具
+
+- `scripts/build-blog.mjs` 和现有 124 个 `blog/p/<slug>/index.html` 引入 `/blog/reading-tools.css?v=1` 与 `/blog/reading-tools.js?v=1`。复制分享链接只取页面 canonical，剪贴板不可用时显示已选中的地址。回到顶部时焦点移至文章标题，响应减少动态效果。宽屏为文章右侧带文字按钮，中等宽度收为图标，窄屏和横屏小高度下用底栏，留出客服按钮位置。 [2026-12-20 | Codex | GPT-6]
+- 发布提交 `874bfcd`。逐页校验只有两行资源引用变化，未重生成正文。EgoLite 本地模拟剪贴板成功和拒绝两条路径，线上验证 `/blog/p/126/` 的 1349 与 390 像素视口、回顶、动图与客服间距，另对照旧文 `/blog/p/Xzhx4/` 和新资源的公网文件摘要。主站目录刷新成功。 [2026-12-20 | Codex | GPT-6]
+
 ## 前端改动
 
 - 列表页 `blog/index.html` 卡片由 `article[data-post]` 改为真实 `<a href="/blog/p/<slug>/">`（去掉 JS 点击绑定），抓取器即便不执行 JS 也能顺着链接走。
