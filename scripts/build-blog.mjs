@@ -13,6 +13,7 @@
 import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { renderMotionFigures } from "./blog-motion-figures.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = Object.fromEntries(
@@ -168,7 +169,12 @@ function page({ title, description, canonical, robots, jsonld, body, locked }) {
   <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=family1"></script>
   ${locked ? '<script defer src="/blog/post-unlock.js?v=1"></script>' : ""}
 </body>
-</html>`;
+</html>`.replace(/^ +$/gm, "");
+}
+
+function renderPost(post) {
+  const html = renderMarkdown(post.content);
+  return post.id === 126 ? renderMotionFigures(html) : html;
 }
 
 async function main() {
@@ -250,7 +256,7 @@ async function main() {
         <p style="margin:0 0 14px;font-size:15px">${detail.locked === "vip_required" ? "本文为星梦会员专享文章，请使用会员账号登录后阅读全文。" : "本文登录后即可免费阅读全文（支持邮箱 / 密码 / GitHub / Google 登录）。"}</p>
         <button class="btn" type="button" onclick="document.querySelector('.nav-auth-btn')?.click()">立即登录解锁全文</button>
       </div></div>`
-          : `<div class="md">${renderMarkdown(post.content)}</div>`
+          : `<div class="md">${renderPost(post)}</div>`
       }
       <aside class="sdt-ai-cta" aria-label="星门 StarGate AI 服务推荐">
         <div class="sdt-ai-cta-body">

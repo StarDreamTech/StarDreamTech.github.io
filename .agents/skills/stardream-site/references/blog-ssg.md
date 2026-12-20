@@ -12,7 +12,7 @@
 - 数据源 `https://api.stardreamfly.com/v1/blog/{sets,posts,posts/:id}`；匿名请求即可取公开文章正文。
 - 产出 `blog/p/<unique_id>/index.html`：独立 `<title>`、`description`、`canonical`、OG、`BlogPosting` JSON-LD（作者/发布者=星梦科技），正文由与前端同源的 `renderMarkdown` 预渲染。
 - 登录可见 / 会员可见的文章（`detail.locked` 非空）静态层仍只生成标题、摘要与登录引导（正文不落盘，加 `noindex,follow` 不进 sitemap），并挂载 `blog/post-unlock.js` 在客户端带 Cookie 请求 `/v1/blog/posts/:id` 自动解锁渲染正文（同时监听 `sdt:profile-updated` 实现登录后免刷新解锁）；导航栏 `<header class="sdt-bar">` 同步包含 `.nav-links sdt-tools` 挂载点，保证主题切换、签到、通知与登录头像正常渲染。`[2026-12-07 | Antigravity | Gemini 4 Neon | ab36f57b]`
-- sitemap：保留已有条目，替换全部 `https://stardreamfly.com/blog/p/` 条目。
+- `scripts/build-blog.mjs` 产出 `blog/sitemap.xml`，主站根地图由服务器的 stardream-search 生成。 [2026-12-20 | Codex | GPT-6]
 - 用法：`node scripts/build-blog.mjs [--dry] [--api=...]`。文章有增删后重跑并重新部署。
 - 2026-12-07 实跑结果：123 篇中 50 篇 `public`、73 篇登录/会员可见，sitemap 共 57 条。`[2026-12-07 | Antigravity | Gemini 4 Neon | ab36f57b]`
 
@@ -29,7 +29,13 @@
 
 ## 部署方式（本仓库静态站）
 
-- 本地 `tar czf` 打包 `blog sitemap.xml`，经 `ai-server-ops/.private/racknerd-4h4g-20261124/ssh_run.py` 同款 SSH 参数上传，远端 `tar xzf - -C /var/www/start`；覆盖 sitemap 前先 `cp sitemap.xml sitemap.xml.bak-<日期>`。
+- 主域博客只部署受影响的 `blog/p/<slug>/` 和依赖资源至 RackNerd 的 `/var/www/start/`。官网仓库根地图不应覆盖主域地图。按 `ai-server-ops/deploy/racknerd/search/README.md` 刷新目录及地图，新增编号的旧链接跳转通过服务器 `/opt/stardream-search/install.sh` 更新。 [2026-12-20 | Codex | GPT-6]
 - 上传文件属主会是 root，需 `chmod -R a+r`，Caddy 才能读取。
 
 - 家族导航在星锁后显示星哨监控。同步维护中英文首页、产品页、博客首页和 `scripts/build-blog.mjs` 的文章模板，所有静态文章须保留唯一的 `data-sdt="watch"`。共享导航脚本与样式同步使用版本 `20261215`。 `[2026-12-15 | Codex | GPT-6]`
+
+
+## 星锁彩屑题
+
+- 公开文章 [一按暂停，猫就不见了？](https://stardreamfly.com/blog/p/126/) 由博客 API 保存 Markdown。第 126 篇的 `unique_id` 为空，以数字 ID 作为路径。`scripts/build-blog.mjs` 会重新生成全部文章，单篇验证可在隔离目录只提供这一篇的公开 API 响应，不能用单篇产出的地图覆盖全站地图。 [2026-12-20 | Codex | GPT-6]
+- `scripts/blog-motion-figures.mjs` 只处理该文三张已知动图，`blog/demos/starlock/` 下的 PNG、JS 和 CSS 提供暂停、播放、离屏暂停与减少动态效果支持。更换图片地址需要同步核对渲染映射。普通 Markdown 可直接展示两张无损 WebP 和一张 GIF。公开页面的三组动画、手机布局、匿名访问、目录、地图和两种数字旧址已验收。 [2026-12-20 | Codex | GPT-6]
