@@ -121,7 +121,7 @@
       </div>
       <dl class="stats reveal">
         <div><dt>公开产品项目</dt><dd>10</dd></div>
-        <div><dt>Homebrew 应用</dt><dd>3</dd></div>
+        <div><dt>Homebrew 应用</dt><dd>4</dd></div>
         <div><dt>桌面平台</dt><dd class="small">macOS · Windows · Linux<sup>*</sup></dd></div>
       </dl>
       <p class="footnote reveal">* Linux 目前仅星匣 CLI / MCP；各项目支持的平台见下方卡片。</p>
@@ -131,11 +131,11 @@
       <header class="section-head reveal">
         <p class="kicker">Constellation · 星图</p>
         <h2>开源项目</h2>
-        <p class="section-sub">10 个公开项目：3 个已发行、3 个已有功能实现、4 个仍在起步。每张卡片标明当前进度。</p>
+        <p class="section-sub">10 个公开项目，4 个已发布，2 个开发中，4 个筹备中。</p>
         <div class="filter-bar" role="group" aria-label="按项目进度筛选">
           <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">全部 <span class="filter-count">10</span></button>
-          <button class="filter-btn" type="button" data-filter="released" aria-pressed="false">已发布 <span class="filter-count">3</span></button>
-          <button class="filter-btn" type="button" data-filter="active" aria-pressed="false">开发中 <span class="filter-count">3</span></button>
+          <button class="filter-btn" type="button" data-filter="released" aria-pressed="false">已发布 <span class="filter-count">4</span></button>
+          <button class="filter-btn" type="button" data-filter="active" aria-pressed="false">开发中 <span class="filter-count">2</span></button>
           <button class="filter-btn" type="button" data-filter="planned" aria-pressed="false">筹备中 <span class="filter-count">4</span></button>
         </div>
       </header>
@@ -282,7 +282,7 @@
         </article>
 
         <!-- 星使 StarEnvoy -->
-        <article class="card reveal" data-stage="active" style="--accent:#f2c879;--accent2:#f59a9d">
+        <article class="card reveal" data-stage="released" style="--accent:#f2c879;--accent2:#f59a9d">
           <div class="card-glow" aria-hidden="true"></div>
           <div class="card-top">
             <img class="app-icon" loading="lazy" decoding="async" src="assets/icons/starenvoy.png" alt="星使 StarEnvoy 图标" width="64" height="64">
@@ -290,7 +290,7 @@
               <h3><span class="cn">星使</span><span class="en">StarEnvoy</span></h3>
               <p class="role">BOSS 岗位筛选助手</p>
             </div>
-            <span class="badge badge-soft">源码阶段</span>
+            <span class="badge">v2.5.1</span>
           </div>
           <p class="desc">按地区、关键词、薪资和经验筛选 BOSS 岗位，集中查看结果与沟通记录。</p>
           <ul class="features">
@@ -298,10 +298,14 @@
             <li>按条件筛选岗位，查看职位详情并导出 CSV</li>
             <li>可选匹配后打招呼，记录沟通时间与历史</li>
           </ul>
-          <div class="chips"><span>Python · PySide6</span><span>DrissionPage · uv</span></div>
-          <p class="note">已有功能源码，尚未发布独立安装包；使用时需在浏览器完成自己的登录与验证。</p>
+          <div class="chips"><span>Rust · Tauri 2</span><span>macOS 11+ · Apple Silicon</span><span>Windows x64</span></div>
+          <div class="install">
+            <code>brew trust --cask stardreamtech/tap/starenvoy &amp;&amp; brew install --cask stardreamtech/tap/starenvoy</code>
+            <button class="copy" type="button" data-copy="brew trust --cask stardreamtech/tap/starenvoy &amp;&amp; brew install --cask stardreamtech/tap/starenvoy" aria-label="复制安装命令">复制</button>
+          </div>
           <div class="links">
             <a class="link-intro" href="projects/starenvoy/">介绍 <span>→</span></a>
+            <a href="https://github.com/StarDreamTech/StarEnvoy/releases/latest/download/StarEnvoy-Windows-x64-setup.exe">下载 Windows 版 <span>↓</span></a>
             <a href="https://github.com/StarDreamTech/StarEnvoy" target="_blank" rel="noopener">仓库 <span>↗</span></a>
           </div>
         </article>
@@ -423,7 +427,9 @@
 <span class="c"># 星镜 · 截图</span>
 <span class="p">$</span> brew install --cask stardreamtech/tap/starshot
 <span class="c"># 星匣 · AI 对话档案</span>
-<span class="p">$</span> brew install --cask stardreamtech/tap/starvault</code></pre>
+<span class="p">$</span> brew install --cask stardreamtech/tap/starvault
+<span class="c"># 星使 · 岗位筛选</span>
+<span class="p">$</span> brew trust --cask stardreamtech/tap/starenvoy &amp;&amp; brew install --cask stardreamtech/tap/starenvoy</code></pre>
           <a class="term-link" href="https://github.com/StarDreamTech/homebrew-tap" target="_blank" rel="noopener">StarDreamTech/homebrew-tap ↗</a>
         </div>
       </div>

@@ -13,13 +13,13 @@ English: https://tech.stardreamfly.com/en/llms.txt
 - [星哨 StarWatch](https://tech.stardreamfly.com/projects/starwatch/): 开发中的定时监控平台，已有任务调度、网页/接口监控与历史内容差异实现，可从源码部署，尚无正式 Release。
 - [星锁 StarLock](https://tech.stardreamfly.com/projects/starlock/): 开源验证码 SDK 与 FastAPI 验证服务。支持字符、数字、算术、直线拼图、曲线拼图、圆环旋转、文字点选与语义九宫格，以及普通网页、Vue 3、React 18.2+/19 接入。
 
-- [星使 StarEnvoy](https://tech.stardreamfly.com/projects/starenvoy/): 按地区、关键词、薪资和经验筛选 BOSS 岗位，集中查看结果与沟通记录。已有功能源码，尚未发布独立安装包；使用时需在浏览器完成自己的登录与验证。
+- [星使 StarEnvoy](https://tech.stardreamfly.com/projects/starenvoy/): 按地区、关键词、薪资和经验筛选 BOSS 岗位，集中查看结果与沟通记录。可用 Homebrew 安装 Mac 版，或直接下载 Windows x64 安装程序。
 - [星码 StarCode](https://tech.stardreamfly.com/projects/starcode/): 基于 OpenCode 改造的开源 AI Agent 客户端，正在准备星梦自己的产品体验。尚无星码独立发行版；仓库中保留的 OpenCode 安装渠道属于上游。
 - [星搭子 StarBuddy](https://tech.stardreamfly.com/projects/starbuddy/): 围绕原创角色星芽构建个人电脑助手，目前已有前端外壳与成长系统预览。当前预览使用内存演示数据，尚不能调度 Claude Code、Codex 等本机 Agent。
 - [星相 StarPersona](https://tech.stardreamfly.com/projects/starpersona/): 规划中的开源指纹浏览器与多账号环境管理器，目前已建立公开仓库。目前仅有项目说明与许可证，核心代码和可安装版本尚未提供。
 - [星盘 StarDash](https://tech.stardreamfly.com/projects/stardash/): 规划中的跨平台菜单栏与托盘状态面板，探索动态 SVG 图标和多主题。目前仅有项目说明与许可证，核心代码和可安装版本尚未提供。
 
-项目状态核对于 2026-11-25。三个已发行桌面产品为星笺 v0.2.7、星镜 v0.3.3、星匣 v0.1.4；星锁 0.8.0 是开发版。
+已发行桌面产品包括星笺 v0.2.7、星镜 v0.3.3、星匣 v0.1.4 和星使 v2.5.1。星锁 0.8.0 是开发版。
 
 ## 星锁开发资料
 

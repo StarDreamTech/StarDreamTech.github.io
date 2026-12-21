@@ -121,7 +121,7 @@
       </div>
       <dl class="stats reveal">
         <div><dt>Public products</dt><dd>10</dd></div>
-        <div><dt>Homebrew apps</dt><dd>3</dd></div>
+        <div><dt>Homebrew apps</dt><dd>4</dd></div>
         <div><dt>Desktop platforms</dt><dd class="small">macOS · Windows · Linux<sup>*</sup></dd></div>
       </dl>
       <p class="footnote reveal">* Linux currently supports StarVault CLI / MCP only. See each project card for platform availability.</p>
@@ -131,11 +131,11 @@
       <header class="section-head reveal">
         <p class="kicker">Constellation</p>
         <h2>Open-source projects</h2>
-        <p class="section-sub">10 public projects: 3 released, 3 with working implementations and 4 at an early stage. Each card shows its current status.</p>
+        <p class="section-sub">Of 10 public projects, 4 have releases, 2 are in development and 4 are in planning.</p>
         <div class="filter-bar" role="group" aria-label="Filter projects by stage">
           <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">All <span class="filter-count">10</span></button>
-          <button class="filter-btn" type="button" data-filter="released" aria-pressed="false">Released <span class="filter-count">3</span></button>
-          <button class="filter-btn" type="button" data-filter="active" aria-pressed="false">In development <span class="filter-count">3</span></button>
+          <button class="filter-btn" type="button" data-filter="released" aria-pressed="false">Released <span class="filter-count">4</span></button>
+          <button class="filter-btn" type="button" data-filter="active" aria-pressed="false">In development <span class="filter-count">2</span></button>
           <button class="filter-btn" type="button" data-filter="planned" aria-pressed="false">Planning <span class="filter-count">4</span></button>
         </div>
       </header>
@@ -282,7 +282,7 @@
         </article>
 
         <!-- 星使 StarEnvoy -->
-        <article class="card reveal" data-stage="active" style="--accent:#f2c879;--accent2:#f59a9d">
+        <article class="card reveal" data-stage="released" style="--accent:#f2c879;--accent2:#f59a9d">
           <div class="card-glow" aria-hidden="true"></div>
           <div class="card-top">
             <img class="app-icon" loading="lazy" decoding="async" src="../assets/icons/starenvoy.png" alt="StarEnvoy icon" width="64" height="64">
@@ -290,7 +290,7 @@
               <h3><span class="cn">StarEnvoy</span><span class="en">StarEnvoy</span></h3>
               <p class="role">BOSS job filtering assistant</p>
             </div>
-            <span class="badge badge-soft">Source available</span>
+            <span class="badge">v2.5.1</span>
           </div>
           <p class="desc">Filter BOSS job listings by location, keywords, salary and experience, and review results and contact history in one place.</p>
           <ul class="features">
@@ -298,10 +298,14 @@
             <li>Filter listings, read job details and export CSV</li>
             <li>Optionally contact matching listings and record contact times and history</li>
           </ul>
-          <div class="chips"><span>Python · PySide6</span><span>DrissionPage · uv</span></div>
-          <p class="note">Working source code is available without a standalone installer. Sign in and complete any verification yourself in the browser.</p>
+          <div class="chips"><span>Rust · Tauri 2</span><span>macOS 11+ · Apple Silicon</span><span>Windows x64</span></div>
+          <div class="install">
+            <code>brew trust --cask stardreamtech/tap/starenvoy &amp;&amp; brew install --cask stardreamtech/tap/starenvoy</code>
+            <button class="copy" type="button" data-copy="brew trust --cask stardreamtech/tap/starenvoy &amp;&amp; brew install --cask stardreamtech/tap/starenvoy" aria-label="Copy install command">Copy</button>
+          </div>
           <div class="links">
             <a class="link-intro" href="/en/projects/starenvoy/">Overview <span>→</span></a>
+            <a href="https://github.com/StarDreamTech/StarEnvoy/releases/latest/download/StarEnvoy-Windows-x64-setup.exe">Download for Windows <span>↓</span></a>
             <a href="https://github.com/StarDreamTech/StarEnvoy" target="_blank" rel="noopener">Repository <span>↗</span></a>
           </div>
         </article>
@@ -423,7 +427,9 @@
 <span class="c"># Starshot · Screenshots</span>
 <span class="p">$</span> brew install --cask stardreamtech/tap/starshot
 <span class="c"># StarVault · AI conversation archive</span>
-<span class="p">$</span> brew install --cask stardreamtech/tap/starvault</code></pre>
+<span class="p">$</span> brew install --cask stardreamtech/tap/starvault
+<span class="c"># StarEnvoy · Job filters</span>
+<span class="p">$</span> brew trust --cask stardreamtech/tap/starenvoy &amp;&amp; brew install --cask stardreamtech/tap/starenvoy</code></pre>
           <a class="term-link" href="https://github.com/StarDreamTech/homebrew-tap" target="_blank" rel="noopener">StarDreamTech/homebrew-tap ↗</a>
         </div>
       </div>
