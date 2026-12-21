@@ -1,4 +1,5 @@
-.library {
+/* Keep catalog tokens and resets off the shared header and account dialogs. */
+.library > :where(#app) {
   --paper:#121424;
   --rail:#101223;
   --hint:#a7abc1;
@@ -8,7 +9,7 @@
   --shadow:0 5px 20px #03061414;
   color-scheme:dark;
 }
-[data-theme=light] .library {
+[data-theme=light] .library > :where(#app) {
   --paper:#fff;
   --rail:#ffffffde;
   --hint:#62697e;
@@ -18,10 +19,10 @@
   --shadow:0 4px 16px #35376a08;
   color-scheme:light;
 }
-.library .wrap {max-width:1232px;padding:36px 32px 60px}
-.library :is(h1,h2,h3,p) {margin:0}
-.library :is(button,select) {font:inherit;cursor:pointer;color:inherit;border:0;background:transparent;padding:0}
-.library :is(a,button,select,input):focus-visible {outline:2px solid var(--violet);outline-offset:3px}
+.library > .wrap {max-width:1232px;padding:36px 32px 60px}
+.library > :where(#app) :is(h1,h2,h3,p) {margin:0}
+.library > :where(#app) :is(button,select) {font:inherit;cursor:pointer;color:inherit;border:0;background:transparent;padding:0}
+.library > :where(#app) :is(a,button,select,input):focus-visible {outline:2px solid var(--violet);outline-offset:3px}
 .library :is(.lib-top,.lib-bar,.lib-result,.lib-controls,.lib-meta,.lib-count,.lib-free,.lib-tag,.lib-switch,.lib-search,.lib-pages,.lib-current) {display:flex;align-items:center}
 .lib-top,.lib-bar {justify-content:space-between;gap:16px}
 .lib-top {margin-bottom:32px}
@@ -93,7 +94,7 @@
 .lib-empty,.lib-wait {padding:70px 12px;grid-column:1/-1;text-align:center;color:var(--hint);background:var(--rail);border-radius:16px;border:1px solid var(--line)}
 .lib-empty b {display:block;margin-bottom:18px;font-size:18px;color:var(--ink)}
 .library>details.wrap {padding-top:0;overflow-wrap:anywhere}
-.library>details.wrap summary {cursor:pointer;color:var(--hint)}
+.library>details.wrap summary {cursor:pointer;color:var(--ink-2)}
 .library>details.wrap a:hover {text-decoration:underline}
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   .lib-card {transition:transform .18s,box-shadow .18s,border-color .18s}
@@ -101,7 +102,7 @@
   .lib-link:hover {color:var(--violet)}
 }
 @media (max-width:1060px) {
-  .library .wrap {padding:26px 20px 44px}
+  .library > .wrap {padding:26px 20px 44px}
   .lib-frame {grid-template-columns:195px minmax(0,1fr);gap:22px}
   .lib-side a {padding:9px 7px;gap:8px}
   .lib-grid {gap:15px}
@@ -131,7 +132,7 @@
   .lib-bar {margin-bottom:14px}
 }
 @media (max-width:690px) {
-  .library .wrap {padding:20px 14px 40px}
+  .library > .wrap {padding:20px 14px 40px}
   .lib-top {align-items:stretch;flex-direction:column;gap:15px;margin-bottom:14px}
   .lib-search {width:100%;padding:0 13px}
   .library .lib-search input {height:42px;font-size:16px}
@@ -164,7 +165,7 @@
   .lib-prefix {display:none}
 }
 @media (max-width:365px) {
-  .library .wrap {padding-inline:10px}
+  .library > .wrap {padding-inline:10px}
   .lib-side a {font-size:12px;gap:4px}
   .lib-products .lib-logo {width:18px;height:18px}
   .lib-meta {gap:6px}

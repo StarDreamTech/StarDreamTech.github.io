@@ -50,6 +50,7 @@
 ## 产品筛选与图文发布
 
 - 主域博客入口取自本仓库 `blog/index.html`，同时同步到星梦启航的 `site-overrides/blog/index.html`。保留 `<main class="wrap" id="app">` 以便公开页面服务注入初始 HTML 与文章目录。列表样式与交互在 `blog/library.css` 和 `blog/library.mjs`。产品、技术专栏、搜索、公开性、排序、视图和页码通过 URL 恢复。例 [星锁文章](https://stardreamfly.com/blog/?product=starlock)。 [2026-12-21 | Codex | GPT-6]
+- 博客列表的 `library` 类挂在 body。将样式变量、按钮及表单重置限定到 `.library > :where(#app)`，避免透明背景覆盖共享顶栏的 `.sky-toggle`。上线后核对过 1349px 和 390px 视口的主题切换，日间底色为 `#3d7eae`，夜间为 `#1d1f2c`。 [2026-12-22 | Codex | GPT-6]
 - `blog/products.mjs` 由列表、静态文章生成器共用。产品记录含名称、英文名和 `blog/marks/` 图标，优先匹配明确指定的文章 ID，其余按标题匹配。非标题里明确提及的主题须手动添加 ID。更新后运行 `node --test scripts/blog-products.test.mjs` 并重建相关页面。第 126 至 134 篇加载 `reading-tools.js?v=4`，从同源列表进入时可返回原筛选。 [2026-12-21 | Codex | GPT-6]
 - 八篇图文的编号为 127 星梦启航、128 爬虫百战成神、129 星门、130 星匣、131 星镜、132 星笺、133 星哨、134 星锁。配图在 `blog/media/products/`。匿名核对过 8 篇正文、摘要、封面、结构化数据、旧链接 301 以及 126 的三张动图。发布时 132 篇列表中公开 59 篇，与初始目录和主域地图完全相同。IndexNow 对博客入口及 126 至 134 号文章返回 HTTP 200。 [2026-12-21 | Codex | GPT-6]
 - 新建时仅传 `is_published: false` 仍可能默认发布。需要预先分配地址时，创建请求同时显式指定 `privacy: "private"` 并检查返回状态，核实正文与互链后通过 PATCH 切为公开。 [2026-12-21 | Codex | GPT-6]
