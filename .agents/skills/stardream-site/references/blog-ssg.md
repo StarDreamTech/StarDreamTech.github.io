@@ -45,3 +45,4 @@
 - 公开文章 [一按暂停，猫就不见了？](https://stardreamfly.com/blog/p/126/) 由博客 API 保存 Markdown。第 126 篇的 `unique_id` 为空，以数字 ID 作为路径。`scripts/build-blog.mjs` 会重新生成全部文章，单篇验证可在隔离目录只提供这一篇的公开 API 响应，不能用单篇产出的地图覆盖全站地图。 [2026-12-20 | Codex | GPT-6]
 - `scripts/blog-motion-figures.mjs` 只处理该文三张已知动图，`blog/demos/starlock/` 下的 PNG、JS 和 CSS 提供暂停、播放、离屏暂停与减少动态效果支持。更换图片地址需要同步核对渲染映射。普通 Markdown 可直接展示两张无损 WebP 和一张 GIF。公开页面的三组动画、手机布局、匿名访问、目录、地图和两种数字旧址已验收。 [2026-12-20 | Codex | GPT-6]
 - 第 126 篇的 Google Search Console 实际网址测试（2026-12-21 11:54）显示 Google 检查工具智能手机版抓取成功，允许抓取和编入索引。返回的 HTML 包含标题、六个小节和末段。主域 `/robots.txt` 允许该路径，`/sitemap.xml` 和 `/blog/` 均可发现文章。使用 bingbot、Baiduspider、Applebot 和 OAI-SearchBot 标识的匿名请求与普通请求均返回 200 且正文一致。检查当时 Google 索引报告仍显示未收录，实际测试成功只说明具备收录条件。 [2026-12-21 | Codex | GPT-6]
+- 第 126 篇的 Markdown 和静态页已统一为「彩屑寻形」。原文三张动图继续使用，试玩链接通过 `type=motion_confetti` 和 `element=cat|dog|star` 选元素。仅在隔离目录构建该篇并核对三张图、三个链接与 BlogPosting。 [2026-12-21 | Codex | GPT-6]
