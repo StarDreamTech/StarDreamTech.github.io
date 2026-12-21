@@ -1607,20 +1607,149 @@
       const avTrigger = dialog.querySelector('#sdt-avatar-trigger');
       const avatarStatus = saveStatus(avTrigger.closest('.sdt-profile-hero'));
 
-      const SVG_PRESETS = [
-        {
-          name: '星轨脉冲',
-          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><radialGradient id="bg" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#4f46e5"/><stop offset="60%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#090d1f"/></radialGradient><linearGradient id="st" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><rect width="120" height="120" rx="60" fill="url(#bg)"/><ellipse cx="60" cy="60" rx="44" ry="18" fill="none" stroke="#7dd3fc" stroke-width="2.5" opacity="0.8"><animateTransform attributeName="transform" type="rotate" from="0 60 60" to="360 60 60" dur="7s" repeatCount="indefinite"/></ellipse><ellipse cx="60" cy="60" rx="44" ry="18" fill="none" stroke="#c084fc" stroke-width="2" opacity="0.7"><animateTransform attributeName="transform" type="rotate" from="60 60 60" to="-300 60 60" dur="10s" repeatCount="indefinite"/></ellipse><path fill="url(#st)" d="M60 28l7.5 21 22 4-17.5 13 5.5 22L60 75 42.5 88 48 66 30.5 53l22-4z"><animateTransform attributeName="transform" type="scale" additive="sum" values="1;1.07;1" dur="2.6s" repeatCount="indefinite"/></path></svg>`,
-        },
-        {
-          name: '霓虹极光',
-          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="a" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6366f1"><animate attributeName="stop-color" values="#6366f1;#ec4899;#06b6d4;#6366f1" dur="6s" repeatCount="indefinite"/></stop><stop offset="100%" stop-color="#06b6d4"><animate attributeName="stop-color" values="#06b6d4;#8b5cf6;#f59e0b;#06b6d4" dur="6s" repeatCount="indefinite"/></stop></linearGradient></defs><rect width="120" height="120" rx="60" fill="url(#a)"/><circle cx="42" cy="40" r="24" fill="#ffffff" opacity="0.22"><animate attributeName="cx" values="42;76;42" dur="5s" repeatCount="indefinite"/></circle><circle cx="78" cy="78" r="28" fill="#0f172a" opacity="0.16"><animate attributeName="cy" values="78;44;78" dur="6s" repeatCount="indefinite"/></circle><path d="M60 32l6 18 18 6-18 6-6 18-6-18-18-6 18-6z" fill="#fff" opacity="0.92"/></svg>`,
-        },
-        {
+      // Standalone images for both preview and upload. No fonts, scripts or remote assets.
+      function animatedAvatars() {
+        const grad = (id, colors, radial = false) => {
+          const tag = radial ? 'radialGradient' : 'linearGradient';
+          const stops = colors.map((color, i) =>
+            `<stop offset="${i / (colors.length - 1)}" stop-color="${color}"/>`).join('');
+          return `<${tag} id="${id}" ${radial ? 'cx=".42" cy=".36" r=".68"' : 'x2=".36" y2="1"'}>${stops}</${tag}>`;
+        };
+        const spark = (x, y, r, color = '#fff') =>
+          `<path transform="translate(${x} ${y}) scale(${r / 10})" fill="${color}" d="M0-10Q1-1 9 0Q1 1 0 10Q-1 1-9 0Q-1-1 0-10"/>`;
+        const stars = '<path stroke="#e8f6ff" stroke-width="2.4" stroke-linecap="round" opacity=".8" d="M40 17h.1M14 67h.1M96 30h.1M65 106h.1M78 22h.1M28 87h.1M99 72h.1M38 100h.1"/>';
+        const avatar = (name, sky, defs, art, keys) => ({
+          name,
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240">
+            <defs><clipPath id="disc"><circle cx="60" cy="60" r="60"/></clipPath>
+              ${grad('sky', sky, true)}${defs}</defs>
+            <style>@media(prefers-reduced-motion:no-preference){${keys}}</style>
+            <g clip-path="url(#disc)"><circle cx="60" cy="60" r="60" fill="url(#sky)"/>${stars}${art}</g>
+          </svg>`.replace(/>\s+</g, '><')
+        });
+        const twinkle = '.glint{animation:glint 2.6s ease-in-out infinite alternate}@keyframes glint{to{opacity:.28}}';
+        const drift = '.float{animation:float 4s ease-in-out infinite}@keyframes float{50%{transform:translateY(-3px)}}';
+        const orbit = avatar('星轨脉冲', ['#5441b8','#232060','#090927'],
+          grad('gold',['#fffcd2','#ffd04f','#ff8123']) + grad('trail',['#e4fbff','#63cdff','#9a78ff']),
+          `<g transform="rotate(-24 60 60)" fill="none" stroke="url(#trail)">
+            <ellipse cx="60" cy="60" rx="53" ry="17" stroke-width="2" opacity=".65"/>
+            <ellipse cx="60" cy="60" rx="49" ry="13" stroke-width=".9" opacity=".4"/>
+          </g>
+          <g class="pulse">
+            <path fill="#e86c23" d="M60 24L72 45L96 51L79 70L82 95L60 84L38 95L41 70L24 51L49 45Z" stroke="#e86c23" stroke-linejoin="round" stroke-width="5"/>
+            <path fill="url(#gold)" stroke="url(#gold)" stroke-width="6" stroke-linejoin="round" d="M60 22L71 44L95 48L77 66L81 90L60 79L39 90L43 66L25 48L49 44Z"/>
+            <path d="M60 19L60 58L47 42Z M60 58L94 47L76 64Z M60 58L60 77L39 90Z" fill="#fff5b4" opacity=".6"/>
+            <path d="M60 58L81 90L78 66Z M60 58L25 48L43 66Z" fill="#ed721a" opacity=".42"/>
+            ${spark(56,43,8)}
+          </g>
+          <g transform="rotate(-24 60 60)">
+            <path d="M7 60a53 17 0 0 0 106 0" fill="none" stroke="#33256a" stroke-width="7" opacity=".32"/>
+            <path d="M7 60a53 17 0 0 0 106 0" fill="none" stroke="url(#trail)" stroke-width="4"/>
+            <path class="tracer" d="M7 60a53 17 0 0 0 106 0" pathLength="120" stroke-dasharray="19 101" stroke-linecap="round" fill="none" stroke="#fff" stroke-width="3"/>
+          </g><g class="glint">${spark(29,30,7)}${spark(94,79,8,'#9feaff')}</g>`,
+          twinkle + '.pulse{transform-origin:60px 60px;animation:pulse 3s ease-in-out infinite}.tracer{animation:fly 2.8s linear infinite}@keyframes pulse{50%{transform:scale(.927) rotate(-5deg)}}@keyframes fly{to{stroke-dashoffset:-120}}'
+        );
+        const aurora = avatar('霓虹极光',['#173784','#191960','#090b34'],
+          grad('veil',['#86ffe5','#20e1d1','#1485dd','#5042cf']) + grad('silk',['#ffa1ef','#b261ff','#6534e2']),
+          `<g class="veil">
+            <path d="M-30 16Q7 74 40 29T109 16T160 7V82H-30Z" fill="url(#silk)" opacity=".82"/>
+            <path d="M-15 47C21 9 27 88 72 29S110 56 150 17V105H-15Z" fill="url(#veil)"/>
+            <path d="M-15 47C21 9 27 88 72 29S110 56 150 17" fill="none" stroke="#adfff1" stroke-width="2.5"/>
+            <path d="M-18 61C20 25 34 100 80 42S111 71 140 37V98H-18Z" fill="url(#silk)" opacity=".82"/>
+          </g>
+          <path fill="#272078" d="M0 92L24 62L39 74L65 47L109 87L120 75V120H0Z"/>
+          <path fill="#c5ebff" d="M35 78L65 47L89 69L70 61L74 70L61 58L52 69L53 63Z"/>
+          <path fill="#100f42" d="M-3 78L23 87L46 75L72 91L108 65L131 84V121H0Z"/>
+          <path fill="#070c2b" d="M0 84Q54 108 120 81V120H0Z"/>
+          <path fill="#65eafa" d="M27 91Q53 95 98 89L59 97L83 99L47 106L64 100L41 97L56 94Z"/>
+          <g class="glint">${spark(46,27,10)}${spark(98,51,5)}${spark(25,55,4)}</g>`,
+          twinkle + '.veil{animation:veil 7s ease-in-out infinite alternate}@keyframes veil{0%{transform:translate(-12px,-6px)}100%{transform:translate(13px,5px)}}'
+        );
+        const eclipse = avatar('引力视界',['#993b27','#4a1635','#100a25'],
+          grad('fire',['#ff7640','#ffdf86','#fffbe7','#ff7738','#be2c4c']),
+          `<g transform="rotate(-19 60 60)">
+            <circle cx="60" cy="60" r="35" fill="#fe5b27" opacity=".29"/>
+            <circle cx="60" cy="60" r="30" fill="#0d061c" stroke="url(#fire)" stroke-width="6"/>
+            <circle cx="60" cy="60" r="27" fill="none" stroke="#ff9c4a" stroke-width="1.5"/>
+            <g fill="none" stroke="url(#fire)" stroke-linecap="round">
+              <path d="M4 63C25 63 29 55 32 47C43 17 78 17 89 48C92 57 96 60 116 63" stroke-width="3"/>
+              <path d="M4 63Q60 76 116 63Q60 92 4 63Z" fill="url(#fire)"/>
+              <path d="M1 63Q60 59 119 63" stroke-width="5"/>
+              <path d="M9 68Q60 98 111 68M14 57Q24 54 28 45M94 47Q100 57 106 57"/>
+              <path class="ring" d="M3 64Q60 78 117 64" stroke="#fffde0" stroke-width="3" pathLength="110" stroke-dasharray="16 39"/>
+            </g>
+          </g><g class="glint">${spark(29,31,6,'#ffe397')}${spark(92,84,5)}</g>`,
+          twinkle + '.ring{animation:flow 1.9s linear infinite}@keyframes flow{to{stroke-dashoffset:55}}'
+        );
+        const robot = avatar('像素星伴',['#85f5fe','#4587f0','#212778'],
+          grad('shell',['#ffffff','#dff3ff','#90b9f6']) + grad('mask',['#214489','#111640']),
+          `<g class="float">
+            <path fill="#122967" d="M31 110Q32 80 60 80T89 110Q60 126 31 110"/>
+            <path fill="url(#shell)" d="M35 107Q36 82 60 82T85 107Q60 121 35 107"/>
+            <path stroke="#eefbff" stroke-width="4" d="M60 36V22"/>
+            <circle cx="60" cy="21" r="7" fill="#ffbd28" stroke="#fff6bf" stroke-width="2"/>
+            <rect x="12" y="48" width="96" height="29" rx="11" fill="#244398"/>
+            <rect x="15" y="50" width="90" height="22" rx="7" fill="#ffd661"/>
+            <rect x="21" y="31" width="78" height="60" rx="26" fill="#2450a9"/>
+            <rect x="21" y="29" width="78" height="59" rx="25" fill="url(#shell)"/>
+            <rect x="29" y="40" width="62" height="39" rx="18" fill="url(#mask)"/>
+            <path class="eyes" d="M46 55v8M74 55v8" stroke="#66fff4" stroke-width="8" stroke-linecap="round"/>
+            <path d="M55 66q5 6 10 0" stroke="#a2f9ff" stroke-width="3" stroke-linecap="round" fill="none"/>
+            <path d="M37 68h6M77 68h6" stroke="#f794cb" stroke-width="3" stroke-linecap="round"/>
+            ${spark(60,100,8,'#3575da')}
+          </g>${spark(90,24,7)}`,
+          drift + '.eyes{transform-origin:60px 59px;animation:blink 4.6s ease-in-out infinite}@keyframes blink{0%,44%,50%,100%{transform:scaleY(1)}47%{transform:scaleY(.13)}}'
+        );
+        const moon = avatar('月海拾光',['#9c64ca','#61339b','#21184f'],
+          grad('ivory',['#ffffe6','#ffe89d','#ffac56']) + grad('cloud',['#fcd1fb','#a982f9','#7750d4']),
+          `<g class="float">
+            <path fill="url(#ivory)" d="M64 16A39 39 0 1 0 99 70A34 34 0 0 1 64 16"/>
+            <path fill="#ffbd58" opacity=".65" d="M26 46Q20 94 77 88Q22 107 26 46"/>
+            <path fill="#ffdc8a" d="M75 27L80 40L94 42L83 51L86 65L74 58L62 65L65 51L55 41L69 40Z" stroke="#fff7cf" stroke-width="2.4" stroke-linejoin="round"/>
+            ${spark(75,44,9)}
+          </g>
+          <path fill="url(#cloud)" d="M-5 90Q12 70 32 85Q52 80 61 100Q67 84 86 87Q105 66 129 86V122H-5Z"/>
+          <path fill="#5f3cb7" d="M-5 102Q17 84 41 100Q60 98 71 110Q96 84 123 103V125H0Z"/>
+          <g class="glint">${spark(27,29,7)}${spark(99,57,5)}${spark(55,90,6)}</g>`, drift + twinkle
+        );
+        const terminal = avatar('跃动终端',['#0c7875','#08404a','#041526'],
+          grad('edge',['#b4ffeb','#26efb6','#0785ae']),
+          `<g transform="rotate(-6 60 60)">
+            <rect x="18" y="30" width="84" height="68" rx="14" fill="#033244" stroke="#097b83" stroke-width="3"/>
+            <rect x="18" y="26" width="84" height="66" rx="13" fill="#061e30" stroke="url(#edge)" stroke-width="4"/>
+            <path d="M20 46H100" stroke="#209297" stroke-width="2"/>
+            <circle cx="31" cy="37" r="3" fill="#ff777c"/><circle cx="41" cy="37" r="3" fill="#ffd45d"/><circle cx="51" cy="37" r="3" fill="#45fcc8"/>
+            <path d="M38 57L51 68L38 79" stroke="#7cffe3" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+            <rect class="cursor" x="61" y="74" width="21" height="6" rx="2" fill="#fff"/>
+          </g><g class="glint">${spark(90,25,12,'#beffdf')}${spark(26,95,7)}</g>`,
+          twinkle + '.cursor{animation:typing 1.6s ease-in-out infinite}@keyframes typing{0%,35%,100%{opacity:1}55%,80%{opacity:.2}}'
+        );
+        const rocket = avatar('星梦启航',['#f97771','#c53458','#571548'],
+          grad('ship',['#fffcf2','#fff2e2','#ffb99d'])+grad('burn',['#fff','#fff285','#ff8d17']),
+          `<path d="M12 61L38 35M61 110L99 72M74 103L89 88M18 42L34 26" stroke="#fea091" stroke-linecap="round" stroke-width="2" opacity=".7"/>
+          <g class="float"><g transform="rotate(40 60 60)">
+            <path class="flame" d="M47 81Q44 93 60 116Q76 93 73 81Z" fill="url(#burn)"/>
+            <path d="M47 50Q24 63 33 91L51 78M73 50Q96 63 87 91L69 78" fill="#ff8323" stroke="#ffc563" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="45" y="75" width="30" height="11" rx="5" fill="#48234d"/>
+            <path d="M60 8Q29 33 45 78H75Q91 33 60 8Z" fill="url(#ship)"/>
+            <path d="M60 8Q51 15 46 28Q60 25 74 28Q69 15 60 8Z" fill="#ff602b"/>
+            <circle cx="60" cy="48" r="12" fill="#302453" stroke="#ffa657" stroke-width="3"/>
+            <path d="M55 47Q55 43 60 43" fill="none" stroke="#b3eaff" stroke-width="3" stroke-linecap="round"/>
+          </g></g><g class="glint">${spark(35,29,8,'#ffeaa4')}${spark(91,87,6)}</g>`,
+          drift + twinkle + '.flame{transform-origin:60px 81px;animation:fire .55s ease-in-out infinite alternate}@keyframes fire{to{transform:scale(.9,.72)}}'
+        );
+        const code = {
           name: '代码星核',
-          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="60" fill="#0f172a"/><circle cx="60" cy="60" r="46" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="14 8" opacity="0.85"><animateTransform attributeName="transform" type="rotate" from="0 60 60" to="360 60 60" dur="12s" repeatCount="indefinite"/></circle><circle cx="60" cy="60" r="36" fill="none" stroke="#a855f7" stroke-width="1.8" opacity="0.65"><animate attributeName="r" values="34;39;34" dur="2.4s" repeatCount="indefinite"/></circle><g fill="none" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M46 47L32 60l14 13"/><path d="M74 47l14 13-14 13"/><path d="M65 44L55 76" stroke="#38bdf8"/></g></svg>`,
-        },
-      ];
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240">
+            <style>@media(prefers-reduced-motion:no-preference){.spin{transform-origin:60px 60px;animation:orbit 12s linear infinite}.core{transform-origin:60px 60px;animation:breathe 2.4s ease-in-out infinite}@keyframes orbit{to{transform:rotate(360deg)}}@keyframes breathe{50%{transform:scale(1.09)}}}</style>
+            <rect width="120" height="120" rx="60" fill="#0f172a"/>
+            <circle class="spin" cx="60" cy="60" r="46" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="14 8" opacity=".85"/>
+            <circle class="core" cx="60" cy="60" r="36" fill="none" stroke="#a855f7" stroke-width="1.8" opacity=".65"/>
+            <g fill="none" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M46 47L32 60l14 13"/><path d="M74 47l14 13-14 13"/><path d="M65 44L55 76" stroke="#38bdf8"/></g>
+          </svg>`.replace(/>\s+</g, '><')
+        };
+        return [orbit, aurora, code, eclipse, robot, moon, terminal, rocket];
+      }
 
       async function prepareAvatarPayload(file) {
         const MAX_RAW = 20 * 1024 * 1024;
@@ -1701,6 +1830,25 @@
         let activeTab = 'gallery';
         let activeStyle = DICEBEAR_STYLES[0].id;
         let selectedDiceKey = '';
+        let selectionId = 0;
+        let presets;
+        const renderPresets = () => {
+          if (presets) return;
+          presets = animatedAvatars();
+          const grid = wrap.querySelector('.sdt-av-presets');
+          grid.innerHTML = presets.map((p, idx) => `
+            <button type="button" class="sdt-av-preset" data-preset="${idx}" aria-pressed="false">
+              <img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(p.svg)}" alt="" decoding="async">
+              <span>${esc(p.name)}</span>
+            </button>`).join('');
+          grid.addEventListener('click', e => {
+            const btn = e.target.closest('[data-preset]');
+            if (!btn) return;
+            const preset = presets[Number(btn.dataset.preset)];
+            const file = new File([preset.svg], `preset-${btn.dataset.preset}.svg`, { type: 'image/svg+xml' });
+            selectFile(file, `已选动态头像 · ${preset.name}`, btn);
+          });
+        };
         const wrap = document.createElement('div');
         wrap.id = 'sdt-av-overlay';
         wrap.className = 'sdt-av-overlay';
@@ -1714,8 +1862,8 @@
               <div class="sdt-av-stage">
                 <div class="sdt-av-preview" id="sdt-av-live">${av}</div>
                 <div class="sdt-av-tips">
-                  <div class="sdt-av-tip-title">全站统一头像（星梦启航 · 星门 AI · 星锁 · 博客同步）</div>
-                  <div id="sdt-av-status-text">支持 144 款精选矢量头像、动态 SVG 或自定义图片上传</div>
+                  <div class="sdt-av-tip-title">全站统一头像</div>
+                  <div id="sdt-av-status-text" role="status">选择预设、动态头像或上传图片</div>
                 </div>
               </div>
               <div class="sdt-av-tabs" role="tablist">
@@ -1738,20 +1886,13 @@
                 </div>
               </div>
               <div class="sdt-av-panel" data-av-panel="custom" hidden>
-                <div class="sdt-av-drop" id="sdt-av-drop" tabindex="0">
+                <div class="sdt-av-drop" id="sdt-av-drop" tabindex="0" role="button">
                   <input type="file" id="sdt-av-file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" hidden>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                  <span id="sdt-av-drop-text">点击选择 PNG / JPG / WebP / 动态 SVG，或拖到这里</span>
+                  <span id="sdt-av-drop-text">选择或拖入 PNG、JPG、WebP、SVG</span>
                 </div>
-                <div class="sdt-av-presets-label">或选用星梦原创动态 SVG 模板：</div>
-                <div class="sdt-av-presets">
-                  ${SVG_PRESETS.map((p, idx) => `
-                    <button type="button" class="sdt-av-preset" data-preset="${idx}">
-                      <img src="data:image/svg+xml;utf8,${encodeURIComponent(p.svg)}" alt="${esc(p.name)}">
-                      <span>${esc(p.name)}</span>
-                    </button>
-                  `).join('')}
-                </div>
+                <div class="sdt-av-presets-label">星梦原创 · 动态头像</div>
+                <div class="sdt-av-presets" role="group" aria-label="星梦原创动态头像"></div>
               </div>
             </div>
             <div class="sdt-av-foot">
@@ -1767,6 +1908,7 @@
 
         const closeSheet = () => {
           if (previewObjUrl) URL.revokeObjectURL(previewObjUrl);
+          selectionId++;
           wrap.remove();
         };
         const liveEl = wrap.querySelector('#sdt-av-live');
@@ -1779,25 +1921,34 @@
         const diceGrid = wrap.querySelector('#sdt-av-dice-grid');
 
         const sheetStatus = saveStatus(wrap.querySelector('.sdt-av-body'));
-        const selectFile = (file, labelText) => {
+        const markSelection = (preset, diceKey = '') => {
+          selectedDiceKey = diceKey;
+          wrap.querySelectorAll('[data-preset]').forEach(btn => {
+            btn.setAttribute('aria-pressed', String(btn === preset));
+          });
+          diceGrid.querySelectorAll('.sdt-av-dice-item').forEach(el => {
+            el.classList.toggle('is-selected', el.dataset.diceKey === diceKey);
+          });
+        };
+        const selectFile = (file, labelText, preset = null, diceKey = '') => {
           if (!file || confirmBtn.hasAttribute('aria-busy') || resetBtn?.hasAttribute('aria-busy')) return;
           sheetStatus();
+          selectionId++;
+          markSelection(preset, diceKey);
           pendingFile = file;
           if (previewObjUrl) URL.revokeObjectURL(previewObjUrl);
           previewObjUrl = URL.createObjectURL(file);
           liveEl.innerHTML = `<img src="${previewObjUrl}" alt="预览">`;
           const summary = labelText || `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
           if (statusText) statusText.textContent = summary;
-          if (dropText && activeTab === 'custom') dropText.textContent = summary;
+          dropText.textContent = labelText ? '选择或拖入 PNG、JPG、WebP、SVG' : summary;
           confirmBtn.disabled = false;
         };
 
         const selectDiceAvatar = async (styleId, num) => {
           const key = `${styleId}:${num}`;
-          selectedDiceKey = key;
-          diceGrid.querySelectorAll('.sdt-av-dice-item').forEach(el => {
-            el.classList.toggle('is-selected', el.dataset.diceKey === key);
-          });
+          const request = ++selectionId;
+          markSelection(null, key);
           const url = `${DICEBEAR_BASE}/${styleId}/${num}.svg`;
           liveEl.innerHTML = `<img src="${url}" alt="预览">`;
           confirmBtn.disabled = true;
@@ -1806,11 +1957,13 @@
             const resp = await fetch(url, { mode: 'cors' });
             if (!resp.ok) throw new Error('HTTP ' + resp.status);
             const svgText = await resp.text();
+            if (request !== selectionId || !wrap.isConnected) return;
             const blob = new Blob([svgText], { type: 'image/svg+xml' });
             blob.name = `dicebear-${styleId}-${num}.svg`;
             const st = DICEBEAR_STYLES.find(x => x.id === styleId);
-            selectFile(blob, `已选预设：${st ? st.label : styleId} #${num}`);
+            selectFile(blob, `已选预设：${st ? st.label : styleId} #${num}`, null, key);
           } catch (err) {
+            if (request !== selectionId || !wrap.isConnected) return;
             if (statusText) statusText.textContent = '加载该预设失败，请重试或切换其他头像';
           }
         };
@@ -1836,6 +1989,7 @@
         wrap.querySelectorAll('[data-av-tab]').forEach(tabBtn => {
           tabBtn.addEventListener('click', () => {
             activeTab = tabBtn.dataset.avTab;
+            if (activeTab === 'custom') renderPresets();
             wrap.querySelectorAll('[data-av-tab]').forEach(b => {
               const on = b.dataset.avTab === activeTab;
               b.classList.toggle('is-active', on);
@@ -1859,7 +2013,13 @@
         wrap.addEventListener('click', e => { if (e.target === wrap && !wrap.querySelector('[aria-busy="true"]')) closeSheet(); });
         wrap.querySelector('.sdt-av-close').addEventListener('click', closeSheet);
         wrap.querySelector('#sdt-av-cancel').addEventListener('click', closeSheet);
-        dropEl.addEventListener('click', () => fileEl.click());
+        dropEl.addEventListener('click', e => { if (e.target !== fileEl) fileEl.click(); });
+        dropEl.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            fileEl.click();
+          }
+        });
         dropEl.addEventListener('dragover', e => { e.preventDefault(); dropEl.classList.add('is-drag'); });
         dropEl.addEventListener('dragleave', () => dropEl.classList.remove('is-drag'));
         dropEl.addEventListener('drop', e => {
@@ -1871,16 +2031,6 @@
           const f = fileEl.files?.[0];
           if (f) selectFile(f);
         });
-        wrap.querySelectorAll('[data-preset]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const p = SVG_PRESETS[Number(btn.dataset.preset)];
-            if (!p) return;
-            const blob = new Blob([p.svg], { type: 'image/svg+xml' });
-            blob.name = `preset-${btn.dataset.preset}.svg`;
-            selectFile(blob, `已选动态模板：${p.name} (SVG)`);
-          });
-        });
-
         function updateAvatar(button, reset) {
           const controls = [...wrap.querySelectorAll('button, input')].filter(el => el !== button);
           const busy = reset ? (isEn ? 'Resetting…' : '恢复中…') : (isEn ? 'Uploading…' : '上传中…');
