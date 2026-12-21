@@ -118,3 +118,47 @@ test('unknown styles are ignored and existing account links still resolve', asyn
   assert.ok(q('[data-ptab="points"].is-active'));
   assert.equal(w.location.hash, '#sdt=points:tx');
 });
+
+test('thumbnail errors retry only that tile and never select or upload it', async t => {
+  const { w, q, click, uploads } = await page(t, '#sdt=avatar:svg');
+  for (const [tab, tile] of [['svg', '[data-preset="0"]'], ['png', '[data-preset="0"]'], ['gallery', '[data-dice-num="1"]']]) {
+    click('[data-av-tab="' + tab + '"]');
+    const img = q(tile + ' img');
+    const url = img.src;
+    const thumb = img.parentElement;
+    assert.equal(thumb.dataset.state, 'pending');
+    img.dispatchEvent(new w.Event('error'));
+    assert.equal(thumb.dataset.state, 'error');
+    assert.match(q(tile).getAttribute('aria-label'), /重新加载/);
+    click(tile);
+    assert.equal(thumb.dataset.state, 'pending');
+    assert.equal(img.src, url);
+    img.dispatchEvent(new w.Event('load'));
+    assert.equal(thumb.dataset.state, undefined);
+    assert.equal(q(tile).title, '');
+    await settle();
+    assert.equal(q('#sdt-av-confirm').disabled, true);
+  }
+  assert.equal(uploads.length, 0);
+});
+
+test('pending thumbnails do not prevent closing the picker', async t => {
+  const {w, q} = await page(t, '#sdt=avatar:svg', false);
+  assert.ok(q('.sdt-av-thumb[data-state="pending"]'));
+  q('#sdt-av-overlay').dispatchEvent(new w.MouseEvent('click', {bubbles:true}));
+  assert.equal(q('#sdt-av-overlay'), null);
+});
+
+test('an unavailable billing response leaves no pending plans or packages', async t => {
+  const {w, q} = await page(t, '#sdt=profile');
+  const original = w.fetch;
+  w.fetch = (url, opts) => new URL(url).pathname === '/v1/billing/status'
+    ? Promise.resolve(Response.json({}, {status: 503})) : original(url, opts);
+  w.location.hash = '#sdt=points:topup';
+  w.dispatchEvent(new w.HashChangeEvent('hashchange'));
+  await settle();
+  for (const id of ['#sdt-plan-grid', '#sdt-pkg-grid']) {
+    assert.equal(q(id + ' .sdt-loading'), null);
+    assert.match(q(id).textContent, /加载失败/);
+  }
+});

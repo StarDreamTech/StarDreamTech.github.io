@@ -160,9 +160,9 @@ function page({ title, description, canonical, robots, jsonld, body, locked, pro
   ${jsonld?.image?.[0] ? `<meta property="og:image" content="${esc(jsonld.image[0])}">` : ""}
   <link rel="stylesheet" href="/blog/reading-tools.css?v=3">
   <script src="/blog/reading-tools.js?v=4" defer></script>
-  <link rel="stylesheet" href="/css/auth.css?v=23">
+  <link rel="stylesheet" href="/css/auth.css?v=24">
   <script src="/js/analytics.js" defer></script>
-  <script src="/js/auth.js?v=36" defer></script>
+  <script src="/js/auth.js?v=37" defer></script>
   ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ""}
 </head>
 <body>

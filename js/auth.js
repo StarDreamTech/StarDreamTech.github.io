@@ -1645,6 +1645,11 @@
       pendingFile = null;
       markSelection(button, key);
       liveEl.innerHTML = `<img src="${url}" alt="预览">`;
+      liveEl.querySelector('img').addEventListener('error', () => {
+        if (request !== selectionId || !wrap.isConnected) return;
+        liveEl.innerHTML = accountIcon('star');
+        statusText.textContent = '加载失败，请重新选择';
+      }, { once: true });
       if (!u) { statusText.textContent = label; return; }
       confirmBtn.disabled = true;
       statusText.textContent = '正在加载所选头像…';
@@ -1660,6 +1665,40 @@
       }
     };
 
+    // Capture non-bubbling image events before inserting lazy or cached thumbnails.
+    for (const parent of [grid, diceGrid]) {
+      parent.addEventListener('load', e => {
+        if (e.target.matches('.sdt-av-thumb img')) e.target.parentElement.removeAttribute('data-state');
+      }, true);
+      parent.addEventListener('error', e => {
+        const img = e.target;
+        if (!img.matches('.sdt-av-thumb img')) return;
+        const thumb = img.parentElement;
+        thumb.dataset.state = 'error';
+        thumb.insertAdjacentHTML('beforeend', accountIcon('sync'));
+        const btn = thumb.closest('button');
+        btn.title = '头像加载失败，点击重试';
+        btn.dataset.name = btn.getAttribute('aria-label') || '';
+        btn.setAttribute('aria-label', '重新加载 ' + (btn.dataset.name || btn.textContent.trim()));
+      }, true);
+      parent.addEventListener('click', e => {
+        const btn = e.target.closest('button');
+        const thumb = btn?.querySelector('.sdt-av-thumb[data-state="error"]');
+        if (!thumb) return;
+        e.stopImmediatePropagation();
+        if (btn.dataset.name) btn.setAttribute('aria-label', btn.dataset.name);
+        else btn.removeAttribute('aria-label');
+        delete btn.dataset.name;
+        btn.removeAttribute('title');
+        thumb.dataset.state = 'pending';
+        thumb.querySelector('svg')?.remove();
+        const img = thumb.querySelector('img');
+        img.src = img.src;
+      }, true);
+    }
+    const thumbnail = (url, cors = false) =>
+      `<span class="sdt-av-thumb" data-state="pending"><img src="${url}" alt="" ${cors ? 'crossorigin="anonymous"' : ''} loading="lazy" decoding="async"></span>`;
+
     const selectOriginal = idx => {
       const [, name] = ORIGINAL_AVATARS[idx];
       const btn = grid.querySelector(`[data-preset="${idx}"]`);
@@ -1674,7 +1713,7 @@
     const renderPresets = () => {
       grid.innerHTML = ORIGINAL_AVATARS.map(([id, name], idx) => `
         <button type="button" class="sdt-av-preset" data-preset="${idx}" aria-pressed="false">
-          <img src="${DICEBEAR_BASE}/stardream-v1/${id}.${activeTab}" alt="" crossorigin="anonymous" loading="lazy" decoding="async">
+          ${thumbnail(`${DICEBEAR_BASE}/stardream-v1/${id}.${activeTab}`, true)}
           <span>${esc(name)}</span>
         </button>`).join('');
     };
@@ -1694,7 +1733,7 @@
       for (let i = 1; i <= 12; i++) {
         const key = `${styleId}:${i}`;
         const sel = selectedDiceKey === key ? ' is-selected' : '';
-        items.push(`<button type="button" class="sdt-av-dice-item${sel}" data-dice-key="${key}" data-dice-num="${i}" aria-label="选择预设头像 ${i}"><img src="${DICEBEAR_BASE}/${styleId}/${i}.svg" alt="" loading="lazy" decoding="async"></button>`);
+        items.push(`<button type="button" class="sdt-av-dice-item${sel}" data-dice-key="${key}" data-dice-num="${i}" aria-label="选择预设头像 ${i}">${thumbnail(`${DICEBEAR_BASE}/${styleId}/${i}.svg`)}</button>`);
       }
       diceGrid.innerHTML = items.join('');
       diceGrid.querySelectorAll('.sdt-av-dice-item').forEach(btn => {
@@ -1820,6 +1859,10 @@
     } else if (currentUser) {
       openProfileModal(route.tab, route.sub);
     } else if (detachAvatar) dialog.close();
+  }
+
+  function accountLoading(label) {
+    return `<span class="sdt-loading" role="status"><span aria-hidden="true"><i></i><i></i><i></i></span>${esc(label)}</span>`;
   }
 
   function openProfileModal(activeTab = 'profile', activeSubTab = '', avatarRoute = null) {
@@ -1951,11 +1994,11 @@
             <div class="sdt-subpanel is-active" data-subpanel="topup">
               <div class="sdt-billing-notice" id="sdt-billing-notice">首充送 6%，之后单笔满 50 元送 6%。支付页显示基础面额，赠币随充值到账。</div>
               <div style="font-size:12.5px;font-weight:650;color:var(--sdt-ink);margin-top:10px;margin-bottom:8px">支付宝直充星梦币（OPCPay · 1 RMB = 1 星梦币）</div>
-              <div class="sdt-pkg-grid" id="sdt-pkg-grid"><div style="color:var(--sdt-ink2);font-size:12.5px">加载档位中…</div></div>
+              <div class="sdt-pkg-grid" id="sdt-pkg-grid">${accountLoading('正在加载档位')}</div>
             </div>
             <div class="sdt-subpanel" data-subpanel="vip">
               <div style="font-size:12.5px;font-weight:650;color:var(--sdt-ink);margin-bottom:8px">星梦全平台会员（星梦币一键开通，不影响首充福利）</div>
-              <div class="sdt-plan-grid" id="sdt-plan-grid"><div style="color:var(--sdt-ink2);font-size:12.5px">加载会员方案中…</div></div>
+              <div class="sdt-plan-grid" id="sdt-plan-grid">${accountLoading('正在加载会员方案')}</div>
             </div>
             <div class="sdt-subpanel" data-subpanel="cdk">
               <div class="sdt-pwd-box" style="display:flex;flex-direction:column;gap:10px">
@@ -1974,7 +2017,7 @@
                 <button type="button" class="sdt-svc-pill" data-tx-scope="all" aria-pressed="false">全部流水</button>
               </div>
               <div class="sdt-tx-list" id="sdt-tx-list" aria-label="收支记录" role="region" tabindex="0"></div>
-              <div class="sdt-tx-status" role="status"></div>
+              <div class="sdt-tx-status" aria-live="polite"></div>
               <button type="button" class="sdt-tx-more" hidden>加载更多</button>
             </div>
           ` : activeTab === 'inbox' ? `
@@ -1987,12 +2030,12 @@
               </div>
               <button type="button" class="sdt-btn sdt-btn-sm" id="sdt-inbox-readall">全部已读</button>
             </div>
-            <div class="sdt-svc-feed" id="sdt-inbox-list"><div style="color:var(--sdt-ink2);font-size:12.5px">加载服务号消息中…</div></div>
+            <div class="sdt-svc-feed" id="sdt-inbox-list">${accountLoading('正在加载消息')}</div>
           ` : activeTab === 'security' ? `
             <div id="sdt-unbind-captcha-slot"></div>
             <div class="sdt-pwd-box" id="sdt-ident-box">
               <div style="font-size:13.5px;font-weight:600;margin-bottom:10px">${esc(T.oauthSection)}</div>
-              <div class="sdt-ident-list" id="sdt-ident-list"><div style="color:var(--sdt-ink2);font-size:12.5px">加载中…</div></div>
+              <div class="sdt-ident-list" id="sdt-ident-list">${accountLoading('正在加载绑定账号')}</div>
             </div>
             <div class="sdt-pwd-box">
               <div style="font-size:13.5px;font-weight:600;margin-bottom:10px">${esc(u.has_password ? T.pwdSectionChange : T.pwdSectionSet)}</div>
@@ -2163,7 +2206,7 @@
         }
         txMore.hidden = true;
         txEl.setAttribute('aria-busy', 'true');
-        txStatus.textContent = '正在加载…';
+        txStatus.innerHTML = accountLoading(append ? '正在加载更多明细' : '正在加载明细');
         try {
           const page = await api('/v1/points/transactions?' + params);
           if (request !== txRequest || !txEl.isConnected) return;
@@ -2231,7 +2274,7 @@
             : paid ? `盲盒签到 ${p.checkin_range || '0.08~0.30'}` : `每日签到 +${p.checkin_range || '0.01'}`;
           if (p.checked_in_today) chkBtn.insertAdjacentHTML('afterbegin', accountIcon('check'));
           chkBtn.title = paid ? '会员每日盲盒签到，随机拆出星梦币' : '每天签到领 0.01 星梦币；开通 Pro / Max 会员可升级为 0.08~0.50 盲盒签到';
-          if (b && b.topup_packages) {
+          if (b?.topup_packages?.length) {
             const isFirst = b.eligible_for_first_bonus ?? !!b.is_first_topup;
             const notice = document.getElementById('sdt-billing-notice');
             if (notice && b.first_topup_notice) {
@@ -2264,8 +2307,10 @@
                 } finally { btn.disabled = false; }
               });
             });
+          } else {
+            pkgGrid.textContent = b ? '暂无可用档位' : '充值档位加载失败，请稍后重试。';
           }
-          if (b && b.membership_plans) {
+          if (b?.membership_plans?.length) {
             planGrid.innerHTML = b.membership_plans.map(pl => `
               <div class="sdt-pkg-card" style="cursor:default">
                 <div class="sdt-pkg-top"><span style="font-weight:700;font-size:13.5px">${esc(pl.name)}</span><span class="sdt-pkg-price" style="font-size:15px">${pl.price_coins} 币</span></div>
@@ -2292,9 +2337,14 @@
                 } finally { btn.disabled = false; }
               });
             });
+          } else {
+            planGrid.textContent = b ? '暂无可用方案' : '会员方案加载失败，请稍后重试。';
           }
         } catch (err) {
           if (!balEl.isConnected) return;
+          if (pkgGrid.querySelector('.sdt-loading')) pkgGrid.textContent = '充值档位加载失败，请稍后重试。';
+          if (planGrid.querySelector('.sdt-loading')) planGrid.textContent = '会员方案加载失败，请稍后重试。';
+          if (chkBtn.disabled && chkBtn.textContent === '加载中…') chkBtn.textContent = '签到暂不可用';
           balEl.textContent = '余额暂不可用';
           balEl.nextElementSibling.hidden = true;
           showMsg(msgEl, err.message || '余额加载失败', true);
@@ -2388,7 +2438,7 @@
       const listEl = dialog.querySelector('#sdt-inbox-list');
       const filtersEl = dialog.querySelector('#sdt-inbox-filters');
       let curSvc = 'all';
-      let cachedItems = [];
+      let cachedItems = null;
       const SVC_META = {
         vip: {
           name: '星梦会员服务',
@@ -2424,6 +2474,7 @@
         return SVC_META.official;
       }
       function paintInbox() {
+        if (!cachedItems) return;
         const items = cachedItems.filter(n => curSvc === 'all' || classifySvc(n).group === curSvc);
         listEl.innerHTML = items.length ? items.map(n => {
           const svc = classifySvc(n);
@@ -2542,6 +2593,7 @@
 
       const identListEl = dialog.querySelector('#sdt-ident-list');
       api('/v1/me/identities').then(res => {
+        if (!identListEl.isConnected) return;
         const bound = new Set((res.identities || []).map(x => x.provider));
         const rows = [
           { id: 'github', label: 'GitHub', icon: GITHUB_SVG, enabled: oauthProviders.github },
@@ -2621,7 +2673,10 @@
             } catch (err) { showMsg(msgEl, err.message || T.netErr, true); btn.disabled = false; }
           });
         });
-      }).catch(() => dialog.querySelector('#sdt-ident-box')?.remove());
+      }).catch(() => {
+        identListEl.textContent = '绑定账号加载失败，请稍后重试。';
+        identListEl.setAttribute('role', 'alert');
+      });
     }
 
     if (activeTab === 'promo') {

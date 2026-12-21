@@ -539,7 +539,21 @@ dialog.sdt-auth-dialog.is-avatar-only{
 #sdt-av-overlay .sdt-av-tab{padding-inline:2px;white-space:nowrap}
 #sdt-av-overlay .sdt-av-body{overscroll-behavior:contain;scrollbar-width:thin}
 #sdt-av-overlay .sdt-av-preset{scroll-margin-block:50px 6px}
-#sdt-av-overlay .sdt-av-preset img{height:auto}
+.sdt-av-thumb{
+  display:grid;place-items:center;position:relative;overflow:hidden;border-radius:50%;
+  width:100%;aspect-ratio:1;flex:none;
+}
+.sdt-av-thumb[data-state]{background:color-mix(in srgb,var(--sdt-ink2) 14%,transparent)}
+.sdt-av-thumb[data-state] img{visibility:hidden}
+.sdt-av-thumb .sdt-icon{position:absolute;width:44%;height:44%;color:var(--sdt-accent)}
+@media(prefers-reduced-motion:no-preference){
+  .sdt-av-thumb[data-state="pending"]::after{
+    content:"";position:absolute;inset:0;transform:translateX(-100%);
+    background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--sdt-accent) 18%,transparent),transparent);
+    animation:sdt-thumb-glint 1.65s ease-in-out .18s infinite;
+  }
+}
+@keyframes sdt-thumb-glint{to{transform:translateX(100%)}}
 #sdt-av-overlay .sdt-av-stage{flex:none}
 @media(max-width:360px){
   #sdt-av-overlay .sdt-av-presets{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -582,7 +596,8 @@ dialog.sdt-auth-dialog.is-avatar-only{
   font:500 11px/1.2 var(--sans);cursor:pointer;transition:border-color .18s,background .18s,transform .18s;
 }
 .sdt-av-preset:hover{border-color:var(--sdt-hover-border);background:var(--sdt-hover-bg);color:var(--sdt-ink);transform:translateY(-1px)}
-.sdt-av-preset img{width:clamp(40px,12vw,58px);aspect-ratio:1;border-radius:50%;display:block;box-shadow:0 3px 8px #1010391c}
+.sdt-av-preset .sdt-av-thumb{width:clamp(40px,12vw,58px);box-shadow:0 3px 8px #1010391c}
+.sdt-av-preset img{width:100%;height:100%;object-fit:cover;display:block}
 .sdt-av-preset[aria-pressed="true"]{border-color:var(--sdt-accent);background:var(--sdt-hover-bg);color:var(--sdt-ink);box-shadow:inset 0 0 0 1px var(--sdt-accent)}
 .sdt-av-preset[aria-pressed="true"]::after{content:"";position:absolute;top:7px;right:8px;width:5px;height:9px;border:solid var(--sdt-accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .sdt-av-preset:focus-visible,.sdt-av-drop:focus-visible{outline:2px solid var(--sdt-accent);outline-offset:2px}
@@ -910,7 +925,16 @@ dialog.sdt-auth-dialog.is-avatar-only{
 .sdt-wallet-actions .sdt-btn.sdt-polling{color:#e3e7ff;border-color:#ffffff65}
 .sdt-spin{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sdt-spin .7s linear infinite;vertical-align:-2px}
 @keyframes sdt-spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.sdt-spin{animation-duration:2s}}
+@media (prefers-reduced-motion:reduce){.sdt-spin{animation:none}}
+.sdt-loading{display:inline-flex;align-items:center;gap:8px;color:var(--sdt-ink2);font-size:12.5px;grid-column:1/-1}
+.sdt-loading>span{display:inline-flex;gap:3px;color:var(--sdt-accent)}
+.sdt-loading i{width:4px;height:4px;border-radius:50%;background:currentColor}
+@media(prefers-reduced-motion:no-preference){
+  .sdt-loading i{animation:sdt-dot 1.05s ease-in-out infinite}
+  .sdt-loading i:nth-child(2){animation-delay:.13s}
+  .sdt-loading i:nth-child(3){animation-delay:.26s}
+}
+@keyframes sdt-dot{0%,62%,100%{opacity:.45;transform:scale(.85)}31%{opacity:1;transform:scale(1.15)}}
 
 .sdt-main .sdt-privacy{
  display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;

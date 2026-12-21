@@ -14,6 +14,8 @@
 
 ## 头像选择与分享
 
+- `js/auth.js` 与 `css/auth.css` 在 SVG、PNG 和预设库中使用等宽高的 `.sdt-av-thumb`。图片保留懒加载，读取时占位，成功后移除高光，失败时按钮变为单图重试。重试只重新加载当前图，不触发选择或上传。图片状态独立于保存按钮的 `aria-busy`，等待图片时仍可关闭弹窗。回归用例见 `scripts/avatar-picker.test.cjs`。 [2026-12-22 | Codex | GPT-6]
+
 - `js/auth.js` 的 `openAvatarModal` 按需从 `/imgs/avatars/stardream-v1/` 加载 24 对动态 SVG 和 256px 透明 PNG。动态效果遵循系统减少动效设置。同一图案切换动静格式可继续预览，点击确认才向 `/v1/me/avatar` 提交选中的文件。48 个文件均通过 Go 的 `ProcessAvatarMedia` 校验。 [2026-12-21 | Codex | GPT-6]
 - 主站及博客的 `#sdt=avatar:svg`、`#sdt=avatar:png`、`#sdt=avatar:gallery` 可直达对应标签，预设库还可追加风格，如 `#sdt=avatar:gallery:pixel-art`。复制分类链接只带公开路径和分类。未登录可预览，登录后返回对应分类。关闭选择器回到基本资料，访客关闭时清除头像片段。 [2026-12-21 | Codex | GPT-6]
 - 图库按版本目录缓存。新版本先用 `python3 scripts/publish-avatar-set.py stardream-v1`（参数替换为新版本）校验并发布配对图片，已存在的目录只校验不覆盖。核对跨站访问及响应类型后按仓库规则检查并发布共享账号资源。 [2026-12-21 | Codex | GPT-6]
