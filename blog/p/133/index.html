@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=family1">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>网页每天都在变，软件真的更新了吗？用星哨 StarWatch 监控版本号 · 星梦技术博客</title>
+  <meta name="description" content="星哨 StarWatch 支持网页内容监控和接口探活。用一个下载页的四次采集，演示如何用 CSS 选择器只看版本号、设置定时计划，以及从运行日志辨别内容变化和提取异常。">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/133/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="网页每天都在变，软件真的更新了吗？用星哨 StarWatch 监控版本号 · 星梦技术博客">
+  <meta property="og:description" content="星哨 StarWatch 支持网页内容监控和接口探活。用一个下载页的四次采集，演示如何用 CSS 选择器只看版本号、设置定时计划，以及从运行日志辨别内容变化和提取异常。">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/133/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="https://stardreamfly.com/nav/blog.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/blog/product-article.css?v=1">
+  <meta property="og:image" content="https://stardreamfly.com/blog/media/products/starwatch-cover.webp">
+  <link rel="stylesheet" href="/blog/reading-tools.css?v=3">
+  <script src="/blog/reading-tools.js?v=4" defer></script>
+  <link rel="stylesheet" href="/css/auth.css?v=23">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=36" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"网页每天都在变，软件真的更新了吗？用星哨 StarWatch 监控版本号","description":"星哨 StarWatch 支持网页内容监控和接口探活。用一个下载页的四次采集，演示如何用 CSS 选择器只看版本号、设置定时计划，以及从运行日志辨别内容变化和提取异常。","datePublished":"2026-12-21T14:57:30.226399536Z","dateModified":"2026-12-21T14:57:30.226399536Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/133/"},"url":"https://stardreamfly.com/blog/p/133/","image":["https://stardreamfly.com/blog/media/products/starwatch-cover.webp"],"about":[{"@type":"Thing","name":"星哨 StarWatch"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="watch" href="https://watch.stardreamfly.com/">星哨监控</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>网页每天都在变，软件真的更新了吗？用星哨 StarWatch 监控版本号</h1>
+      <div class="article-meta">
+        <a class="product-tag" href="/blog/?product=starwatch"><img src="/blog/marks/starwatch.svg" width="21" height="21" alt="">星哨</a>
+        <span>发布于 2026-12-21</span>
+        <span>阅读 0</span>
+
+
+      </div>
+      <div class="md"><p>下载页底部写着“页面生成于 09:00”。十分钟后，这行字变成了 09:10。旁边的下载量加了 7，顶部轮播图也换了一张。你等的那个版本呢？还是 v2.4.0。</p><p><strong>星哨 StarWatch 是星梦科技的定时监控工具，支持网页内容监控和接口探活，也可以自己部署。</strong> 对这个下载页，我们只让它看一处内容，也就是「最新稳定版」后面的版本号。</p><h2>四次采集，哪一次值得点开？</h2><p>下面是一组演示数据。为了看清差别，我们故意让页面在最后一次改了排版。</p><p><img src="https://stardreamfly.com/blog/media/products/starwatch-example.webp" alt="版本监控示例。09:00 首次记录 v2.4.0，09:10 版本未变，09:20 更新为 v2.5.0，09:30 页面返回 200 但没有提取到版本号。" loading="lazy" decoding="async"></p><p>09:00 的记录给了我们一个起点。09:10，下载量变了，提取到的版本号依旧是 v2.4.0。到 09:20，版本号变成 v2.5.0。等更新的人，这时候就可以去读发行说明了。</p><p><strong>09:30 那一行也值得打开。</strong> 这次服务器照常返回 HTTP 200，可原来放版本号的元素被移走了。我们不知道当前版本是什么。把这一行记成“没更新”，就会让人以为监控还在正常工作。</p><p>星哨会把空提取记为「内容为空」，并保留上一次成功的快照。查看任务列表时，绿色代表正常，蓝色表示内容变化，红色表示异常。点进运行日志，可以核对时间、HTTP 状态、耗时和提取结果。</p><h2>怎样只监控网页上的一个字段？</h2><p>拿一个你自己维护的下载页来试。假设页面返回的 HTML 里，稳定版本写在 <code>&lt;span id=&quot;stable-version&quot;&gt;v2.4.0&lt;/span&gt;</code> 里，下面还有一个测试版本。</p><p>打开<a href="https://watch.stardreamfly.com/" target="_blank" rel="noopener">星哨监控</a>，新建内容监控。先在「确认请求」里填入页面地址，试跑一次。<strong>先读返回的正文。</strong> 如果里面根本没有版本号，浏览器打开页面后能看见它，也不足以说明这次请求已经拿到了它。</p><p>到了「提取字段」，给字段起名叫「稳定版」，选择 CSS 提取，填入 <code>#stable-version</code>。预览里应该只剩下 v2.4.0。要是连测试版也出现在结果里，就先缩小选择范围。这个选择器只适用于上面的示例，换一个页面，要按它实际返回的结构来选。</p><p>如果你维护的服务已经提供 JSON，例如 <code>{&quot;release&quot;:{&quot;stable&quot;:&quot;v2.4.0&quot;}}</code>，也可以直接对这个接口使用 JSONPath 表达式 <code>$.release.stable</code>。以后设计师换掉网页的布局，只要接口里的字段还在，就不用重新找元素。</p><h2>每天上午九点和每隔二十四小时，怎么选？</h2><p>想在工作日早会前看一次，就选择每周，勾选周一到周五，设好当地时间。保存前看一眼接下来三次运行时间，跨周末的安排尤其容易在这里发现问题。</p><p>如果只关心两次运行之间相隔多久，选固定间隔。比如下午三点开始，每隔 24 小时运行一次。希望当场留下第一条记录，可以在启用定时运行时勾选「创建后立即采集一次」。这会重新发起一次正式请求，原先的计划照常执行。</p><h2>接口探活能代替内容监控吗？</h2><p>要回答“我的服务现在能正常响应吗”，可以用接口探活检查预期状态。要回答“稳定版到底发到了哪一版”，就得把字段提取出来，看前后记录。两个问题可以同时存在。</p><p>回到 09:30 的那次异常。先打开日志，看返回的是原来的下载页、一个维护提示，还是改了布局的新页面。确认版本号搬到哪里，再调整规则。等下次提取成功，你才又有了一条能放心比较的记录。</p><p>想看看其他场景，可以读<a href="https://stardreamfly.com/guides/web-monitoring" target="_blank" rel="noopener">网页局部变化监控指南</a>。需要自己部署时，<a href="https://tech.stardreamfly.com/projects/starwatch/" target="_blank" rel="noopener">星哨项目页</a>提供了源码和运行方式。</p><h2>延伸阅读</h2><ul><li><a href="https://stardreamfly.com/blog/p/127/" target="_blank" rel="noopener">项目结束，收藏夹能删吗？用星梦启航整理跨设备书签</a></li><li><a href="https://stardreamfly.com/blog/p/128/" target="_blank" rel="noopener">接口返回 429，为什么还能读到 JSON？用 LearnSpider 做一次 HTTP 实验</a></li></ul></div>
+      <aside class="sdt-ai-cta" aria-label="星门 StarGate AI 服务推荐">
+        <div class="sdt-ai-cta-body">
+          <div class="sdt-ai-cta-kicker">✦ 星门 StarGate · 低价不掺水</div>
+          <p class="sdt-ai-cta-title">实战需要调用 GPT-5.4 / Claude / Gemini？</p>
+          <p class="sdt-ai-cta-desc">OpenAI 0.06× 起 · Gemini 0.22× · Claude 0.25× · AI 生图 ¥0.05/张，1 元起用、不降智，主站星梦币通用。</p>
+        </div>
+        <div class="sdt-ai-cta-actions">
+          <a class="sdt-ai-cta-btn" href="https://ai.stardreamfly.com/" target="_blank" rel="noopener noreferrer">立即体验星门 AI →</a>
+          <a class="sdt-ai-cta-sub" href="https://qm.qq.com/q/GOSyPjy4CW" target="_blank" rel="noopener noreferrer">加入交流群</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=family1"></script>
+
+</body>
+</html>

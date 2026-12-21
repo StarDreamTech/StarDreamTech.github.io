@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=family1">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>菜单一点就消失，怎么截下来？用星镜 Starshot 做一张能复现问题的截图 · 星梦技术博客</title>
+  <meta name="description" content="星镜 Starshot 把延时截图、序号标注和本地敏感信息识别放进一次问题反馈。用同一张导出失败的示意图演示怎样保留关键操作、遮住账号，再把可复现的步骤发给同事。">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/131/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="菜单一点就消失，怎么截下来？用星镜 Starshot 做一张能复现问题的截图 · 星梦技术博客">
+  <meta property="og:description" content="星镜 Starshot 把延时截图、序号标注和本地敏感信息识别放进一次问题反馈。用同一张导出失败的示意图演示怎样保留关键操作、遮住账号，再把可复现的步骤发给同事。">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/131/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="https://stardreamfly.com/nav/blog.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/blog/product-article.css?v=1">
+  <meta property="og:image" content="https://stardreamfly.com/blog/media/products/starshot-cover.webp">
+  <link rel="stylesheet" href="/blog/reading-tools.css?v=3">
+  <script src="/blog/reading-tools.js?v=4" defer></script>
+  <link rel="stylesheet" href="/css/auth.css?v=23">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=36" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"菜单一点就消失，怎么截下来？用星镜 Starshot 做一张能复现问题的截图","description":"星镜 Starshot 把延时截图、序号标注和本地敏感信息识别放进一次问题反馈。用同一张导出失败的示意图演示怎样保留关键操作、遮住账号，再把可复现的步骤发给同事。","datePublished":"2026-12-21T14:57:29.285046012Z","dateModified":"2026-12-21T14:57:29.285046012Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/131/"},"url":"https://stardreamfly.com/blog/p/131/","image":["https://stardreamfly.com/blog/media/products/starshot-cover.webp"],"about":[{"@type":"Thing","name":"星镜 Starshot"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="watch" href="https://watch.stardreamfly.com/">星哨监控</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>菜单一点就消失，怎么截下来？用星镜 Starshot 做一张能复现问题的截图</h1>
+      <div class="article-meta">
+        <a class="product-tag" href="/blog/?product=starshot"><img src="/blog/marks/starshot.png" width="21" height="21" alt="">星镜</a>
+        <span>发布于 2026-12-21</span>
+        <span>阅读 0</span>
+
+
+      </div>
+      <div class="md"><p>“导出坏了。”同事发来一张截图，画面里只有红色的“导出失败”。你得接着问，导出的是哪种文件？之前选了几倍？点的是保存还是复制？</p><p>假设需要重现的问题是，选择 PNG 和 2× 后点保存，页面提示图片尺寸超限。我们用一个虚构的导出窗口，看看同一条错误怎样截才有用。</p><p><img src="https://stardreamfly.com/blog/media/products/starshot-example.webp" alt="示意图对照。左图只截到错误提示。右图遮盖账号，保留 PNG、2×、保存按钮和「图片尺寸超限」，用序号指出操作顺序。" loading="lazy" decoding="async"></p><p><a href="https://tech.stardreamfly.com/projects/starshot/" target="_blank" rel="noopener">星镜 Starshot</a> 是星梦科技的桌面截图和标注工具。它支持延时截图、贴图和长截图，还可以在本机识别一部分敏感信息。这个例子只用其中几个动作。</p><h2>按下截图键，菜单就收起来了怎么办？</h2><p>先把要截的窗口摆好，在桌面版星镜里选 5 秒延时，再回到原窗口展开菜单，把指针移到想展示的选项附近。等倒计时结束，框选包含菜单和所属窗口的区域。操作路径更长时，可以改选 10 秒。</p><p>如果报错后菜单会自动合上，就分两张截。第一张留住菜单里的选项，第二张拍下点保存后的结果。别把两个从来没同时出现过的状态拼在一起，让接手的人猜界面发生了什么。</p><h2>哪些地方需要画圈？</h2><p>先把图片缩到聊天窗口里看。如果看不清选中的倍数，先裁掉窗口两侧没用的空白。然后在选区下方的工具里选择序号，给「PNG」「2×」「保存」依次标上 1、2、3。错误原文留在画面里，箭头落在旁边，给文字留出位置。</p><p>再给图片配一句能直接复制的话。比如“同一张图片，选择 PNG，1× 能保存，2× 提示图片尺寸超限”。这句话说明了两次操作唯一改变的设置。读者可以直接照着做一次对照。</p><h2>头像旁边的邮箱怎么办？</h2><p>在星镜里主动运行本地敏感信息识别，检查勾选的范围，再用实心遮盖处理。用户名、未公开的项目名和窗口标题也逐个扫一遍，这些文字可能只有你知道需要遮住。</p><p>导出后重新打开文件，放大检查遮盖边缘，确认没有留下半个邮箱。再读一遍错误信息，看看打码有没有把最关键的数字挡住。需要反复对照修复前后的界面，可以把处理好的截图贴在桌面一角。</p><h2>浏览器里能先试试吗？</h2><p>可以。<a href="https://tech.stardreamfly.com/projects/starshot/" target="_blank" rel="noopener">星镜项目页</a>说明了浏览器体验和桌面版的区别。想试标注，可以导入已有图片。要捕捉其他应用的菜单或把截图置顶在桌面，使用原生桌面版。</p><p>下次发问题前，把图给一个没见过这个页面的人看。对方能说出第一步选什么、最后出现了哪句话，这张图就已经省下了一轮来回确认。更多例子见<a href="https://stardreamfly.com/guides/screenshots" target="_blank" rel="noopener">截图标注指南</a>。</p><h2>延伸阅读</h2><ul><li><a href="https://stardreamfly.com/blog/p/132/" target="_blank" rel="noopener">刚才复制的第一段文字去哪了？用星笺 Starclip 找回剪贴板历史</a></li><li><a href="https://stardreamfly.com/blog/p/130/" target="_blank" rel="noopener">换电脑前，怎么确认 AI 对话和附件都在？星匣 StarVault 归档指南</a></li></ul></div>
+      <aside class="sdt-ai-cta" aria-label="星门 StarGate AI 服务推荐">
+        <div class="sdt-ai-cta-body">
+          <div class="sdt-ai-cta-kicker">✦ 星门 StarGate · 低价不掺水</div>
+          <p class="sdt-ai-cta-title">实战需要调用 GPT-5.4 / Claude / Gemini？</p>
+          <p class="sdt-ai-cta-desc">OpenAI 0.06× 起 · Gemini 0.22× · Claude 0.25× · AI 生图 ¥0.05/张，1 元起用、不降智，主站星梦币通用。</p>
+        </div>
+        <div class="sdt-ai-cta-actions">
+          <a class="sdt-ai-cta-btn" href="https://ai.stardreamfly.com/" target="_blank" rel="noopener noreferrer">立即体验星门 AI →</a>
+          <a class="sdt-ai-cta-sub" href="https://qm.qq.com/q/GOSyPjy4CW" target="_blank" rel="noopener noreferrer">加入交流群</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=family1"></script>
+
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=family1">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>注册页的验证码打了勾，就能创建账号了吗？星锁 StarLock Cloud 接入图解 · 星梦技术博客</title>
+  <meta name="description" content="星锁 StarLock Cloud 为网站提供人机验证。用注册表单看懂托管验证码、业务绑定和服务端复核，弄清前端显示成功后，一次性凭证如何随请求交给后端。">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/134/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="注册页的验证码打了勾，就能创建账号了吗？星锁 StarLock Cloud 接入图解 · 星梦技术博客">
+  <meta property="og:description" content="星锁 StarLock Cloud 为网站提供人机验证。用注册表单看懂托管验证码、业务绑定和服务端复核，弄清前端显示成功后，一次性凭证如何随请求交给后端。">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/134/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="https://stardreamfly.com/nav/blog.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/blog/product-article.css?v=1">
+  <meta property="og:image" content="https://stardreamfly.com/blog/media/products/starlock-cover.webp">
+  <link rel="stylesheet" href="/blog/reading-tools.css?v=3">
+  <script src="/blog/reading-tools.js?v=4" defer></script>
+  <link rel="stylesheet" href="/css/auth.css?v=23">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=36" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"注册页的验证码打了勾，就能创建账号了吗？星锁 StarLock Cloud 接入图解","description":"星锁 StarLock Cloud 为网站提供人机验证。用注册表单看懂托管验证码、业务绑定和服务端复核，弄清前端显示成功后，一次性凭证如何随请求交给后端。","datePublished":"2026-12-21T14:57:30.445018773Z","dateModified":"2026-12-21T14:57:30.445018773Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/134/"},"url":"https://stardreamfly.com/blog/p/134/","image":["https://stardreamfly.com/blog/media/products/starlock-cover.webp"],"about":[{"@type":"Thing","name":"星锁 StarLock"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="watch" href="https://watch.stardreamfly.com/">星哨监控</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>注册页的验证码打了勾，就能创建账号了吗？星锁 StarLock Cloud 接入图解</h1>
+      <div class="article-meta">
+        <a class="product-tag" href="/blog/?product=starlock"><img src="/blog/marks/starlock.svg" width="21" height="21" alt="">星锁</a>
+        <span>发布于 2026-12-21</span>
+        <span>阅读 0</span>
+
+
+      </div>
+      <div class="md"><p>想象一下，你刚填完一张注册表，选对了三块形状相同的积木。页面亮起绿勾，你按下「注册」。这时，网站该凭什么决定要不要往数据库里写入一个新账号？</p><p><strong>星锁 StarLock Cloud 是星梦科技的人机验证服务。</strong> 它负责出题、判定和签发一次性凭证。用户在浏览器里看到的绿勾，表示前端拿到了凭证。网站后端要把凭证交给星锁复核，再结合自己的注册规则决定是否创建账号。</p><p>这两次“成功”发生在不同的地方。把表单画出来，就能看清中间隔着哪一步。</p><p><img src="https://stardreamfly.com/blog/media/products/starlock-example.webp" alt="星锁托管验证流程示意图。浏览器把表单和一次性凭证交给网站后端，后端向星锁复核，收到成功结果后继续检查注册条件。" loading="lazy" decoding="async"></p><h2>普通表单怎么接入托管验证码？</h2><p>假设你在做一款邀请制应用。注册页上有昵称、邮箱、邀请码，再加一个验证码。可以先用星锁的托管模式，把人机验证接到现有的注册接口里。</p><p><strong>先在<a href="https://lock.stardreamfly.com/console" target="_blank" rel="noopener">星锁控制台</a>建站点。</strong> 勾选要用的题型，并在「托管题型」中选择同一项。公开的 <code>site_key</code> 用于标识站点。用于服务端复核的 <code>site_secret</code> 只保存在后端。</p><p><strong>再把组件接到表单上。</strong> 网页加载 <code>pro.js</code>，调用 <code>StarLockPro.render</code>，把 <code>challengeType</code> 设成控制台里选好的题型。成功回调里有一个 <code>result.token</code>。用户按下注册按钮时，把它和表单一起交给你的网站。</p><p><strong>最后在注册接口里复核。</strong> 后端调用 <code>/v1/hosted/siteverify</code>。只有返回的 <code>success</code> 为真，才继续处理注册。即便复核成功，邀请码是否有效、邮箱是否已经注册，仍由你的应用判断。</p><p>这里有个容易漏掉的交互细节。用户填错了邀请码，后端又已经核销了凭证。等他改完再提交，页面得让他拿到一张新凭证。至于刚填好的昵称和邮箱，完全可以替他留着。</p><h2>什么时候需要把验证绑到一次操作？</h2><p>如果同一页既能登录，又能修改重要资料，你可能希望这次验证只对刚才发起的那一次操作有效。这时可以用<strong>业务绑定模式</strong>。</p><p>后端先为当前操作创建验证会话，记下动作 <code>action</code> 和业务标识 <code>context_id</code>，再把会话票据交给网页组件。完成后，后端带上原先保存的动作和标识调用 <code>/v1/siteverify</code>。这样，验证结果就能和这次具体业务对应起来。</p><p>两种模式的接口和参数有区别。<a href="https://lock.stardreamfly.com/guide" target="_blank" rel="noopener">星锁接入指南</a>把网页、Python 和 Go 示例放在了一起。按选定的模式从头走一遍，尤其留意最后调用的是哪个复核接口。</p><h2>用户一定要做图形题吗？</h2><p>这取决于站点配置。星锁提供智能分流，也有可以直接体验的交互题。比如<a href="https://lock.stardreamfly.com/playground?type=triple_match" target="_blank" rel="noopener">图形三连</a>，用户要从六个图形里找出相同的三个，连续完成两轮。另一种题会让一只<a href="https://stardreamfly.com/blog/p/126/" target="_blank" rel="noopener">藏在彩屑里的猫</a>跑起来，运动时才容易看清轮廓。</p><p>挑题时，拿自己的注册页在手机上走一遍。试试换题、切换语音，再看看键盘收起后，提交按钮还在不在视野里。单独在<a href="https://lock.stardreamfly.com/playground" target="_blank" rel="noopener">体验页</a>上做对一道题，感受不到这些细节。</p><p>准备上线前，我会再填一遍那个故意写错的邀请码。修正后能顺利提交，原来的输入还在，后台也只多出一个账号。这才是用户想看到的那次成功。</p><h2>延伸阅读</h2><ul><li><a href="https://stardreamfly.com/blog/p/133/" target="_blank" rel="noopener">网页每天都在变，软件真的更新了吗？用星哨 StarWatch 监控版本号</a></li><li><a href="https://stardreamfly.com/blog/p/128/" target="_blank" rel="noopener">接口返回 429，为什么还能读到 JSON？用 LearnSpider 做一次 HTTP 实验</a></li></ul></div>
+      <aside class="sdt-ai-cta" aria-label="星门 StarGate AI 服务推荐">
+        <div class="sdt-ai-cta-body">
+          <div class="sdt-ai-cta-kicker">✦ 星门 StarGate · 低价不掺水</div>
+          <p class="sdt-ai-cta-title">实战需要调用 GPT-5.4 / Claude / Gemini？</p>
+          <p class="sdt-ai-cta-desc">OpenAI 0.06× 起 · Gemini 0.22× · Claude 0.25× · AI 生图 ¥0.05/张，1 元起用、不降智，主站星梦币通用。</p>
+        </div>
+        <div class="sdt-ai-cta-actions">
+          <a class="sdt-ai-cta-btn" href="https://ai.stardreamfly.com/" target="_blank" rel="noopener noreferrer">立即体验星门 AI →</a>
+          <a class="sdt-ai-cta-sub" href="https://qm.qq.com/q/GOSyPjy4CW" target="_blank" rel="noopener noreferrer">加入交流群</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=family1"></script>
+
+</body>
+</html>

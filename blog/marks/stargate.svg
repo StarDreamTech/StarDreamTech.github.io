@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>StarGate</title>
+  <path d="M5 20V11a7 7 0 0 1 14 0v9"/>
+  <path d="M3 20h18"/>
+  <path fill="#6366f1" stroke="none" d="M12 7.4l1.15 2.55 2.55 1.15-2.55 1.15-1.15 2.55-1.15-2.55-2.55-1.15 2.55-1.15z"/>
+</svg>

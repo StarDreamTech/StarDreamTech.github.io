@@ -1,0 +1,60 @@
+// The page and static article builder share one product vocabulary.
+export const products = [
+  ["starlock", "星锁", "StarLock", "svg"],
+  ["starwatch", "星哨", "StarWatch", "svg"],
+  ["starclip", "星笺", "Starclip", "png"],
+  ["starshot", "星镜", "Starshot", "png"],
+  ["starvault", "星匣", "StarVault", "png"],
+  ["stargate", "星门", "StarGate", "svg"],
+  ["learnspider", "爬虫百战成神", "LearnSpider", "svg"],
+  ["stardream-start", "星梦启航", "StarDream Start", "svg"],
+].map(([id, name, en, ext]) => ({ id, name, en, logo: "/blog/marks/" + id + "." + ext }));
+
+// Historical articles and titles which don't mention their product explicitly.
+const tags = new Map([
+  [126, ["starlock"]],
+  [127, ["stardream-start"]],
+  [128, ["learnspider"]],
+  [129, ["stargate"]],
+  [130, ["starvault"]],
+  [131, ["starshot"]],
+  [132, ["starclip"]],
+  [133, ["starwatch"]],
+  [134, ["starlock"]],
+]);
+
+export function tagsFor(post) {
+  const assigned = tags.get(Number(post.id));
+  if (assigned) return products.filter((p) => assigned.includes(p.id));
+  const title = (post.title || "").toLowerCase();
+  return products.filter((p) => title.includes(p.name) || title.includes(p.en.toLowerCase()));
+}
+
+export function productUrl(p) {
+  return "/blog/?product=" + encodeURIComponent(p.id);
+}
+
+export const pageSize = 12;
+export function selectPosts(posts, state) {
+  const terms = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = posts.filter((p) => {
+    const tags = tagsFor(p);
+    if (state.product && !tags.some((t) => t.id === state.product)) return false;
+    if (state.publicOnly && p.privacy !== "public" && p.privacy !== "公开") return false;
+    const text = [p.title, p.summary, ...tags.flatMap((t) => [t.name, t.en])]
+      .join(" ")
+      .toLowerCase();
+    return terms.every((term) => text.includes(term));
+  });
+  if (state.sort === "views") matches.sort((a, b) => b.visit_count - a.visit_count);
+  if (state.sort === "oldest")
+    matches.sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
+  const pages = Math.max(1, Math.ceil(matches.length / pageSize));
+  const page = Math.min(Math.max(1, Math.floor(Number(state.page)) || 1), pages);
+  return {
+    total: matches.length,
+    pages,
+    page,
+    rows: matches.slice((page - 1) * pageSize, page * pageSize),
+  };
+}

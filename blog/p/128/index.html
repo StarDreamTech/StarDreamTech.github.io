@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=family1">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>接口返回 429，为什么还能读到 JSON？用 LearnSpider 做一次 HTTP 实验 · 星梦技术博客</title>
+  <meta name="description" content="用爬虫百战成神 LearnSpider 的公开 HTTP 调试工具，分别请求 200 和 429。对照真实响应，分清请求有没有送达、服务器返回什么状态，以及应用该怎样向用户说明结果。">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/128/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="接口返回 429，为什么还能读到 JSON？用 LearnSpider 做一次 HTTP 实验 · 星梦技术博客">
+  <meta property="og:description" content="用爬虫百战成神 LearnSpider 的公开 HTTP 调试工具，分别请求 200 和 429。对照真实响应，分清请求有没有送达、服务器返回什么状态，以及应用该怎样向用户说明结果。">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/128/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="https://stardreamfly.com/nav/blog.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/blog/product-article.css?v=1">
+  <meta property="og:image" content="https://stardreamfly.com/blog/media/products/learnspider-cover.webp">
+  <link rel="stylesheet" href="/blog/reading-tools.css?v=3">
+  <script src="/blog/reading-tools.js?v=4" defer></script>
+  <link rel="stylesheet" href="/css/auth.css?v=23">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=36" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"接口返回 429，为什么还能读到 JSON？用 LearnSpider 做一次 HTTP 实验","description":"用爬虫百战成神 LearnSpider 的公开 HTTP 调试工具，分别请求 200 和 429。对照真实响应，分清请求有没有送达、服务器返回什么状态，以及应用该怎样向用户说明结果。","datePublished":"2026-12-21T14:57:28.487453702Z","dateModified":"2026-12-21T14:57:28.487453702Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/128/"},"url":"https://stardreamfly.com/blog/p/128/","image":["https://stardreamfly.com/blog/media/products/learnspider-cover.webp"],"about":[{"@type":"Thing","name":"爬虫百战成神 LearnSpider"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="watch" href="https://watch.stardreamfly.com/">星哨监控</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>接口返回 429，为什么还能读到 JSON？用 LearnSpider 做一次 HTTP 实验</h1>
+      <div class="article-meta">
+        <a class="product-tag" href="/blog/?product=learnspider"><img src="/blog/marks/learnspider.svg" width="21" height="21" alt="">爬虫百战成神</a>
+        <span>发布于 2026-12-21</span>
+        <span>阅读 0</span>
+
+
+      </div>
+      <div class="md"><p>给页面加一个「刷新」按钮。请求发出去了，页面也读到一段完整的 JSON，于是弹出“刷新成功”。你打开调试记录，HTTP 状态却是 429。</p><p>这两件事完全可以同时发生。<strong>HTTP 状态码描述服务器怎样处理请求，响应正文可以用来解释发生了什么。</strong> 就算正文是语法正确的 JSON，这次刷新也可能失败。</p><p><a href="https://learnspider.stardreamfly.com/" target="_blank" rel="noopener">爬虫百战成神 LearnSpider</a> 是星梦科技的在线练习平台，提供课程和公开 HTTP 调试工具。做下面的实验只需要一个浏览器。工具允许我们直接指定返回的状态码，点一次就能看到 429。</p><h2>同一个接口，改一个数字</h2><p>先打开<a href="https://learnspider.stardreamfly.com/play/tools/status/200" target="_blank" rel="noopener">返回 200 的示例</a>，在页面上找到 <code>status</code> 和 <code>status_text</code>。再打开<a href="https://learnspider.stardreamfly.com/play/tools/status/429" target="_blank" rel="noopener">返回 429 的示例</a>，比较同样两个字段。</p><p><img src="https://stardreamfly.com/blog/media/products/learnspider-example.webp" alt="两次实际请求的响应摘要。第一个 HTTP 状态为 200，正文状态文字为 OK。第二个为 429，正文状态文字为 Too Many Requests。两次都返回 JSON。" loading="lazy" decoding="async"></p><p>我们分别请求了这两个地址。第一个返回 HTTP 200，正文写着 <code>OK</code>。第二个返回 HTTP 429，正文写着 <code>Too Many Requests</code>。两个页面都能读到结构相似的 JSON。这里的 429 由演示地址指定，做这次实验不需要反复刷新。</p><p>想确认浏览器实际收到的状态，可以打开开发者工具的「网络」面板，刷新其中一个页面，选中对应请求，看响应状态。这个例子里，工具特意把状态也放进了正文。换成你自己的接口，正文可能只有一句说明，甚至是空的。</p><h2>怎么把实验用到自己的刷新按钮上？</h2><p>把结果分成三类。第一类是收到了预期的成功响应，内容也符合约定。这时候再更新页面，显示本次成功时间。</p><p>第二类是收到了 429。应用可以留住上一次成功加载的数据，提示当前请求过多，并按服务端给出的等待要求处理。如果上次成功刷新是 10:20，就让页面继续显示 10:20，用户才能判断这份数据有多旧。</p><p>第三类是连 HTTP 响应都没收到。比如连接超时，程序手里没有一个来自服务器的 429。错误提示可以直接说明这次连接超时，让用户稍后再试。</p><h2>还可以用什么检查刷新时间？</h2><p>打开<a href="https://learnspider.stardreamfly.com/play/tools/timestamp" target="_blank" rel="noopener">服务器时间示例</a>。同一次响应提供 <code>iso8601</code>、<code>unix</code> 和 <code>unix_ms</code>。后两项分别按秒和毫秒表示时间。如果本来期待今天的日期，界面却跳到了 1970 年附近，先看看是不是把秒当成了毫秒。</p><p>做完实验，回到最初的按钮。让它分别显示一次成功和一次 429。第二次还能看见上次成功的时间，用户就知道眼前的内容有没有真的更新。需要持续观察自己服务的响应时，可以再了解<a href="https://watch.stardreamfly.com/" target="_blank" rel="noopener">星哨的接口探活</a>。</p><h2>延伸阅读</h2><ul><li><a href="https://stardreamfly.com/blog/p/133/" target="_blank" rel="noopener">网页每天都在变，软件真的更新了吗？用星哨 StarWatch 监控版本号</a></li><li><a href="https://stardreamfly.com/blog/p/134/" target="_blank" rel="noopener">注册页的验证码打了勾，就能创建账号了吗？星锁 StarLock Cloud 接入图解</a></li></ul></div>
+      <aside class="sdt-ai-cta" aria-label="星门 StarGate AI 服务推荐">
+        <div class="sdt-ai-cta-body">
+          <div class="sdt-ai-cta-kicker">✦ 星门 StarGate · 低价不掺水</div>
+          <p class="sdt-ai-cta-title">实战需要调用 GPT-5.4 / Claude / Gemini？</p>
+          <p class="sdt-ai-cta-desc">OpenAI 0.06× 起 · Gemini 0.22× · Claude 0.25× · AI 生图 ¥0.05/张，1 元起用、不降智，主站星梦币通用。</p>
+        </div>
+        <div class="sdt-ai-cta-actions">
+          <a class="sdt-ai-cta-btn" href="https://ai.stardreamfly.com/" target="_blank" rel="noopener noreferrer">立即体验星门 AI →</a>
+          <a class="sdt-ai-cta-sub" href="https://qm.qq.com/q/GOSyPjy4CW" target="_blank" rel="noopener noreferrer">加入交流群</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=family1"></script>
+
+</body>
+</html>

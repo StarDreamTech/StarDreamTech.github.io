@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=family1">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>输入单价便宜一半，账单怎么还高了？用星门 StarGate 比较 AI 模型成本 · 星梦技术博客</title>
+  <meta name="description" content="在星门 StarGate 模型广场比较 AI API 价格时，输入、输出和按次计费要分开看。用两种相反的工作量算一遍，看看同一对模型为什么会换位，以及如何用小批量任务核对实际费用。">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/129/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="输入单价便宜一半，账单怎么还高了？用星门 StarGate 比较 AI 模型成本 · 星梦技术博客">
+  <meta property="og:description" content="在星门 StarGate 模型广场比较 AI API 价格时，输入、输出和按次计费要分开看。用两种相反的工作量算一遍，看看同一对模型为什么会换位，以及如何用小批量任务核对实际费用。">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/129/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="https://stardreamfly.com/nav/blog.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/blog/product-article.css?v=1">
+  <meta property="og:image" content="https://stardreamfly.com/blog/media/products/stargate-cover.webp">
+  <link rel="stylesheet" href="/blog/reading-tools.css?v=3">
+  <script src="/blog/reading-tools.js?v=4" defer></script>
+  <link rel="stylesheet" href="/css/auth.css?v=23">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=36" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"输入单价便宜一半，账单怎么还高了？用星门 StarGate 比较 AI 模型成本","description":"在星门 StarGate 模型广场比较 AI API 价格时，输入、输出和按次计费要分开看。用两种相反的工作量算一遍，看看同一对模型为什么会换位，以及如何用小批量任务核对实际费用。","datePublished":"2026-12-21T14:57:28.693878189Z","dateModified":"2026-12-21T14:57:28.693878189Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/129/"},"url":"https://stardreamfly.com/blog/p/129/","image":["https://stardreamfly.com/blog/media/products/stargate-cover.webp"],"about":[{"@type":"Thing","name":"星门 StarGate"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="watch" href="https://watch.stardreamfly.com/">星哨监控</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>输入单价便宜一半，账单怎么还高了？用星门 StarGate 比较 AI 模型成本</h1>
+      <div class="article-meta">
+        <a class="product-tag" href="/blog/?product=stargate"><img src="/blog/marks/stargate.svg" width="21" height="21" alt="">星门</a>
+        <span>发布于 2026-12-21</span>
+        <span>阅读 0</span>
+
+
+      </div>
+      <div class="md"><p>一边是把几千字的客服记录归到一个类别，另一边是给一句话的产品需求写一份长文案。把这两份工作交给同一组模型，哪个便宜，答案可能刚好相反。</p><p><a href="https://ai.stardreamfly.com/" target="_blank" rel="noopener">星门 StarGate</a> 是星梦科技的多模型接入服务。可以在<a href="https://ai.stardreamfly.com/pricing" target="_blank" rel="noopener">模型广场</a>查看模型、分组和计费信息，遇到异常时也能从<a href="https://ai.stardreamfly.com/status" target="_blank" rel="noopener">服务状态页</a>核对可用情况。挑模型之前，先准备两条你自己的真实任务，把隐私内容换成示例。</p><h2>为什么看输入单价容易选错？</h2><p>假设有两个按 token 计费的模型。A 每百万输入收 2 元，每百万输出收 12 元。B 的输入是 4 元，输出是 6 元。<strong>这是为了演算设定的价格，实际报价请看模型广场。</strong></p><p>一批分类任务，读取 100 万个输入 token，只写出 5 万个输出 token。A 的输入成本 2 元，输出成本 0.6 元，共 2.6 元。B 是 4 元加 0.3 元，共 4.3 元。A 更便宜。</p><p>再看长文案。同样两款模型，这次读入 10 万个 token，写出 50 万个。A 的输入只花 0.2 元，输出要花 6 元，共 6.2 元。B 的输入贵了 0.2 元，输出却省了 3 元，总共 3.4 元。</p><p><img src="https://stardreamfly.com/blog/media/products/stargate-example.webp" alt="两组假设用量的成本对比。分类任务 A 花 2.6 元，B 花 4.3 元。长文案任务 A 花 6.2 元，B 花 3.4 元。" loading="lazy" decoding="async"></p><p>按这组例价，每读入 100 万个 token，A 比 B 省 2 元。每输出 100 万个 token，A 又比 B 多花 6 元。算下来，输出量刚好是输入量三分之一时，两者费用相等。这个分界点随价格变化。</p><h2>去模型广场要抄下哪几项？</h2><p>把候选模型的完整版本、可用分组、币种和计价单位写在同一行。确认输入和输出各自按多少 token 报价。都按百万计价时，用各自的用量除以一百万，分别乘上单价再相加。</p><p>按次收费的模型要换个算法。用完成同样一批工作的计费次数乘以单次价格。遇到缓存计费、工具调用或其他单列费用，按当时的规则另算。模型名相近、分组不同，最终结果也可能有差异。</p><h2>价格算完，怎么判断哪一个适合上线？</h2><p>拿同一批去掉隐私的材料，固定提示词、输出格式和验收标准。比如分类任务只接受预先给定的五个标签，出现第六个词就要返工。记录每个模型完成的合格条数、总费用和等待时间。</p><p>假设一次试用付了 4 元，得到 80 条能直接用的分类，每条合格结果就花了 0.05 元。重试如果产生费用，也要算进这 4 元里。把这个数字放在单价旁边，差别就具体多了。</p><p><a href="https://stardreamfly.com/guides/model-cost" target="_blank" rel="noopener">模型成本指南</a>里还有按单次用量换算的例子。下次有人问哪个模型便宜，先拿出一条典型请求和它的输出长度。你可能会给分类和写作选两个不同的答案。</p><h2>延伸阅读</h2><ul><li><a href="https://stardreamfly.com/blog/p/130/" target="_blank" rel="noopener">换电脑前，怎么确认 AI 对话和附件都在？星匣 StarVault 归档指南</a></li><li><a href="https://stardreamfly.com/blog/p/128/" target="_blank" rel="noopener">接口返回 429，为什么还能读到 JSON？用 LearnSpider 做一次 HTTP 实验</a></li></ul></div>
+      <aside class="sdt-ai-cta" aria-label="星门 StarGate AI 服务推荐">
+        <div class="sdt-ai-cta-body">
+          <div class="sdt-ai-cta-kicker">✦ 星门 StarGate · 低价不掺水</div>
+          <p class="sdt-ai-cta-title">实战需要调用 GPT-5.4 / Claude / Gemini？</p>
+          <p class="sdt-ai-cta-desc">OpenAI 0.06× 起 · Gemini 0.22× · Claude 0.25× · AI 生图 ¥0.05/张，1 元起用、不降智，主站星梦币通用。</p>
+        </div>
+        <div class="sdt-ai-cta-actions">
+          <a class="sdt-ai-cta-btn" href="https://ai.stardreamfly.com/" target="_blank" rel="noopener noreferrer">立即体验星门 AI →</a>
+          <a class="sdt-ai-cta-sub" href="https://qm.qq.com/q/GOSyPjy4CW" target="_blank" rel="noopener noreferrer">加入交流群</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=family1"></script>
+
+</body>
+</html>

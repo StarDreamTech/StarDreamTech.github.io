@@ -13,6 +13,7 @@
 import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tagsFor, productUrl } from "../blog/products.mjs";
 import { renderMotionFigures } from "./blog-motion-figures.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -52,7 +53,8 @@ function inlineMd(s) {
   out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener nofollow">$1</a>');
   out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
   out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-  return out;
+  return out.replace(/href="https:\/\/((?:[a-z0-9-]+\.)*stardreamfly\.com)\/([^"]*)" target="_blank" rel="noopener nofollow"/g,
+    'href="https://$1/$2" target="_blank" rel="noopener"');
 }
 
 /** 与 blog/index.html 中 renderMarkdown 相同的轻量渲染器 */
@@ -134,7 +136,7 @@ const NAV = `<header class="sdt-bar">
     </div>
   </header>`;
 
-function page({ title, description, canonical, robots, jsonld, body, locked }) {
+function page({ title, description, canonical, robots, jsonld, body, locked, productTags }) {
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -154,8 +156,10 @@ function page({ title, description, canonical, robots, jsonld, body, locked }) {
   <meta property="og:site_name" content="星梦科技 StarDreamTech">
   <link rel="icon" type="image/svg+xml" href="https://stardreamfly.com/nav/blog.svg">
   <link rel="stylesheet" href="/blog/blog.css">
+  ${productTags.length ? '<link rel="stylesheet" href="/blog/product-article.css?v=1">' : ""}
+  ${jsonld?.image?.[0] ? `<meta property="og:image" content="${esc(jsonld.image[0])}">` : ""}
   <link rel="stylesheet" href="/blog/reading-tools.css?v=3">
-  <script src="/blog/reading-tools.js?v=3" defer></script>
+  <script src="/blog/reading-tools.js?v=4" defer></script>
   <link rel="stylesheet" href="/css/auth.css?v=23">
   <script src="/js/analytics.js" defer></script>
   <script src="/js/auth.js?v=36" defer></script>
@@ -213,6 +217,7 @@ async function main() {
     }
     const post = detail.post || p;
     const locked = Boolean(detail.locked);
+    const productTags = tagsFor(post);
     const canonical = `${SITE}/blog/p/${encodeURIComponent(slug)}/`;
     const summary = plainSummary(post.summary) || plainSummary(post.content).slice(0, 140) || `${post.title} —— 星梦技术博客`;
     const description = summary.length > 150 ? summary.slice(0, 147).trimEnd() + "…" : summary;
@@ -222,6 +227,7 @@ async function main() {
 
     if (locked) gated += 1;
 
+    const topics = [...setNames, ...productTags.map(p => p.name + " " + p.en)];
     const jsonld = locked
       ? null
       : {
@@ -241,15 +247,19 @@ async function main() {
           mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
           url: canonical,
           ...(post.featured_image ? { image: [post.featured_image] } : {}),
-          ...(setNames.length ? { about: setNames.map((n) => ({ "@type": "Thing", name: n })) } : {}),
+          ...(topics.length ? { about: topics.map((n) => ({ "@type": "Thing", name: n })) } : {}),
         };
 
+    const topicLinks = productTags.map(p =>
+      `<a class="product-tag" href="${productUrl(p)}"><img src="${p.logo}" width="21" height="21" alt="">${p.name}</a>`
+    ).join("");
     const body = `<div class="back"><a href="/blog/">← 返回文章列表</a></div>
       <h1>${esc(post.title)}</h1>
       <div class="article-meta">
+        ${topicLinks}
         ${date ? `<span>发布于 ${esc(date)}</span>` : ""}
         ${post.visit_count != null ? `<span>阅读 ${Number(post.visit_count) || 0}</span>` : ""}
-        ${post.privacy && post.privacy !== "公开" ? `<span class="pill" style="padding:2px 9px;font-size:12px">${esc(post.privacy)}</span>` : ""}
+        ${post.privacy && post.privacy !== "公开" && post.privacy !== "public" ? `<span class="pill" style="padding:2px 9px;font-size:12px">${esc(post.privacy)}</span>` : ""}
         ${setNames.map((n) => `<span class="pill" style="padding:2px 9px;font-size:12px">${esc(n)}</span>`).join("")}
       </div>
       ${
@@ -280,6 +290,7 @@ async function main() {
       jsonld,
       body,
       locked,
+      productTags,
     });
 
     if (!DRY) {
