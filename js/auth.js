@@ -221,7 +221,10 @@
   captureRef();
 
   function oauthStartURL(provider, mode = 'login') {
-    const ret = encodeURIComponent(window.location.origin + window.location.pathname);
+    const avatar = mode === 'login' && parseModalHash()?.tab === 'avatar';
+    const target = avatar && location.hostname !== 'stardreamfly.com'
+      ? 'https://stardreamfly.com/' : location.origin + location.pathname;
+    const ret = encodeURIComponent(target + (avatar ? location.hash : ''));
     const ref = currentRef();
     const refQ = ref ? `&ref=${encodeURIComponent(ref)}` : '';
     return `${API_BASE}/v1/auth/oauth/${provider}/start?mode=${mode}&return_to=${ret}${refQ}`;
@@ -687,6 +690,7 @@
 
   // Small, decorative account icons share one stroke and inherit the surrounding text color.
   const iconPaths = {
+    star: '<path d="M12 2c1 7 3 9 10 10-7 1-9 3-10 10-1-7-3-9-10-10C9 11 11 9 12 2Z" fill="currentColor"/>',
     share: '<path d="M12 15V3m-5 5 5-5 5 5M5 11H4a1 1 0 0 0-1 1v6a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-6a1 1 0 0 0-1-1h-1"/>',
     download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2"/>',
     edit: '<path d="m15 5 4 4M4 20l4.7-1 11-11a2.8 2.8 0 0 0-4-4l-11 11Z"/><path d="M13 20h7"/>',
@@ -852,10 +856,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, code, invite_code: invite }),
           });
-          currentUser = res.user;
-        renderNav();
-          if (res.is_new_user) openProfileModal();
-          else dialog.close();
+          finishLogin(res);
         } catch (err) {
           showMsg(msgEl, err.message || T.netErr, true);
           submitBtn.disabled = false;
@@ -881,9 +882,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ identifier, password }),
           });
-          currentUser = res.user;
-        renderNav();
-          dialog.close();
+          finishLogin(res);
         } catch (err) {
           showMsg(msgEl, err.message || T.netErr, true);
           submitBtn.disabled = false;
@@ -964,9 +963,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, code, new_password }),
         });
-        currentUser = res.user;
-      renderNav();
-        dialog.close();
+        finishLogin(res);
       } catch (err) {
         showMsg(msgEl, err.message || T.netErr, true);
         submitBtn.disabled = false;
@@ -981,8 +978,23 @@
   const VALID_PROFILE_TABS = new Set(['profile', 'points', 'inbox', 'security', 'promo', 'prefs']);
   const VALID_POINTS_SUBTABS = new Set(['topup', 'vip', 'cdk', 'tx']);
 
+  function finishLogin(result) {
+    currentUser = result.user;
+    renderNav();
+    if (parseModalHash()?.tab === 'avatar') openLinkedModal();
+    else if (result.is_new_user) openProfileModal();
+    else dialog.close();
+  }
+
   function parseModalHash() {
     const h = String(window.location.hash || '');
+    const avatar = h.toLowerCase().match(/^#sdt=avatar(?::(svg|png|gallery))?(?::([a-z-]+))?$/);
+    if (avatar) {
+      const sub = avatar[1] || 'svg';
+      const style = sub === 'gallery' && DICEBEAR_STYLES.find(item => item.id === avatar[2]);
+      if (avatar[2] && !style) return null;
+      return { tab: 'avatar', sub, style: style?.id };
+    }
     const m = h.match(/^#sdt=([a-z]+)(?::([a-z]+))?$/i);
     if (!m) return null;
     const tab = m[1].toLowerCase();
@@ -991,11 +1003,16 @@
     return { tab, sub: VALID_POINTS_SUBTABS.has(sub) ? sub : '' };
   }
 
-  function syncModalHash(tab, sub) {
+  function modalHash(tab, sub, style) {
+    if (tab === 'avatar') return '#sdt=avatar:' + sub + (style ? ':' + style : '');
+    return '#sdt=' + tab + (tab === 'points' && sub ? ':' + sub : '');
+  }
+
+  function syncModalHash(tab, sub, style) {
     try {
-      const tag = '#sdt=' + tab + (tab === 'points' && sub ? ':' + sub : '');
+      const tag = modalHash(tab, sub, style);
       if (window.location.hash !== tag) {
-        history.replaceState(null, '', window.location.pathname + window.location.search + tag);
+        history.replaceState(history.state, '', window.location.pathname + window.location.search + tag);
       }
     } catch {}
   }
@@ -1003,7 +1020,7 @@
   function clearModalHash() {
     try {
       if (parseModalHash()) {
-        history.replaceState(null, '', window.location.pathname + window.location.search);
+        history.replaceState(history.state, '', window.location.pathname + window.location.search);
       }
     } catch {}
   }
@@ -1375,10 +1392,441 @@
     return canvas;
   }
 
-  function openProfileModal(activeTab = 'profile', activeSubTab = '') {
+  async function prepareAvatarPayload(file) {
+    const MAX_RAW = 20 * 1024 * 1024;
+    const MAX_SVG = 200 * 1024;
+    const MAX_RASTER_UPLOAD = 300 * 1024;
+    const isSvg = file.type === 'image/svg+xml' || /\.svg$/i.test(file.name || '');
+    if (isSvg) {
+      if (file.size > MAX_SVG) throw new Error('SVG 头像不能超过 200 KB');
+      return { blob: file, name: file.name || 'avatar.svg', note: '动态 SVG 头像已更新！' };
+    }
+    if (!file.type || !file.type.startsWith('image/')) {
+      throw new Error('请选择 PNG / JPG / WebP 或 SVG 图片');
+    }
+    if (file.size > MAX_RAW) throw new Error('原图不能超过 20 MB');
+    const needConvert = file.type !== 'image/png' && file.type !== 'image/jpeg';
+    if (file.size <= MAX_RASTER_UPLOAD && !needConvert) {
+      return { blob: file, name: file.name || 'avatar.png', note: T.avatarSaved };
+    }
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = () => reject(new Error('无法解析该图片，请换一张 PNG / JPG / SVG'));
+        im.src = url;
+      });
+      const maxSide = 512;
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      if (w > maxSide || h > maxSide) {
+        const ratio = Math.min(maxSide / w, maxSide / h);
+        w = Math.max(1, Math.round(w * ratio));
+        h = Math.max(1, Math.round(h * ratio));
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      const toBlob = (type, q) => new Promise(res => canvas.toBlob(res, type, q));
+      for (const q of [0.88, 0.78, 0.66, 0.52]) {
+        const b = await toBlob('image/jpeg', q);
+        if (b && b.size <= MAX_RASTER_UPLOAD) {
+          return { blob: b, name: 'avatar.jpg', note: `原图已自动压缩至 ${Math.round(b.size / 1024)} KB 并更新头像！` };
+        }
+      }
+      const fallback = await toBlob('image/jpeg', 0.45);
+      if (fallback && fallback.size <= 1.8 * 1024 * 1024) {
+        return { blob: fallback, name: 'avatar.jpg', note: `原图已自动压缩至 ${Math.round(fallback.size / 1024)} KB 并更新头像！` };
+      }
+      throw new Error('图片压缩后仍过大，请更换较小的图片');
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  const DICEBEAR_BASE = 'https://stardreamfly.com/imgs/avatars';
+  const DICEBEAR_STYLES = [
+    { id: 'adventurer-neutral', label: '冒险家' },
+    { id: 'avataaars-neutral', label: '卡通' },
+    { id: 'bottts', label: '机器人' },
+    { id: 'fun-emoji', label: '趣表情' },
+    { id: 'lorelei', label: '插画' },
+    { id: 'pixel-art', label: '像素风' },
+    { id: 'notionists', label: '极简风' },
+    { id: 'shapes', label: '几何' },
+    { id: 'constellation', label: '星座' },
+    { id: 'planets', label: '星球' },
+    { id: 'toon-head', label: '漫头' },
+    { id: 'thumbs', label: '拇指' }
+  ];
+
+  const ORIGINAL_AVATARS = [
+    ['astro-cat', '橘猫宇航员'], ['whale', '鲸游星河'], ['fox', '松林睡狐'], ['owl', '夜邮小鸮'],
+    ['compass', '北辰罗盘'], ['saturn', '蜜桃土星'], ['glider', '星风纸翼'], ['hourglass', '流金沙漏'],
+    ['lighthouse', '暮色灯塔'], ['balloon', '云上热气球'], ['tide', '日出潮汐'], ['camp', '星野营火'],
+    ['gamepad', '心动掌机'], ['record', '午夜唱片'], ['jellyfish', '琉光水母'], ['bottle', '星愿漂流瓶'],
+    ['orbit', '星轨脉冲'], ['aurora', '霓虹极光'], ['code', '代码星核'], ['eclipse', '引力视界'],
+    ['robot', '像素星伴'], ['moon', '月海拾光'], ['terminal', '跃动终端'], ['rocket', '星梦启航']
+  ];
+
+  function openAvatarModal(initialTab, initialStyle) {
+    detachAvatar?.();
+    const u = currentUser;
+    const avTrigger = u && dialog.querySelector('#sdt-avatar-trigger');
+    const av = u?.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="">` : u ? esc(initials(u)) : accountIcon('star');
+    if (!u) {
+      dialog.replaceChildren();
+      dialog.classList.add('is-wide', 'is-avatar-only');
+    }
+    let pendingFile = null;
+    let previewObjUrl = '';
+    let activeTab;
+    let activeStyle = initialStyle || DICEBEAR_STYLES[0].id;
+    let selectedDiceKey = '';
+    let selectionId = 0;
+    let selectedOriginal = -1;
+    const wrap = document.createElement('div');
+    wrap.id = 'sdt-av-overlay';
+    wrap.className = 'sdt-av-overlay';
+    wrap.innerHTML = `
+      <div class="sdt-av-sheet" role="dialog" aria-modal="true" aria-label="更换头像">
+        <div class="sdt-av-head">
+          <h4 id="sdt-av-heading">${u ? '更换头像' : '星梦头像'}</h4>
+          <span class="sdt-av-link-feedback" role="status"></span>
+          <button type="button" class="sdt-av-link" title="复制当前分类链接" aria-label="复制当前分类链接">${accountIcon('link')}</button>
+          <button type="button" class="sdt-av-close" aria-label="关闭">${accountIcon('close')}</button>
+        </div>
+        <div class="sdt-av-body">
+          <div class="sdt-av-stage">
+            <div class="sdt-av-preview" id="sdt-av-live">${av}</div>
+            <div class="sdt-av-tips">
+              <div class="sdt-av-tip-title">全站统一头像</div>
+              <div id="sdt-av-status-text" role="status"></div>
+            </div>
+          </div>
+          <div class="sdt-av-tabs" role="tablist" aria-label="头像类型">
+            <button type="button" class="sdt-av-tab" data-av-tab="svg" role="tab">动态 SVG</button>
+            <button type="button" class="sdt-av-tab" data-av-tab="png" role="tab">静态 PNG</button>
+            <button type="button" class="sdt-av-tab" data-av-tab="gallery" role="tab">预设库 (144)</button>
+          </div>
+          <div class="sdt-av-panel" data-av-panel="gallery">
+            <div class="sdt-av-gallery-split">
+              <div class="sdt-av-styles" id="sdt-av-styles">
+                <button type="button" class="sdt-av-style-pill sdt-av-style-random" id="sdt-av-random">${accountIcon('shuffle')} 随机一款</button>
+                ${DICEBEAR_STYLES.map((s, idx) => `
+                  <button type="button" class="sdt-av-style-pill${idx === 0 ? ' is-active' : ''}" data-av-style="${s.id}">${esc(s.label)}</button>
+                `).join('')}
+              </div>
+              <div class="sdt-av-dice-grid" id="sdt-av-dice-grid"></div>
+            </div>
+            <div class="sdt-av-credit">
+              <span>${u ? '确认使用后全站生效' : '登录后可使用'}</span>
+              <a href="${DICEBEAR_BASE}/ATTRIBUTION.txt" target="_blank" rel="noopener noreferrer">DiceBear · 授权说明</a>
+            </div>
+          </div>
+          <div class="sdt-av-panel" data-av-panel="custom" hidden>
+            <div class="sdt-av-drop" ${u ? '' : 'hidden'} id="sdt-av-drop" tabindex="0" role="button">
+              <input type="file" id="sdt-av-file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span id="sdt-av-drop-text">选择或拖入 PNG、JPG、WebP、SVG</span>
+            </div>
+            <div class="sdt-av-presets-label">星梦原创 · ${ORIGINAL_AVATARS.length} 款</div>
+            <div class="sdt-av-presets" role="group" aria-label="星梦原创头像"></div>
+          </div>
+        </div>
+        <div class="sdt-av-foot">
+          ${u?.avatar_url ? `<button type="button" class="sdt-btn sdt-btn-sm sdt-btn-danger" id="sdt-av-reset">恢复默认</button>` : '<span></span>'}
+          <div style="display:flex;gap:8px">
+            <button type="button" class="sdt-btn sdt-btn-sm" id="sdt-av-cancel">取消</button>
+            <button type="button" class="sdt-btn sdt-btn-primary sdt-btn-sm" id="sdt-av-confirm">${u ? '确认使用' : '登录后使用'}</button>
+          </div>
+        </div>
+      </div>
+    `;
+    dialog.appendChild(wrap);
+
+    const background = dialog.querySelectorAll(':scope > .sdt-split, :scope > .sdt-modal-head');
+    background.forEach(el => { el.inert = true; });
+    dialog.setAttribute('aria-labelledby', 'sdt-av-heading');
+    detachAvatar = () => {
+      if (previewObjUrl) URL.revokeObjectURL(previewObjUrl);
+      selectionId++;
+      wrap.remove();
+      background.forEach(el => { el.inert = false; });
+      dialog.setAttribute('aria-labelledby', 'sdt-dialog-title');
+      dialog.classList.remove('is-avatar-only');
+      detachAvatar = null;
+    };
+    const closeSheet = () => {
+      if (!wrap.isConnected) return;
+      detachAvatar();
+      if (!u) { clearModalHash(); dialog.close(); return; }
+      syncModalHash('profile');
+      avTrigger.focus({ preventScroll: true });
+    };
+    const liveEl = wrap.querySelector('#sdt-av-live');
+    const statusText = wrap.querySelector('#sdt-av-status-text');
+    const dropEl = wrap.querySelector('#sdt-av-drop');
+    const dropText = wrap.querySelector('#sdt-av-drop-text');
+    const fileEl = wrap.querySelector('#sdt-av-file');
+    const confirmBtn = wrap.querySelector('#sdt-av-confirm');
+    const resetBtn = wrap.querySelector('#sdt-av-reset');
+    const diceGrid = wrap.querySelector('#sdt-av-dice-grid');
+
+    const sheetStatus = saveStatus(wrap.querySelector('.sdt-av-body'));
+    const markSelection = (preset, diceKey = '') => {
+      selectedDiceKey = diceKey;
+      wrap.querySelectorAll('[data-preset]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn === preset));
+      });
+      diceGrid.querySelectorAll('.sdt-av-dice-item').forEach(el => {
+        el.classList.toggle('is-selected', el.dataset.diceKey === diceKey);
+      });
+    };
+    const selectFile = (file, labelText, preset = null, diceKey = '') => {
+      if (!u || !file || confirmBtn.hasAttribute('aria-busy') || resetBtn?.hasAttribute('aria-busy')) return;
+      sheetStatus();
+      selectionId++;
+      markSelection(preset, diceKey);
+      pendingFile = file;
+      if (!preset) selectedOriginal = -1;
+      if (previewObjUrl) URL.revokeObjectURL(previewObjUrl);
+      previewObjUrl = URL.createObjectURL(file);
+      liveEl.innerHTML = `<img src="${previewObjUrl}" alt="预览">`;
+      const summary = labelText || `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
+      if (statusText) statusText.textContent = summary;
+      dropText.textContent = labelText ? '选择或拖入 PNG、JPG、WebP、SVG' : summary;
+      confirmBtn.disabled = false;
+    };
+
+    const grid = wrap.querySelector('.sdt-av-presets');
+    const feedback = wrap.querySelector('.sdt-av-link-feedback');
+    const copy = wrap.querySelector('.sdt-av-link');
+    const body = wrap.querySelector('.sdt-av-body');
+    const shareStyle = () => activeTab === 'gallery' && activeStyle !== DICEBEAR_STYLES[0].id ? activeStyle : '';
+    const syncView = () => {
+      syncModalHash('avatar', activeTab, shareStyle());
+      feedback.textContent = '';
+    };
+    copy.addEventListener('click', async () => {
+      const hash = modalHash('avatar', activeTab, shareStyle());
+      // Shared links must not include private paths, user IDs or query parameters.
+      const base = location.hostname === 'stardreamfly.com' && location.pathname === '/blog/'
+        ? 'https://stardreamfly.com/blog/' : 'https://stardreamfly.com/';
+      feedback.textContent = '复制中…';
+      try {
+        await navigator.clipboard.writeText(base + hash);
+        if (location.hash === hash) feedback.textContent = '链接已复制';
+      } catch {
+        feedback.textContent = '请复制地址栏链接';
+      }
+    });
+
+    const clearSelection = () => {
+      selectionId++;
+      pendingFile = null;
+      selectedOriginal = -1;
+      if (previewObjUrl) URL.revokeObjectURL(previewObjUrl);
+      previewObjUrl = '';
+      liveEl.innerHTML = av;
+      statusText.textContent = u ? '选择头像预览，确认后全站生效' : '可直接预览，登录后使用';
+      fileEl.value = '';
+      dropText.textContent = '选择或拖入 PNG、JPG、WebP、SVG';
+      confirmBtn.disabled = !!u;
+      markSelection(null);
+      sheetStatus();
+    };
+
+    const selectAsset = async (url, label, button = null, key = '') => {
+      if (confirmBtn.hasAttribute('aria-busy') || resetBtn?.hasAttribute('aria-busy')) return;
+      const request = ++selectionId;
+      pendingFile = null;
+      markSelection(button, key);
+      liveEl.innerHTML = `<img src="${url}" alt="预览">`;
+      if (!u) { statusText.textContent = label; return; }
+      confirmBtn.disabled = true;
+      statusText.textContent = '正在加载所选头像…';
+      try {
+        const resp = await fetch(url, { credentials: 'omit' });
+        const type = url.endsWith('.png') ? 'image/png' : 'image/svg+xml';
+        if (!resp.ok || resp.headers.get('Content-Type')?.split(';')[0] !== type) throw new Error();
+        const data = await resp.blob();
+        if (request !== selectionId || !wrap.isConnected) return;
+        selectFile(new File([data], url.split('/').pop(), { type }), label, button, key);
+      } catch {
+        if (request === selectionId && wrap.isConnected) statusText.textContent = '加载失败，请重新选择';
+      }
+    };
+
+    const selectOriginal = idx => {
+      const [, name] = ORIGINAL_AVATARS[idx];
+      const btn = grid.querySelector(`[data-preset="${idx}"]`);
+      selectedOriginal = idx;
+      selectAsset(btn.querySelector('img').src,
+        `${activeTab === 'svg' ? '动态' : '静态'} · ${name}`, btn);
+    };
+    grid.addEventListener('click', e => {
+      const btn = e.target.closest('[data-preset]');
+      if (btn) selectOriginal(Number(btn.dataset.preset));
+    });
+    const renderPresets = () => {
+      grid.innerHTML = ORIGINAL_AVATARS.map(([id, name], idx) => `
+        <button type="button" class="sdt-av-preset" data-preset="${idx}" aria-pressed="false">
+          <img src="${DICEBEAR_BASE}/stardream-v1/${id}.${activeTab}" alt="" crossorigin="anonymous" loading="lazy" decoding="async">
+          <span>${esc(name)}</span>
+        </button>`).join('');
+    };
+    const selectDiceAvatar = (styleId, num) => {
+      const label = DICEBEAR_STYLES.find(item => item.id === styleId).label;
+      selectAsset(`${DICEBEAR_BASE}/${styleId}/${num}.svg`, `${label} #${num}`, null, `${styleId}:${num}`);
+    };
+
+    const renderDiceGrid = (styleId) => {
+      if (activeStyle !== styleId) clearSelection();
+      activeStyle = styleId;
+      syncView();
+      wrap.querySelectorAll('[data-av-style]').forEach(el => {
+        el.classList.toggle('is-active', el.dataset.avStyle === styleId);
+      });
+      const items = [];
+      for (let i = 1; i <= 12; i++) {
+        const key = `${styleId}:${i}`;
+        const sel = selectedDiceKey === key ? ' is-selected' : '';
+        items.push(`<button type="button" class="sdt-av-dice-item${sel}" data-dice-key="${key}" data-dice-num="${i}" aria-label="选择预设头像 ${i}"><img src="${DICEBEAR_BASE}/${styleId}/${i}.svg" alt="" loading="lazy" decoding="async"></button>`);
+      }
+      diceGrid.innerHTML = items.join('');
+      diceGrid.querySelectorAll('.sdt-av-dice-item').forEach(btn => {
+        btn.addEventListener('click', () => selectDiceAvatar(styleId, Number(btn.dataset.diceNum)));
+      });
+    };
+    const tabs = Array.from(wrap.querySelectorAll('[data-av-tab]'));
+    const switchTab = next => {
+      if (next === activeTab) return;
+      const selected = selectedOriginal;
+      clearSelection();
+      activeTab = next;
+      for (const tab of tabs) {
+        const on = tab.dataset.avTab === next;
+        tab.classList.toggle('is-active', on);
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+      }
+      for (const panel of wrap.querySelectorAll('[data-av-panel]')) {
+        panel.hidden = panel.dataset.avPanel !== (next === 'gallery' ? 'gallery' : 'custom');
+      }
+      body.scrollTop = 0;
+      if (next === 'gallery') {
+        renderDiceGrid(activeStyle);
+        const pill = wrap.querySelector('[data-av-style].is-active');
+        const styles = pill.parentElement;
+        styles.scrollTop = pill.offsetTop - styles.offsetTop - styles.clientHeight / 2;
+      } else {
+        syncView();
+        renderPresets();
+        if (selected >= 0) selectOriginal(selected);
+      }
+    };
+    tabs.forEach((tabBtn, index) => {
+      tabBtn.addEventListener('click', () => switchTab(tabBtn.dataset.avTab));
+      tabBtn.addEventListener('keydown', e => {
+        if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+        e.preventDefault();
+        const next = tabs[(index + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+        next.click();
+        next.focus();
+      });
+    });
+    wrap.querySelectorAll('[data-av-style]').forEach(btn => {
+      btn.addEventListener('click', () => renderDiceGrid(btn.dataset.avStyle));
+    });
+    wrap.querySelector('#sdt-av-random')?.addEventListener('click', () => {
+      const st = DICEBEAR_STYLES[Math.floor(Math.random() * DICEBEAR_STYLES.length)];
+      const num = 1 + Math.floor(Math.random() * 12);
+      renderDiceGrid(st.id);
+      selectDiceAvatar(st.id, num);
+    });
+
+    wrap.addEventListener('click', e => { if (e.target === wrap && !wrap.querySelector('[aria-busy="true"]')) closeSheet(); });
+    wrap.querySelector('.sdt-av-close').addEventListener('click', closeSheet);
+    wrap.querySelector('#sdt-av-cancel').addEventListener('click', closeSheet);
+    dropEl.addEventListener('click', e => { if (e.target !== fileEl) fileEl.click(); });
+    dropEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        fileEl.click();
+      }
+    });
+    dropEl.addEventListener('dragover', e => { e.preventDefault(); dropEl.classList.add('is-drag'); });
+    dropEl.addEventListener('dragleave', () => dropEl.classList.remove('is-drag'));
+    dropEl.addEventListener('drop', e => {
+      e.preventDefault(); dropEl.classList.remove('is-drag');
+      const f = e.dataTransfer?.files?.[0];
+      if (f) selectFile(f);
+    });
+    fileEl.addEventListener('change', () => {
+      const f = fileEl.files?.[0];
+      if (f) selectFile(f);
+    });
+    function updateAvatar(button, reset) {
+      const controls = [...wrap.querySelectorAll('button, input')].filter(el => el !== button);
+      const busy = reset ? (isEn ? 'Resetting…' : '恢复中…') : (isEn ? 'Uploading…' : '上传中…');
+      runSave(button, controls, sheetStatus, async () => {
+        const options = { method: reset ? 'DELETE' : 'POST' };
+        let message = isEn ? 'Default avatar restored.' : '已恢复默认头像';
+        if (!reset) {
+          const { blob, name, note } = await prepareAvatarPayload(pendingFile);
+          options.body = new FormData();
+          options.body.append('file', blob, name);
+          message = note || T.avatarSaved;
+        }
+        const user = savedUser(await api('/v1/me/avatar', options), u.id);
+        if (currentUser?.id !== u.id) return;
+        currentUser = { ...currentUser, avatar_url: user.avatar_url };
+        renderNav();
+        if (!wrap.isConnected || !avTrigger.isConnected || !dialog.open) return;
+        closeSheet();
+        dialog.querySelector('#sdt-avatar-preview').innerHTML = user.avatar_url
+          ? `<img src="${esc(user.avatar_url)}" alt="">` : esc(initials(currentUser));
+        saveStatus(avTrigger.closest('.sdt-profile-hero'))('success', message);
+      }, busy);
+    }
+
+    confirmBtn.addEventListener('click', () => {
+      if (!u) {
+        detachAvatar();
+        dialog.classList.remove('is-wide');
+        openLoginModal();
+      } else if (pendingFile) updateAvatar(confirmBtn, false);
+    });
+    resetBtn?.addEventListener('click', () => updateAvatar(resetBtn, true));
+    if (!dialog.open) dialog.showModal();
+    switchTab(initialTab);
+    wrap.querySelector('[aria-selected="true"]').focus({ preventScroll: true });
+  }
+
+  let detachAvatar = null;
+
+  function openLinkedModal() {
+    const route = parseModalHash();
+    if (!route) {
+      if (detachAvatar) dialog.close();
+      return;
+    }
+    if (route.tab === 'avatar') {
+      if (currentUser) openProfileModal('profile', '', route);
+      else openAvatarModal(route.sub, route.style);
+    } else if (currentUser) {
+      openProfileModal(route.tab, route.sub);
+    } else if (detachAvatar) dialog.close();
+  }
+
+  function openProfileModal(activeTab = 'profile', activeSubTab = '', avatarRoute = null) {
+    detachAvatar?.();
     if (!VALID_PROFILE_TABS.has(activeTab)) activeTab = 'profile';
     const subTab = activeTab === 'points' ? (VALID_POINTS_SUBTABS.has(activeSubTab) ? activeSubTab : 'topup') : '';
-    syncModalHash(activeTab, subTab);
+    if (!avatarRoute) syncModalHash(activeTab, subTab);
     if (!currentUser) { openLoginModal(); return; }
     const previousSide = dialog.querySelector('.sdt-side');
     const previousScroll = [previousSide?.scrollLeft || 0, previousSide?.scrollTop || 0];
@@ -1605,466 +2053,9 @@
     if (activeTab === 'profile') {
       dialog.querySelector('.sdt-share-open').addEventListener('click', () => openShareCard(currentUser));
       const avTrigger = dialog.querySelector('#sdt-avatar-trigger');
-      const avatarStatus = saveStatus(avTrigger.closest('.sdt-profile-hero'));
-
-      // Standalone images for both preview and upload. No fonts, scripts or remote assets.
-      function animatedAvatars() {
-        const grad = (id, colors, radial = false) => {
-          const tag = radial ? 'radialGradient' : 'linearGradient';
-          const stops = colors.map((color, i) =>
-            `<stop offset="${i / (colors.length - 1)}" stop-color="${color}"/>`).join('');
-          return `<${tag} id="${id}" ${radial ? 'cx=".42" cy=".36" r=".68"' : 'x2=".36" y2="1"'}>${stops}</${tag}>`;
-        };
-        const spark = (x, y, r, color = '#fff') =>
-          `<path transform="translate(${x} ${y}) scale(${r / 10})" fill="${color}" d="M0-10Q1-1 9 0Q1 1 0 10Q-1 1-9 0Q-1-1 0-10"/>`;
-        const stars = '<path stroke="#e8f6ff" stroke-width="2.4" stroke-linecap="round" opacity=".8" d="M40 17h.1M14 67h.1M96 30h.1M65 106h.1M78 22h.1M28 87h.1M99 72h.1M38 100h.1"/>';
-        const avatar = (name, sky, defs, art, keys) => ({
-          name,
-          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240">
-            <defs><clipPath id="disc"><circle cx="60" cy="60" r="60"/></clipPath>
-              ${grad('sky', sky, true)}${defs}</defs>
-            <style>@media(prefers-reduced-motion:no-preference){${keys}}</style>
-            <g clip-path="url(#disc)"><circle cx="60" cy="60" r="60" fill="url(#sky)"/>${stars}${art}</g>
-          </svg>`.replace(/>\s+</g, '><')
-        });
-        const twinkle = '.glint{animation:glint 2.6s ease-in-out infinite alternate}@keyframes glint{to{opacity:.28}}';
-        const drift = '.float{animation:float 4s ease-in-out infinite}@keyframes float{50%{transform:translateY(-3px)}}';
-        const orbit = avatar('星轨脉冲', ['#5441b8','#232060','#090927'],
-          grad('gold',['#fffcd2','#ffd04f','#ff8123']) + grad('trail',['#e4fbff','#63cdff','#9a78ff']),
-          `<g transform="rotate(-24 60 60)" fill="none" stroke="url(#trail)">
-            <ellipse cx="60" cy="60" rx="53" ry="17" stroke-width="2" opacity=".65"/>
-            <ellipse cx="60" cy="60" rx="49" ry="13" stroke-width=".9" opacity=".4"/>
-          </g>
-          <g class="pulse">
-            <path fill="#e86c23" d="M60 24L72 45L96 51L79 70L82 95L60 84L38 95L41 70L24 51L49 45Z" stroke="#e86c23" stroke-linejoin="round" stroke-width="5"/>
-            <path fill="url(#gold)" stroke="url(#gold)" stroke-width="6" stroke-linejoin="round" d="M60 22L71 44L95 48L77 66L81 90L60 79L39 90L43 66L25 48L49 44Z"/>
-            <path d="M60 19L60 58L47 42Z M60 58L94 47L76 64Z M60 58L60 77L39 90Z" fill="#fff5b4" opacity=".6"/>
-            <path d="M60 58L81 90L78 66Z M60 58L25 48L43 66Z" fill="#ed721a" opacity=".42"/>
-            ${spark(56,43,8)}
-          </g>
-          <g transform="rotate(-24 60 60)">
-            <path d="M7 60a53 17 0 0 0 106 0" fill="none" stroke="#33256a" stroke-width="7" opacity=".32"/>
-            <path d="M7 60a53 17 0 0 0 106 0" fill="none" stroke="url(#trail)" stroke-width="4"/>
-            <path class="tracer" d="M7 60a53 17 0 0 0 106 0" pathLength="120" stroke-dasharray="19 101" stroke-linecap="round" fill="none" stroke="#fff" stroke-width="3"/>
-          </g><g class="glint">${spark(29,30,7)}${spark(94,79,8,'#9feaff')}</g>`,
-          twinkle + '.pulse{transform-origin:60px 60px;animation:pulse 3s ease-in-out infinite}.tracer{animation:fly 2.8s linear infinite}@keyframes pulse{50%{transform:scale(.927) rotate(-5deg)}}@keyframes fly{to{stroke-dashoffset:-120}}'
-        );
-        const aurora = avatar('霓虹极光',['#173784','#191960','#090b34'],
-          grad('veil',['#86ffe5','#20e1d1','#1485dd','#5042cf']) + grad('silk',['#ffa1ef','#b261ff','#6534e2']),
-          `<g class="veil">
-            <path d="M-30 16Q7 74 40 29T109 16T160 7V82H-30Z" fill="url(#silk)" opacity=".82"/>
-            <path d="M-15 47C21 9 27 88 72 29S110 56 150 17V105H-15Z" fill="url(#veil)"/>
-            <path d="M-15 47C21 9 27 88 72 29S110 56 150 17" fill="none" stroke="#adfff1" stroke-width="2.5"/>
-            <path d="M-18 61C20 25 34 100 80 42S111 71 140 37V98H-18Z" fill="url(#silk)" opacity=".82"/>
-          </g>
-          <path fill="#272078" d="M0 92L24 62L39 74L65 47L109 87L120 75V120H0Z"/>
-          <path fill="#c5ebff" d="M35 78L65 47L89 69L70 61L74 70L61 58L52 69L53 63Z"/>
-          <path fill="#100f42" d="M-3 78L23 87L46 75L72 91L108 65L131 84V121H0Z"/>
-          <path fill="#070c2b" d="M0 84Q54 108 120 81V120H0Z"/>
-          <path fill="#65eafa" d="M27 91Q53 95 98 89L59 97L83 99L47 106L64 100L41 97L56 94Z"/>
-          <g class="glint">${spark(46,27,10)}${spark(98,51,5)}${spark(25,55,4)}</g>`,
-          twinkle + '.veil{animation:veil 7s ease-in-out infinite alternate}@keyframes veil{0%{transform:translate(-12px,-6px)}100%{transform:translate(13px,5px)}}'
-        );
-        const eclipse = avatar('引力视界',['#993b27','#4a1635','#100a25'],
-          grad('fire',['#ff7640','#ffdf86','#fffbe7','#ff7738','#be2c4c']),
-          `<g transform="rotate(-19 60 60)">
-            <circle cx="60" cy="60" r="35" fill="#fe5b27" opacity=".29"/>
-            <circle cx="60" cy="60" r="30" fill="#0d061c" stroke="url(#fire)" stroke-width="6"/>
-            <circle cx="60" cy="60" r="27" fill="none" stroke="#ff9c4a" stroke-width="1.5"/>
-            <g fill="none" stroke="url(#fire)" stroke-linecap="round">
-              <path d="M4 63C25 63 29 55 32 47C43 17 78 17 89 48C92 57 96 60 116 63" stroke-width="3"/>
-              <path d="M4 63Q60 76 116 63Q60 92 4 63Z" fill="url(#fire)"/>
-              <path d="M1 63Q60 59 119 63" stroke-width="5"/>
-              <path d="M9 68Q60 98 111 68M14 57Q24 54 28 45M94 47Q100 57 106 57"/>
-              <path class="ring" d="M3 64Q60 78 117 64" stroke="#fffde0" stroke-width="3" pathLength="110" stroke-dasharray="16 39"/>
-            </g>
-          </g><g class="glint">${spark(29,31,6,'#ffe397')}${spark(92,84,5)}</g>`,
-          twinkle + '.ring{animation:flow 1.9s linear infinite}@keyframes flow{to{stroke-dashoffset:55}}'
-        );
-        const robot = avatar('像素星伴',['#85f5fe','#4587f0','#212778'],
-          grad('shell',['#ffffff','#dff3ff','#90b9f6']) + grad('mask',['#214489','#111640']),
-          `<g class="float">
-            <path fill="#122967" d="M31 110Q32 80 60 80T89 110Q60 126 31 110"/>
-            <path fill="url(#shell)" d="M35 107Q36 82 60 82T85 107Q60 121 35 107"/>
-            <path stroke="#eefbff" stroke-width="4" d="M60 36V22"/>
-            <circle cx="60" cy="21" r="7" fill="#ffbd28" stroke="#fff6bf" stroke-width="2"/>
-            <rect x="12" y="48" width="96" height="29" rx="11" fill="#244398"/>
-            <rect x="15" y="50" width="90" height="22" rx="7" fill="#ffd661"/>
-            <rect x="21" y="31" width="78" height="60" rx="26" fill="#2450a9"/>
-            <rect x="21" y="29" width="78" height="59" rx="25" fill="url(#shell)"/>
-            <rect x="29" y="40" width="62" height="39" rx="18" fill="url(#mask)"/>
-            <path class="eyes" d="M46 55v8M74 55v8" stroke="#66fff4" stroke-width="8" stroke-linecap="round"/>
-            <path d="M55 66q5 6 10 0" stroke="#a2f9ff" stroke-width="3" stroke-linecap="round" fill="none"/>
-            <path d="M37 68h6M77 68h6" stroke="#f794cb" stroke-width="3" stroke-linecap="round"/>
-            ${spark(60,100,8,'#3575da')}
-          </g>${spark(90,24,7)}`,
-          drift + '.eyes{transform-origin:60px 59px;animation:blink 4.6s ease-in-out infinite}@keyframes blink{0%,44%,50%,100%{transform:scaleY(1)}47%{transform:scaleY(.13)}}'
-        );
-        const moon = avatar('月海拾光',['#9c64ca','#61339b','#21184f'],
-          grad('ivory',['#ffffe6','#ffe89d','#ffac56']) + grad('cloud',['#fcd1fb','#a982f9','#7750d4']),
-          `<g class="float">
-            <path fill="url(#ivory)" d="M64 16A39 39 0 1 0 99 70A34 34 0 0 1 64 16"/>
-            <path fill="#ffbd58" opacity=".65" d="M26 46Q20 94 77 88Q22 107 26 46"/>
-            <path fill="#ffdc8a" d="M75 27L80 40L94 42L83 51L86 65L74 58L62 65L65 51L55 41L69 40Z" stroke="#fff7cf" stroke-width="2.4" stroke-linejoin="round"/>
-            ${spark(75,44,9)}
-          </g>
-          <path fill="url(#cloud)" d="M-5 90Q12 70 32 85Q52 80 61 100Q67 84 86 87Q105 66 129 86V122H-5Z"/>
-          <path fill="#5f3cb7" d="M-5 102Q17 84 41 100Q60 98 71 110Q96 84 123 103V125H0Z"/>
-          <g class="glint">${spark(27,29,7)}${spark(99,57,5)}${spark(55,90,6)}</g>`, drift + twinkle
-        );
-        const terminal = avatar('跃动终端',['#0c7875','#08404a','#041526'],
-          grad('edge',['#b4ffeb','#26efb6','#0785ae']),
-          `<g transform="rotate(-6 60 60)">
-            <rect x="18" y="30" width="84" height="68" rx="14" fill="#033244" stroke="#097b83" stroke-width="3"/>
-            <rect x="18" y="26" width="84" height="66" rx="13" fill="#061e30" stroke="url(#edge)" stroke-width="4"/>
-            <path d="M20 46H100" stroke="#209297" stroke-width="2"/>
-            <circle cx="31" cy="37" r="3" fill="#ff777c"/><circle cx="41" cy="37" r="3" fill="#ffd45d"/><circle cx="51" cy="37" r="3" fill="#45fcc8"/>
-            <path d="M38 57L51 68L38 79" stroke="#7cffe3" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-            <rect class="cursor" x="61" y="74" width="21" height="6" rx="2" fill="#fff"/>
-          </g><g class="glint">${spark(90,25,12,'#beffdf')}${spark(26,95,7)}</g>`,
-          twinkle + '.cursor{animation:typing 1.6s ease-in-out infinite}@keyframes typing{0%,35%,100%{opacity:1}55%,80%{opacity:.2}}'
-        );
-        const rocket = avatar('星梦启航',['#f97771','#c53458','#571548'],
-          grad('ship',['#fffcf2','#fff2e2','#ffb99d'])+grad('burn',['#fff','#fff285','#ff8d17']),
-          `<path d="M12 61L38 35M61 110L99 72M74 103L89 88M18 42L34 26" stroke="#fea091" stroke-linecap="round" stroke-width="2" opacity=".7"/>
-          <g class="float"><g transform="rotate(40 60 60)">
-            <path class="flame" d="M47 81Q44 93 60 116Q76 93 73 81Z" fill="url(#burn)"/>
-            <path d="M47 50Q24 63 33 91L51 78M73 50Q96 63 87 91L69 78" fill="#ff8323" stroke="#ffc563" stroke-width="3" stroke-linejoin="round"/>
-            <rect x="45" y="75" width="30" height="11" rx="5" fill="#48234d"/>
-            <path d="M60 8Q29 33 45 78H75Q91 33 60 8Z" fill="url(#ship)"/>
-            <path d="M60 8Q51 15 46 28Q60 25 74 28Q69 15 60 8Z" fill="#ff602b"/>
-            <circle cx="60" cy="48" r="12" fill="#302453" stroke="#ffa657" stroke-width="3"/>
-            <path d="M55 47Q55 43 60 43" fill="none" stroke="#b3eaff" stroke-width="3" stroke-linecap="round"/>
-          </g></g><g class="glint">${spark(35,29,8,'#ffeaa4')}${spark(91,87,6)}</g>`,
-          drift + twinkle + '.flame{transform-origin:60px 81px;animation:fire .55s ease-in-out infinite alternate}@keyframes fire{to{transform:scale(.9,.72)}}'
-        );
-        const code = {
-          name: '代码星核',
-          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240">
-            <style>@media(prefers-reduced-motion:no-preference){.spin{transform-origin:60px 60px;animation:orbit 12s linear infinite}.core{transform-origin:60px 60px;animation:breathe 2.4s ease-in-out infinite}@keyframes orbit{to{transform:rotate(360deg)}}@keyframes breathe{50%{transform:scale(1.09)}}}</style>
-            <rect width="120" height="120" rx="60" fill="#0f172a"/>
-            <circle class="spin" cx="60" cy="60" r="46" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="14 8" opacity=".85"/>
-            <circle class="core" cx="60" cy="60" r="36" fill="none" stroke="#a855f7" stroke-width="1.8" opacity=".65"/>
-            <g fill="none" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M46 47L32 60l14 13"/><path d="M74 47l14 13-14 13"/><path d="M65 44L55 76" stroke="#38bdf8"/></g>
-          </svg>`.replace(/>\s+</g, '><')
-        };
-        return [orbit, aurora, code, eclipse, robot, moon, terminal, rocket];
-      }
-
-      async function prepareAvatarPayload(file) {
-        const MAX_RAW = 20 * 1024 * 1024;
-        const MAX_SVG = 200 * 1024;
-        const MAX_RASTER_UPLOAD = 300 * 1024;
-        const isSvg = file.type === 'image/svg+xml' || /\.svg$/i.test(file.name || '');
-        if (isSvg) {
-          if (file.size > MAX_SVG) throw new Error('SVG 头像不能超过 200 KB');
-          return { blob: file, name: file.name || 'avatar.svg', note: '动态 SVG 头像已更新！' };
-        }
-        if (!file.type || !file.type.startsWith('image/')) {
-          throw new Error('请选择 PNG / JPG / WebP 或 SVG 图片');
-        }
-        if (file.size > MAX_RAW) throw new Error('原图不能超过 20 MB');
-        const needConvert = file.type !== 'image/png' && file.type !== 'image/jpeg';
-        if (file.size <= MAX_RASTER_UPLOAD && !needConvert) {
-          return { blob: file, name: file.name || 'avatar.png', note: T.avatarSaved };
-        }
-        const url = URL.createObjectURL(file);
-        try {
-          const img = await new Promise((resolve, reject) => {
-            const im = new Image();
-            im.onload = () => resolve(im);
-            im.onerror = () => reject(new Error('无法解析该图片，请换一张 PNG / JPG / SVG'));
-            im.src = url;
-          });
-          const maxSide = 512;
-          let w = img.naturalWidth || img.width;
-          let h = img.naturalHeight || img.height;
-          if (w > maxSide || h > maxSide) {
-            const ratio = Math.min(maxSide / w, maxSide / h);
-            w = Math.max(1, Math.round(w * ratio));
-            h = Math.max(1, Math.round(h * ratio));
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          const toBlob = (type, q) => new Promise(res => canvas.toBlob(res, type, q));
-          for (const q of [0.88, 0.78, 0.66, 0.52]) {
-            const b = await toBlob('image/jpeg', q);
-            if (b && b.size <= MAX_RASTER_UPLOAD) {
-              return { blob: b, name: 'avatar.jpg', note: `原图已自动压缩至 ${Math.round(b.size / 1024)} KB 并更新头像！` };
-            }
-          }
-          const fallback = await toBlob('image/jpeg', 0.45);
-          if (fallback && fallback.size <= 1.8 * 1024 * 1024) {
-            return { blob: fallback, name: 'avatar.jpg', note: `原图已自动压缩至 ${Math.round(fallback.size / 1024)} KB 并更新头像！` };
-          }
-          throw new Error('图片压缩后仍过大，请更换较小的图片');
-        } finally {
-          URL.revokeObjectURL(url);
-        }
-      }
-
-      const DICEBEAR_BASE = 'https://stardreamfly.com/imgs/avatars';
-      const DICEBEAR_STYLES = [
-        { id: 'adventurer-neutral', label: '冒险家' },
-        { id: 'avataaars-neutral', label: '卡通' },
-        { id: 'bottts', label: '机器人' },
-        { id: 'fun-emoji', label: '趣表情' },
-        { id: 'lorelei', label: '插画' },
-        { id: 'pixel-art', label: '像素风' },
-        { id: 'notionists', label: '极简风' },
-        { id: 'shapes', label: '几何' },
-        { id: 'constellation', label: '星座' },
-        { id: 'planets', label: '星球' },
-        { id: 'toon-head', label: '漫头' },
-        { id: 'thumbs', label: '拇指' }
-      ];
-
-      function openAvatarModal() {
-        const av = currentUser.avatar_url
-          ? `<img src="${esc(currentUser.avatar_url)}" alt="">` : esc(initials(currentUser));
-        dialog.querySelector('#sdt-av-overlay')?.remove();
-        let pendingFile = null;
-        let previewObjUrl = '';
-        let activeTab = 'gallery';
-        let activeStyle = DICEBEAR_STYLES[0].id;
-        let selectedDiceKey = '';
-        let selectionId = 0;
-        let presets;
-        const renderPresets = () => {
-          if (presets) return;
-          presets = animatedAvatars();
-          const grid = wrap.querySelector('.sdt-av-presets');
-          grid.innerHTML = presets.map((p, idx) => `
-            <button type="button" class="sdt-av-preset" data-preset="${idx}" aria-pressed="false">
-              <img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(p.svg)}" alt="" decoding="async">
-              <span>${esc(p.name)}</span>
-            </button>`).join('');
-          grid.addEventListener('click', e => {
-            const btn = e.target.closest('[data-preset]');
-            if (!btn) return;
-            const preset = presets[Number(btn.dataset.preset)];
-            const file = new File([preset.svg], `preset-${btn.dataset.preset}.svg`, { type: 'image/svg+xml' });
-            selectFile(file, `已选动态头像 · ${preset.name}`, btn);
-          });
-        };
-        const wrap = document.createElement('div');
-        wrap.id = 'sdt-av-overlay';
-        wrap.className = 'sdt-av-overlay';
-        wrap.innerHTML = `
-          <div class="sdt-av-sheet" role="dialog" aria-modal="true" aria-label="更换头像">
-            <div class="sdt-av-head">
-              <h4>更换头像</h4>
-              <button type="button" class="sdt-av-close" aria-label="关闭">${accountIcon('close')}</button>
-            </div>
-            <div class="sdt-av-body">
-              <div class="sdt-av-stage">
-                <div class="sdt-av-preview" id="sdt-av-live">${av}</div>
-                <div class="sdt-av-tips">
-                  <div class="sdt-av-tip-title">全站统一头像</div>
-                  <div id="sdt-av-status-text" role="status">选择预设、动态头像或上传图片</div>
-                </div>
-              </div>
-              <div class="sdt-av-tabs" role="tablist">
-                <button type="button" class="sdt-av-tab is-active" data-av-tab="gallery" role="tab" aria-selected="true">预设头像库 (144)</button>
-                <button type="button" class="sdt-av-tab" data-av-tab="custom" role="tab" aria-selected="false">上传图片 / 动态 SVG</button>
-              </div>
-              <div class="sdt-av-panel" data-av-panel="gallery">
-                <div class="sdt-av-gallery-split">
-                  <div class="sdt-av-styles" id="sdt-av-styles">
-                    <button type="button" class="sdt-av-style-pill sdt-av-style-random" id="sdt-av-random">${accountIcon('shuffle')} 随机一款</button>
-                    ${DICEBEAR_STYLES.map((s, idx) => `
-                      <button type="button" class="sdt-av-style-pill${idx === 0 ? ' is-active' : ''}" data-av-style="${s.id}">${esc(s.label)}</button>
-                    `).join('')}
-                  </div>
-                  <div class="sdt-av-dice-grid" id="sdt-av-dice-grid"></div>
-                </div>
-                <div class="sdt-av-credit">
-                  <span>点选后点击「确认使用」即可全站生效</span>
-                  <a href="${DICEBEAR_BASE}/ATTRIBUTION.txt" target="_blank" rel="noopener noreferrer">DiceBear · 授权说明</a>
-                </div>
-              </div>
-              <div class="sdt-av-panel" data-av-panel="custom" hidden>
-                <div class="sdt-av-drop" id="sdt-av-drop" tabindex="0" role="button">
-                  <input type="file" id="sdt-av-file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" hidden>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                  <span id="sdt-av-drop-text">选择或拖入 PNG、JPG、WebP、SVG</span>
-                </div>
-                <div class="sdt-av-presets-label">星梦原创 · 动态头像</div>
-                <div class="sdt-av-presets" role="group" aria-label="星梦原创动态头像"></div>
-              </div>
-            </div>
-            <div class="sdt-av-foot">
-              ${currentUser.avatar_url ? `<button type="button" class="sdt-btn sdt-btn-sm sdt-btn-danger" id="sdt-av-reset">恢复默认</button>` : '<span></span>'}
-              <div style="display:flex;gap:8px">
-                <button type="button" class="sdt-btn sdt-btn-sm" id="sdt-av-cancel">取消</button>
-                <button type="button" class="sdt-btn sdt-btn-primary sdt-btn-sm" id="sdt-av-confirm" disabled>确认使用</button>
-              </div>
-            </div>
-          </div>
-        `;
-        dialog.appendChild(wrap);
-
-        const closeSheet = () => {
-          if (previewObjUrl) URL.revokeObjectURL(previewObjUrl);
-          selectionId++;
-          wrap.remove();
-        };
-        const liveEl = wrap.querySelector('#sdt-av-live');
-        const statusText = wrap.querySelector('#sdt-av-status-text');
-        const dropEl = wrap.querySelector('#sdt-av-drop');
-        const dropText = wrap.querySelector('#sdt-av-drop-text');
-        const fileEl = wrap.querySelector('#sdt-av-file');
-        const confirmBtn = wrap.querySelector('#sdt-av-confirm');
-        const resetBtn = wrap.querySelector('#sdt-av-reset');
-        const diceGrid = wrap.querySelector('#sdt-av-dice-grid');
-
-        const sheetStatus = saveStatus(wrap.querySelector('.sdt-av-body'));
-        const markSelection = (preset, diceKey = '') => {
-          selectedDiceKey = diceKey;
-          wrap.querySelectorAll('[data-preset]').forEach(btn => {
-            btn.setAttribute('aria-pressed', String(btn === preset));
-          });
-          diceGrid.querySelectorAll('.sdt-av-dice-item').forEach(el => {
-            el.classList.toggle('is-selected', el.dataset.diceKey === diceKey);
-          });
-        };
-        const selectFile = (file, labelText, preset = null, diceKey = '') => {
-          if (!file || confirmBtn.hasAttribute('aria-busy') || resetBtn?.hasAttribute('aria-busy')) return;
-          sheetStatus();
-          selectionId++;
-          markSelection(preset, diceKey);
-          pendingFile = file;
-          if (previewObjUrl) URL.revokeObjectURL(previewObjUrl);
-          previewObjUrl = URL.createObjectURL(file);
-          liveEl.innerHTML = `<img src="${previewObjUrl}" alt="预览">`;
-          const summary = labelText || `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
-          if (statusText) statusText.textContent = summary;
-          dropText.textContent = labelText ? '选择或拖入 PNG、JPG、WebP、SVG' : summary;
-          confirmBtn.disabled = false;
-        };
-
-        const selectDiceAvatar = async (styleId, num) => {
-          const key = `${styleId}:${num}`;
-          const request = ++selectionId;
-          markSelection(null, key);
-          const url = `${DICEBEAR_BASE}/${styleId}/${num}.svg`;
-          liveEl.innerHTML = `<img src="${url}" alt="预览">`;
-          confirmBtn.disabled = true;
-          if (statusText) statusText.textContent = '正在加载所选预设头像…';
-          try {
-            const resp = await fetch(url, { mode: 'cors' });
-            if (!resp.ok) throw new Error('HTTP ' + resp.status);
-            const svgText = await resp.text();
-            if (request !== selectionId || !wrap.isConnected) return;
-            const blob = new Blob([svgText], { type: 'image/svg+xml' });
-            blob.name = `dicebear-${styleId}-${num}.svg`;
-            const st = DICEBEAR_STYLES.find(x => x.id === styleId);
-            selectFile(blob, `已选预设：${st ? st.label : styleId} #${num}`, null, key);
-          } catch (err) {
-            if (request !== selectionId || !wrap.isConnected) return;
-            if (statusText) statusText.textContent = '加载该预设失败，请重试或切换其他头像';
-          }
-        };
-
-        const renderDiceGrid = (styleId) => {
-          activeStyle = styleId;
-          wrap.querySelectorAll('[data-av-style]').forEach(el => {
-            el.classList.toggle('is-active', el.dataset.avStyle === styleId);
-          });
-          const items = [];
-          for (let i = 1; i <= 12; i++) {
-            const key = `${styleId}:${i}`;
-            const sel = selectedDiceKey === key ? ' is-selected' : '';
-            items.push(`<button type="button" class="sdt-av-dice-item${sel}" data-dice-key="${key}" data-dice-num="${i}" aria-label="选择预设头像 ${i}"><img src="${DICEBEAR_BASE}/${styleId}/${i}.svg" alt="" loading="lazy" decoding="async"></button>`);
-          }
-          diceGrid.innerHTML = items.join('');
-          diceGrid.querySelectorAll('.sdt-av-dice-item').forEach(btn => {
-            btn.addEventListener('click', () => selectDiceAvatar(styleId, Number(btn.dataset.diceNum)));
-          });
-        };
-        renderDiceGrid(activeStyle);
-
-        wrap.querySelectorAll('[data-av-tab]').forEach(tabBtn => {
-          tabBtn.addEventListener('click', () => {
-            activeTab = tabBtn.dataset.avTab;
-            if (activeTab === 'custom') renderPresets();
-            wrap.querySelectorAll('[data-av-tab]').forEach(b => {
-              const on = b.dataset.avTab === activeTab;
-              b.classList.toggle('is-active', on);
-              b.setAttribute('aria-selected', on ? 'true' : 'false');
-            });
-            wrap.querySelectorAll('[data-av-panel]').forEach(p => {
-              p.hidden = p.dataset.avPanel !== activeTab;
-            });
-          });
-        });
-        wrap.querySelectorAll('[data-av-style]').forEach(btn => {
-          btn.addEventListener('click', () => renderDiceGrid(btn.dataset.avStyle));
-        });
-        wrap.querySelector('#sdt-av-random')?.addEventListener('click', () => {
-          const st = DICEBEAR_STYLES[Math.floor(Math.random() * DICEBEAR_STYLES.length)];
-          const num = 1 + Math.floor(Math.random() * 12);
-          renderDiceGrid(st.id);
-          selectDiceAvatar(st.id, num);
-        });
-
-        wrap.addEventListener('click', e => { if (e.target === wrap && !wrap.querySelector('[aria-busy="true"]')) closeSheet(); });
-        wrap.querySelector('.sdt-av-close').addEventListener('click', closeSheet);
-        wrap.querySelector('#sdt-av-cancel').addEventListener('click', closeSheet);
-        dropEl.addEventListener('click', e => { if (e.target !== fileEl) fileEl.click(); });
-        dropEl.addEventListener('keydown', e => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            fileEl.click();
-          }
-        });
-        dropEl.addEventListener('dragover', e => { e.preventDefault(); dropEl.classList.add('is-drag'); });
-        dropEl.addEventListener('dragleave', () => dropEl.classList.remove('is-drag'));
-        dropEl.addEventListener('drop', e => {
-          e.preventDefault(); dropEl.classList.remove('is-drag');
-          const f = e.dataTransfer?.files?.[0];
-          if (f) selectFile(f);
-        });
-        fileEl.addEventListener('change', () => {
-          const f = fileEl.files?.[0];
-          if (f) selectFile(f);
-        });
-        function updateAvatar(button, reset) {
-          const controls = [...wrap.querySelectorAll('button, input')].filter(el => el !== button);
-          const busy = reset ? (isEn ? 'Resetting…' : '恢复中…') : (isEn ? 'Uploading…' : '上传中…');
-          runSave(button, controls, sheetStatus, async () => {
-            const options = { method: reset ? 'DELETE' : 'POST' };
-            let message = isEn ? 'Default avatar restored.' : '已恢复默认头像';
-            if (!reset) {
-              const { blob, name, note } = await prepareAvatarPayload(pendingFile);
-              options.body = new FormData();
-              options.body.append('file', blob, name);
-              message = note || T.avatarSaved;
-            }
-            const user = savedUser(await api('/v1/me/avatar', options), u.id);
-            if (currentUser?.id !== u.id) return;
-            currentUser = { ...currentUser, avatar_url: user.avatar_url };
-            renderNav();
-            if (!avTrigger.isConnected || !dialog.open) return;
-            closeSheet();
-            dialog.querySelector('#sdt-avatar-preview').innerHTML = user.avatar_url
-              ? `<img src="${esc(user.avatar_url)}" alt="">` : esc(initials(currentUser));
-            avTrigger.focus({ preventScroll: true });
-            avatarStatus('success', message);
-          }, busy);
-        }
-
-        confirmBtn.addEventListener('click', () => {
-          if (pendingFile) updateAvatar(confirmBtn, false);
-        });
-        resetBtn?.addEventListener('click', () => updateAvatar(resetBtn, true));
-      }
-
       avTrigger.addEventListener('click', () => {
-        avatarStatus();
-        openAvatarModal();
+        saveStatus(avTrigger.closest('.sdt-profile-hero'))();
+        openAvatarModal('svg');
       });
 
       dialog.querySelectorAll('[data-edit-field]').forEach(btn => {
@@ -2829,15 +2820,22 @@
     if (!dialog.open) dialog.showModal();
     if (restoreFocus) selected.focus({ preventScroll: true });
     selected.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    if (avatarRoute) openAvatarModal(avatarRoute.sub, avatarRoute.style);
   }
 
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
-  dialog.addEventListener('close', () => { dialog.classList.remove('is-wide'); clearModalHash(); });
-  navBtn.addEventListener('click', () => currentUser ? openProfileModal() : openLoginModal());
-  window.addEventListener('hashchange', () => {
-    const parsed = parseModalHash();
-    if (parsed && currentUser) openProfileModal(parsed.tab, parsed.sub);
+  dialog.addEventListener('cancel', e => {
+    if (!detachAvatar) return;
+    e.preventDefault();
+    dialog.querySelector('#sdt-av-cancel')?.click();
   });
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    detachAvatar?.();
+    dialog.classList.remove('is-wide');
+    clearModalHash();
+  });
+  navBtn.addEventListener('click', () => currentUser ? openProfileModal() : openLoginModal());
 
   // Ensure all StarDream family topbars include "+更多" consistently
   try {
@@ -2866,16 +2864,15 @@
     api('/v1/auth/providers').then(p => { oauthProviders = { github: !!p.github, google: !!p.google }; }).catch(() => {}),
     api('/v1/me').then(res => { if (res && res.user) { currentUser = res.user; renderNav(); } }).catch(() => {}),
   ]).then(() => {
+    // Wait for both the viewer and the login providers before interpreting shared links.
+    window.addEventListener('hashchange', openLinkedModal);
     if (authErr) {
       openLoginModal('code');
       showMsg(dialog.querySelector('#sdt-login-msg'), T.oauthErrMap[authErr] || T.netErr, true);
-    } else if ((authStatus === 'new' || authStatus === 'bound') && currentUser) {
+    } else if (currentUser && (authStatus === 'new' || authStatus === 'bound') && parseModalHash()?.tab !== 'avatar') {
       openProfileModal();
       if (authStatus === 'bound') showMsg(dialog.querySelector('#sdt-profile-msg'), T.oauthBoundMsg, false);
-    } else if (currentUser) {
-      const parsed = parseModalHash();
-      if (parsed) openProfileModal(parsed.tab, parsed.sub);
-    }
+    } else openLinkedModal();
   });
 
   // Passive anonymized browser fingerprint collection (once per browser session, zero PII)

@@ -12,9 +12,13 @@
 - `starCoin()` 在侧栏、余额卡和签到奖励共用圆角金星 SVG。每个实例使用独立渐变 ID，扫光被限制在币面，动效为位移与透明度变换，系统减少动态效果时停用。 [2026-12-14 | Codex | GPT-6]
 - 共享导航与 HTML 回退的中文标签用「博客」。继续保留文章标题、正文、元数据中的技术博客全称。 [2026-12-14 | Codex | GPT-6]
 
-## 动态头像
+## 头像选择与分享
 
-- `js/auth.js` 的 `animatedAvatars()` 在首次切换到「上传图片 / 动态 SVG」时生成 8 款独立 SVG，沿用预览和 `/v1/me/avatar` 上传流程。仅在系统允许动效时播放。头像库切换以最后一次选择为准，`css/auth.css` 的 `.sdt-av-preset` 通过 `aria-pressed` 显示选中状态。已用模拟账号验证选择与保存，8 款均通过 Go 的 `ProcessAvatarMedia` 校验，桌面及 320px、375px 宽度下弹窗无横向溢出。 [2026-12-14 | Codex | GPT-6]
+- `js/auth.js` 的 `openAvatarModal` 按需从 `/imgs/avatars/stardream-v1/` 加载 24 对动态 SVG 和 256px 透明 PNG。动态效果遵循系统减少动效设置。同一图案切换动静格式可继续预览，点击确认才向 `/v1/me/avatar` 提交选中的文件。48 个文件均通过 Go 的 `ProcessAvatarMedia` 校验。 [2026-12-21 | Codex | GPT-6]
+- 主站及博客的 `#sdt=avatar:svg`、`#sdt=avatar:png`、`#sdt=avatar:gallery` 可直达对应标签，预设库还可追加风格，如 `#sdt=avatar:gallery:pixel-art`。复制分类链接只带公开路径和分类。未登录可预览，登录后返回对应分类。关闭选择器回到基本资料，访客关闭时清除头像片段。 [2026-12-21 | Codex | GPT-6]
+- 图库按版本目录缓存。新版本先用 `python3 scripts/publish-avatar-set.py stardream-v1`（参数替换为新版本）校验并发布配对图片，已存在的目录只校验不覆盖。核对跨站访问及响应类型后按仓库规则检查并发布共享账号资源。 [2026-12-21 | Codex | GPT-6]
+
+- `scripts/avatar-picker.test.cjs` 使用 jsdom 和模拟接口验证分类链接、登录后返回、确认保存以及原有收支链接。公网验证博客 SVG 和 PNG 各 24 款、刷新保留机器人风格，主站 375px 下可选中橘猫，博客 320px 下直达像素风，星门跨站预览可用。 [2026-12-21 | Codex | GPT-6]
 
 ## 分享名片
 
