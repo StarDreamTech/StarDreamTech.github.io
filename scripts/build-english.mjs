@@ -118,7 +118,7 @@ English: ${origin}/en/llms.txt
 
 ${summaries.join('\n')}
 
-Desktop releases include Starclip v0.2.7, Starshot v0.3.3, StarVault v0.1.4 and StarEnvoy v2.5.2. StarLock 0.8.0 is a development version.
+Desktop releases include Starclip v0.2.7, Starshot v0.3.3, StarVault v0.1.4 and StarEnvoy v2.5.3. StarLock 0.8.0 is a development version.
 
 ## StarLock developer documentation
 
