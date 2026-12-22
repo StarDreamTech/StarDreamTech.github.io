@@ -35,7 +35,7 @@
 - 星相 StarPersona：https://stardreamfly.com/projects/starpersona/ （`projects/starpersona/index.html`）
 - 星盘 StarDash：https://stardreamfly.com/projects/stardash/ （`projects/stardash/index.html`）
 
-星笺 v0.2.7、星镜 v0.3.3、星匣 v0.1.4 与星使 v2.5.1 已有正式安装包。星锁和星哨已有功能实现，尚无正式 Release。星码为 fork 初始化、星搭子为第 0 期前端预览、星相和星盘为项目筹备。筹备能力明确标为规划，不提供虚构下载入口。私有项目不列入公开目录，官网与 Homebrew 安装源不计作产品。
+星笺 v0.2.7、星镜 v0.3.3、星匣 v0.1.4 与星使 v2.5.2 已有正式安装包。星锁和星哨已有功能实现，尚无正式 Release。星码为 fork 初始化、星搭子为第 0 期前端预览、星相和星盘为项目筹备。筹备能力明确标为规划，不提供虚构下载入口。私有项目不列入公开目录，官网与 Homebrew 安装源不计作产品。
 
 星锁按 0.8.0 源码与文档核对，包含八种挑战、托管 SDK、Vue 3 和 React 18/19 组件，以及 Python / Go 服务端 SDK。介绍页提供 README、接入指南与框架示例入口。在线交互 demo 采用浏览器内演示判定；正式业务接入继续使用服务端校验，npm 包与公共验证 API 尚未发布。
 
