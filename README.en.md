@@ -35,7 +35,7 @@ The home page lists 10 public product projects with their own description, statu
 - [StarPersona](https://stardreamfly.com/en/projects/starpersona/)
 - [StarDash](https://stardreamfly.com/en/projects/stardash/)
 
-The catalog snapshot lists Starclip v0.2.7, Starshot v0.3.3, StarVault v0.1.4 and StarEnvoy v2.6.0 with installers. StarLock and StarWatch have implementations without official releases. StarCode is an initialized fork, StarBuddy a Phase 0 frontend preview, and StarPersona and StarDash are listed as planning-stage projects. Planned capabilities are labeled accordingly. Private projects, the organization site and Homebrew distribution repositories are excluded from the product count.
+The catalog snapshot lists Starclip v0.2.7, Starshot v0.3.3, StarVault v0.1.4 and StarEnvoy v2.6.1 with installers. StarLock and StarWatch have implementations without official releases. StarCode is an initialized fork, StarBuddy a Phase 0 frontend preview, and StarPersona and StarDash are listed as planning-stage projects. Planned capabilities are labeled accordingly. Private projects, the organization site and Homebrew distribution repositories are excluded from the product count.
 
 StarLock information follows its 0.8.0 source and documentation: eight challenge types, a hosted SDK, Vue 3 and React 18/19 components, and Python / Go backend SDKs. Public verification APIs and npm packages have not been released.
 
