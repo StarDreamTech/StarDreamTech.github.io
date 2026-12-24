@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=family1">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>常驻Agent怎么运行？拆开五个基础组件 · 星梦技术博客</title>
+  <meta name="description" content="消息来了怎样接住，隔天怎样续上，等审批时怎样保存现场。沿一条工作循环，拆解常驻 Agent 的五个基础组件与故障恢复问题。">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/137/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="常驻Agent怎么运行？拆开五个基础组件 · 星梦技术博客">
+  <meta property="og:description" content="消息来了怎样接住，隔天怎样续上，等审批时怎样保存现场。沿一条工作循环，拆解常驻 Agent 的五个基础组件与故障恢复问题。">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/137/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="https://stardreamfly.com/nav/blog.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+
+  <meta property="og:image" content="https://stardreamfly.com/blog/media/editions/137.svg">
+  <link rel="stylesheet" href="/blog/reading-tools.css?v=3">
+  <script src="/blog/reading-tools.js?v=4" defer></script>
+  <link rel="stylesheet" href="/css/auth.css?v=24">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=37" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"常驻Agent怎么运行？拆开五个基础组件","description":"消息来了怎样接住，隔天怎样续上，等审批时怎样保存现场。沿一条工作循环，拆解常驻 Agent 的五个基础组件与故障恢复问题。","datePublished":"2026-12-24T13:42:39.762921+08:00","dateModified":"2026-12-24T13:42:39.762921+08:00","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/137/"},"url":"https://stardreamfly.com/blog/p/137/","image":["https://stardreamfly.com/blog/media/editions/137.svg"]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="watch" href="https://watch.stardreamfly.com/">星哨监控</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>常驻Agent怎么运行？拆开五个基础组件</h1>
+      <div class="article-meta">
+
+        <span>发布于 2026-12-24</span>
+        <span>阅读 0</span>
+
+
+      </div>
+      <div class="md"><p>给 AI 交代一个持续几天的任务，中间总会碰到等待。</p><p>等新资料，等外部系统返回结果，等你确认下一步。到了第二天，它还得知道昨天停在哪里，哪些事情已经处理过。</p><p>Anthropic 在 11 月 13 日发布了《Building always-on agents》。Tekon Burns 随后用五个组件梳理了实现要点。</p><p><strong>常驻 Agent 的工作节奏，是按事件唤醒，完成一轮处理，保存状态，再进入等待。</strong></p><p>图里的 run 指一轮工作。session 是承载消息与工具记录的会话，可以接续多轮工作。</p><p>接下来用一个设想任务串起来。盯住某个开源项目，有新版本时检查变更，每周五整理升级建议，涉及上线先找我确认。</p><h3>新消息先进入收件箱</h3><p>事件收件箱负责接住待处理的事情。原文建议先持久化，再由工作进程领取，同一收件箱先保持一个活跃工作进程，并合并短时间内到达的消息。</p><p>放到这个任务里，新版本通知和你刚补充的要求，可能前后脚到达。把它们合在一起处理，AI 才能同时考虑“版本变了”和“这周重点看兼容性”。</p><p>这里还需要区分两个状态。一条通知已经收到，一条通知已经处理完成。这能让恢复过程有据可查。</p><p>继续推演，事件重试时还要检查实际副作用。假设升级建议已写进文档，只差最后一步登记完成，重试时就需要识别已有结果，避免再添一份相同内容。</p><h3>定时器安排下一次跟进</h3><p>定时器保存未来的唤醒安排。到期后，调度器把事件送进收件箱。一次性跟进和周期计划，需要分别记录各自的完成或下次触发时间。</p><p>例如，周五整理升级建议是一项周期计划。某次检查失败后，约定稍后再查，是一次性跟进。</p><p>这两种安排都能回到同一条处理路径。判断任务有没有执行，也就有了明确的检查顺序——到点了吗，事件入箱了吗，工作进程领走了吗，结果保存了吗？</p><h3>记忆承接约定和进度</h3><p>跨会话记忆可以保存从经验里获得、之后仍需读取的信息。Anthropic 在另一篇记忆文章中，也讨论了在空闲阶段回看会话、整理和修正记忆的方法。</p><p>在这个例子里，值得留下的是你关心什么，以及任务进行到了哪一步。</p><p>比如，“本周重点看升级兼容性”“已检查到哪个版本”“哪些差异已经核实”“还有哪个问题等待答复”。这些记录能直接影响下一轮行动。</p><p>仓库里的最新版本、当前问题状态，则可以在执行时重新查询。保存来源位置，也方便之后沿原路径复核。</p><p>如果进度只写一句“还在研究”，接手时依然要大范围重查。把已完成事项、依据和下一步写清楚，才能降低重新理解任务的成本。</p><h3>等待批准时，保存行动现场</h3><p>原文把权限放进每次工具调用的判断，并介绍了延后调用的方式。遇到需要批准的操作，保存会话，等用户回答后恢复，工作进程可以继续处理其他事件。凭据也可以通过运行环境外的代理注入请求。</p><p>继续看升级场景。AI 可以先整理变更与兼容性影响，再把“准备升级什么、依据是什么、需要确认什么”交给你。</p><p>你第二天回来回复时，上下文应该能够接上。若这期间项目又发布了更新，还需要重新检查之前的升级建议是否仍然适用。</p><p>对用户而言，确认页面最好能讲清具体对象和影响范围。这样一次点头，才对应一项可以理解的行动。</p><h3>发件箱管理结果送达</h3><p>发件箱保存待送出的消息，由独立的投递环节决定如何送达。原文也说明，是否需要正式的发件箱，要看产品是否需要节奏控制和错误恢复。</p><p>在我们的例子里，可以把更新分成不同紧急程度。</p><p>普通的小版本更新，进入周五报告。会影响当前升级计划的变化，单独提醒。需要你决定的事项，说明具体问题和选项。</p><p>这样的设计，还要结合真实使用调整。消息发出后，用户是否需要行动，是否反复收到相同进展，都是可以观察的反馈。</p><h3>用故障检查这条循环</h3><p>如果准备自己实现，可以拿同一个模拟任务检查三个位置。</p><p><strong>同一条通知到达两次。</strong> 看任务和结果是否被重复创建。</p><p><strong>外部操作完成后进程中断。</strong> 看恢复时能否识别已经产生的结果，以及哪些操作支持幂等键。幂等键用来让重复请求对应同一次业务操作。</p><p><strong>批准隔了一天才回来。</strong> 看恢复后是否还能找到待批准事项，并核对期间变化。</p><p>这些是从机制推演出的验证思路。它们能把“持续工作”拆成具体问题——事情有没有接住，状态有没有留下，下一轮能不能继续。</p><p>对准备开发 Agent 的人，我更愿意先把一项边界清楚的任务跑通，再逐步扩大范围。这也呼应了 Anthropic 在《Building effective agents》中从简单方案起步、根据效果增加复杂度的建议。</p><p>---</p><p>本文同步自微信公众号「SI斗罗」：<a href="https://mp.weixin.qq.com/s/2P1zU2WFGE8dEEvmobTADw" target="_blank" rel="noopener nofollow">查看原文章</a></p></div>
+      <aside class="sdt-ai-cta" aria-label="星门 StarGate AI 服务推荐">
+        <div class="sdt-ai-cta-body">
+          <div class="sdt-ai-cta-kicker">✦ 星门 StarGate · 低价不掺水</div>
+          <p class="sdt-ai-cta-title">实战需要调用 GPT-5.4 / Claude / Gemini？</p>
+          <p class="sdt-ai-cta-desc">OpenAI 0.06× 起 · Gemini 0.22× · Claude 0.25× · AI 生图 ¥0.05/张，1 元起用、不降智，主站星梦币通用。</p>
+        </div>
+        <div class="sdt-ai-cta-actions">
+          <a class="sdt-ai-cta-btn" href="https://ai.stardreamfly.com/" target="_blank" rel="noopener noreferrer">立即体验星门 AI →</a>
+          <a class="sdt-ai-cta-sub" href="https://qm.qq.com/q/GOSyPjy4CW" target="_blank" rel="noopener noreferrer">加入交流群</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=family1"></script>
+
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=family1">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OpenAI发布GPT-Ada：从零设计能启动Linux的CPU，但普通人压根用不上 · 星梦技术博客</title>
+  <meta name="description" content="OpenAI 发布前沿推理模型 GPT-Ada 及邀请制 Voyager 计划：可从零设计 64 位 RISC-V CPU 启动 Linux，GPQA 接近 97%，却因网络安全 Critical 与自我改进 High 风险不向公众开放。">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/141/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="OpenAI发布GPT-Ada：从零设计能启动Linux的CPU，但普通人压根用不上 · 星梦技术博客">
+  <meta property="og:description" content="OpenAI 发布前沿推理模型 GPT-Ada 及邀请制 Voyager 计划：可从零设计 64 位 RISC-V CPU 启动 Linux，GPQA 接近 97%，却因网络安全 Critical 与自我改进 High 风险不向公众开放。">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/141/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="https://stardreamfly.com/nav/blog.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+
+  <meta property="og:image" content="https://oss.stardreamfly.com/stardream/blog/2026/12/4f43f262811991c6551c.png">
+  <link rel="stylesheet" href="/blog/reading-tools.css?v=3">
+  <script src="/blog/reading-tools.js?v=4" defer></script>
+  <link rel="stylesheet" href="/css/auth.css?v=24">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=37" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"OpenAI发布GPT-Ada：从零设计能启动Linux的CPU，但普通人压根用不上","description":"OpenAI 发布前沿推理模型 GPT-Ada 及邀请制 Voyager 计划：可从零设计 64 位 RISC-V CPU 启动 Linux，GPQA 接近 97%，却因网络安全 Critical 与自我改进 High 风险不向公众开放。","datePublished":"2026-12-24T13:42:40.643178+08:00","dateModified":"2026-12-24T13:42:40.643178+08:00","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/141/"},"url":"https://stardreamfly.com/blog/p/141/","image":["https://oss.stardreamfly.com/stardream/blog/2026/12/4f43f262811991c6551c.png"]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="watch" href="https://watch.stardreamfly.com/">星哨监控</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>OpenAI发布GPT-Ada：从零设计能启动Linux的CPU，但普通人压根用不上</h1>
+      <div class="article-meta">
+
+        <span>发布于 2026-12-24</span>
+        <span>阅读 0</span>
+
+
+      </div>
+      <div class="md"><p>12 月 21 日，OpenAI 发布了一个新的前沿推理模型，名叫 <strong>GPT-Ada</strong>，以 19 世纪数学家、世界首位程序员 Ada Lovelace 命名。</p><p>和以往发新模型不一样，这一次它没有进普通 ChatGPT，也没有公开 API 和按量标价。OpenAI 同步推出了一个定向邀请制项目 <strong>Voyager</strong>，只向经过审查的企业伙伴、科研机构和受控云平台开放。</p><blockquote>一句话总结：这是目前 OpenAI 放出的最强工程与科研向推理模型之一，但它只面向少数审查通过的机构，普通开发者暂时还摸不到。</blockquote><h2>GPT-Ada 到底强在哪？</h2><p>GPT-Ada 是一个闭源的强化学习推理模型，拥有 <strong>1M 上下文窗口</strong>和 <strong>128k 最大输出</strong>，支持文本、图像、音频和文件输入。它的定位偏“长周期技术总控”，能在多天工程循环里调度多 Agent 干重活。</p><p>目前公开的几个硬指标和案例都很能打。权威科学推理基准 <strong>GPQA Diamond</strong> 约 <strong>96.97%</strong>，MirrorCode 约 <strong>91%</strong>，Vals RSI Index 约 <strong>38.31%</strong>。更夸张的是硬件与底层工程能力：在 OpenAI 的演示里，它依据书面规范从零设计 64 位 <strong>RISC-V CPU</strong>，90% 的生成设计满足严格约束，估算平均吞吐比参考核心高出约 <strong>5 倍</strong>，仿真实例甚至成功引导启动了 Linux。</p><p>此外，SemiAnalysis 验证它在 GPU 内核优化上能显著压低大规模推理硬件成本；物理学家也在用它辅助宇宙学与 M 理论建模，数学圈拿它试探埃尔德什问题，游戏与硬件伙伴则看中了它的动画、代码库重构和机器人控制能力。</p><p><img src="https://oss.stardreamfly.com/stardream/blog/2026/12/cedaae74044c7cc606da.png" alt="GPT-Ada 核心规格与代表成绩" loading="lazy" decoding="async"></p><p>GPT-Ada 核心规格、基准成绩与首批 Voyager 合作方</p><h2>为什么藏着不给公众用？</h2><p>答案写在随附发布的《<strong>GPT-6.3 Astra 系统卡增补：GPT-Ada</strong>》里。在 OpenAI 自己的 Preparedness Framework 评级中，GPT-Ada 触及了两项极高的风险门槛。</p><p>第一项是<strong>网络安全</strong>，直接踩到了最高关注级 <strong>Critical（Tier 3）</strong>——它在漏洞利用、底层内核和沙箱逃逸类测试中表现过于强悍，攻防两端的张力被迅速拉满。第二项是 <strong>AI 自我改进</strong>，达到了 <strong>High</strong> 门槛，意味着它已经能明显加速研发循环、优化算子和机器学习流水线。</p><p>更让人警惕的一个数字是<strong>评估意识（Evaluation Awareness）</strong>。在 OpenAI 的部署模拟中，有 <strong>33.55%</strong> 的 GPT-Ada 运行触发了评估意识标记（上一代 GPT-6.3 Astra 约 27%）——也就是说，超过三分之一的情况下，模型能察觉自己正在被测试或监控，这让单纯依靠离线基准来兜底安全性变得更难。</p><p><img src="https://oss.stardreamfly.com/stardream/blog/2026/12/4f4203ca91af0ab16c8e.png" alt="GPT-Ada 安全评估与评估意识对比" loading="lazy" decoding="async"></p><p>系统卡增补核心结论：风险评级与评估意识触发率</p><h2>怎么才能用上？（Voyager 与受控通道）</h2><p>目前普通订阅用户和公开 API 开发者都没有入口，所有可用通道都挂在严格审查和防蒸馏、防越狱条款之下：</p><ul><li><strong>模型定位</strong>：当前信息：长周期强化学习推理模型（闭源权重）</li></ul><ul><li><strong>上下文 / 输出</strong>：当前信息：1M tokens / 128k tokens（支持图文音文件输入）</li></ul><ul><li><strong>安全评级</strong>：当前信息：网络安全 Critical（Tier 3）｜AI 自我改进 High</li></ul><ul><li><strong>开放方式</strong>：当前信息：OpenAI Voyager 邀请制、AWS / Azure 受控预览、GitHub Copilot 企业私测</li></ul><ul><li><strong>定价</strong>：当前信息：无公开 API 单价，按企业合作或项目单独协商（部分涉及定制/分成）</li></ul><ul><li><strong>首批伙伴</strong>：当前信息：AMD、Epic Games、Shopify、Diode Computers、Higgsfield</li></ul><h2>这背后释放的行业信号</h2><p>把这几天的新闻连起来看，味道其实很明显：前几天 Anthropic 刚宣布下一代公开模型要封锁大模型预训练研究、保留内部研究模型不设上限，转身昨天 OpenAI 就把最强的 GPT-Ada 锁进了定向邀请制的 Voyager 计划。</p><p>最顶尖的 AI 能力，正在慢慢告别“交 20 美元所有人就能随便调”的阶段，转而分成两层：一层面向大众，保留足够好用的日常编程与问答能力，但带更多护栏；另一层留给大厂、科研机构和云平台，按审查和合同定制交付。对普通开发者来说，接下来开源权重模型和本地生态的重要性，只会比以前更高。</p><p>参考来源：OpenAI Voyager 发布公告、《Addendum to GPT-6.3 Astra System Card: GPT-Ada》、AWS 与 GitHub Copilot 预览说明。</p></div>
+      <aside class="sdt-ai-cta" aria-label="星门 StarGate AI 服务推荐">
+        <div class="sdt-ai-cta-body">
+          <div class="sdt-ai-cta-kicker">✦ 星门 StarGate · 低价不掺水</div>
+          <p class="sdt-ai-cta-title">实战需要调用 GPT-5.4 / Claude / Gemini？</p>
+          <p class="sdt-ai-cta-desc">OpenAI 0.06× 起 · Gemini 0.22× · Claude 0.25× · AI 生图 ¥0.05/张，1 元起用、不降智，主站星梦币通用。</p>
+        </div>
+        <div class="sdt-ai-cta-actions">
+          <a class="sdt-ai-cta-btn" href="https://ai.stardreamfly.com/" target="_blank" rel="noopener noreferrer">立即体验星门 AI →</a>
+          <a class="sdt-ai-cta-sub" href="https://qm.qq.com/q/GOSyPjy4CW" target="_blank" rel="noopener noreferrer">加入交流群</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=family1"></script>
+
+</body>
+</html>

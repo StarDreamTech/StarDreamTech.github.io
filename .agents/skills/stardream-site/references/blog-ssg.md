@@ -23,6 +23,8 @@
 
 ## 前端改动
 
+- blog/library.mjs 与 blog/products.mjs 依据公开 API 返回的 recommend_weight 排序，默认同权重按最新发布，专栏保留章节顺序。blog/media/editions/ 提供 1200×630 SVG，按专题设计，缺图或加载失败使用 default.svg。scripts/blog-editions.py 可重生成本批封面。新增 135–144 号公开文章静态页。 [2026-12-24 | Codex | GPT-6]
+
 - 列表页 `blog/index.html` 卡片由 `article[data-post]` 改为真实 `<a href="/blog/p/<slug>/">`（去掉 JS 点击绑定），抓取器即便不执行 JS 也能顺着链接走。
 - `?id=` 旧链接仍走 SPA 详情；`renderDetail()` 会把 `#canonical` 改写成对应静态页 URL，避免详情视图的 canonical 指回列表页。
 - 样式从 `index.html` 内联 `<style>` 抽到 `blog/blog.css`，列表页与静态页共用。

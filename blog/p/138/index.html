@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=family1">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>只改最慢的那5%：fast-anything怎样做验收 · 星梦技术博客</title>
+  <meta name="description" content="不重写整套程序，只把最慢的热点函数换成Rust，再拿真实调用回放对账。结合官方文档与参考代码，拆解fast-anything的四步流程、适用函数边界，以及116倍加速里混了哪些因素。">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/138/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="只改最慢的那5%：fast-anything怎样做验收 · 星梦技术博客">
+  <meta property="og:description" content="不重写整套程序，只把最慢的热点函数换成Rust，再拿真实调用回放对账。结合官方文档与参考代码，拆解fast-anything的四步流程、适用函数边界，以及116倍加速里混了哪些因素。">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/138/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="https://stardreamfly.com/nav/blog.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+
+  <meta property="og:image" content="https://stardreamfly.com/blog/media/editions/138.svg">
+  <link rel="stylesheet" href="/blog/reading-tools.css?v=3">
+  <script src="/blog/reading-tools.js?v=4" defer></script>
+  <link rel="stylesheet" href="/css/auth.css?v=24">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=37" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"只改最慢的那5%：fast-anything怎样做验收","description":"不重写整套程序，只把最慢的热点函数换成Rust，再拿真实调用回放对账。结合官方文档与参考代码，拆解fast-anything的四步流程、适用函数边界，以及116倍加速里混了哪些因素。","datePublished":"2026-12-24T13:42:39.991481+08:00","dateModified":"2026-12-24T13:42:39.991481+08:00","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/138/"},"url":"https://stardreamfly.com/blog/p/138/","image":["https://stardreamfly.com/blog/media/editions/138.svg"]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="watch" href="https://watch.stardreamfly.com/">星哨监控</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>只改最慢的那5%：fast-anything怎样做验收</h1>
+      <div class="article-meta">
+
+        <span>发布于 2026-12-24</span>
+        <span>阅读 0</span>
+
+
+      </div>
+      <div class="md"><p>最近 GitHub 上冒出一批名字带 <code>-anything</code> 的开源工具。先是给编程 Agent 接逆向分析工具、要求结论带证据的 <code>morluto/rea</code>（Reverse Engineer Anything），接着是按界面或代码复刻软件的 <code>storytold/craft-anything</code>（目前还是早期 alpha）。</p><p>这两天又火了一个名字很像的项目：<code>EL4CTEO/fast-anything</code>。虽然名字撞车，但这几个项目分属不同作者，完全不是同一家出的系列。</p><p><strong>它干的事很克制：别把整个项目重写成 Rust，只改最慢的那 5%。</strong></p><p>原应用照常保留，先找出拖慢速度的那一小段函数，单独生成 Rust 包，拿真实调用回放对账；算得过账再换上去，随时能一键退回原版。</p><p>截至 11 月 24 日晚，这个刚建仓三天的 MIT 开源项目已经涨到约 3400 星，最新正式版到了 v0.8.6。我翻了它的官方文档、发行说明、<code>examples</code> 目录里的参考移植代码，以及两篇公开的第三方评测，看看它到底是怎么找瓶颈、做验收的。</p><h2>01 四步流水线：先录调用，对上答案才替换</h2><p>官方把整套动作拆成了四个核心命令，既可以一步跑完，也能分段执行：</p><p><strong>第一步，<code>scan</code> 找瓶颈。</strong> 跑一遍你的程序，按「耗时 × 可移植性」给函数排个序，挑出最值得动刀的地方，同时标明哪些函数因为带副作用不适合搬。</p><p><strong>第二步，<code>port</code> 录调用。</strong> 最多记录 500 次真实调用的输入和输出，在旁边生成一个只包含这段逻辑的独立 Rust 包，并写好一份 <code>TASK.md</code>。你可以把它交给 Claude Code 等编程 Agent（项目内置了插件、MCP 和 Skill），也可以自己手写这段 Rust。</p><p><strong>第三步，<code>verify</code> 对答案。</strong> 用 release 模式编译 Rust，把刚才录下的真实调用全部回放一遍。它还会自动派生一批边界用例——比如空输入、非 ASCII 字符、NaN 和正负无穷，让原函数先跑出标准答案，再拿 Rust 的输出逐个比对。浮点数默认允许 <code>1e-9</code> 的误差，连该报错的地方也得对齐。</p><p><strong>第四步，<code>enable</code> 换入。</strong> 只有验证全过，才允许把这段 Rust 真正换进程序里。想撤回时，随时可以用 <code>disable</code> 按标记整段换回原代码，或者加个环境变量 <code>FAST_ANYTHING_DISABLE=1</code>，让单次运行直接走原逻辑。</p><h2>02 哪些函数能搬，哪些碰不了</h2><p>这套「录输入、对输出」的玩法，决定了它最喜欢的是<strong>顶层、结果确定、只收发普通数据的纯函数</strong>。</p><p>像数字、字符串、列表、字典、类型化数组，或者 Python 里的模块级函数、静态方法、dataclass、<code>NamedTuple</code>、数值型 NumPy 数组，都在它的舒适区里。官方 README 目前列出的支持范围已经扩展到了 11 类运行时：</p><p><strong>官方声明支持的语言与运行时版本</strong></p><p><strong>脚本与动态语言</strong>　Python 3.10+ · JS/TS (Node 22+ / Bun / Deno) · Ruby 3.3+ · PHP 8.1+ (需 FFI) · R 4.0+</p><p><strong>编译与托管语言</strong>　Java 22+ · Kotlin/JVM · Go 1.22+ · C / C++ · C# (.NET 8+)</p><p>反过来，凡是和上下文或外部状态搅在一起的逻辑，<code>scan</code> 都会拒绝或降权：</p><p><strong>带状态与特殊控制流</strong>：类上的普通实例方法、异步函数（async）、生成器。</p><p><strong>外部 I/O 与不确定结果</strong>：读写文件、网络请求、查数据库、改全局状态、生成随机数、读环境变量或读写标准流。</p><p>还有一个很容易踩的坑：<strong>应该搬最外层、能一次切进 Rust 的大循环，而不是在循环里被调用几万次的小函数。</strong> 官方特意拿字符串去重举例——如果只把最内层算编辑距离的小函数搬去 Rust，加速会大打折扣，因为频繁跨语言边界（FFI）的开销就把收益吃掉了。</p><h2>03 回放全过，不代表能省掉你自己的测试</h2><p><code>verify</code> 的回放加派生边界，确实能拦住不少隐蔽 bug。官方举过一个例子：有段移植代码表面上看逻辑全对，其实把「按字符比较」写成了「按字节比较」，结果在 500 次真实调用里被揪出了 148 次不一致。</p><p>但回放本质上只是<strong>用录下来的样本对账</strong>，不是全程序的形式化证明：</p><p><strong>没出现过的输入分布它管不到</strong>。如果线上来了录制阶段从未见过的极端结构，依然可能翻车。</p><p><strong>跨语言调用不是免费的</strong>。官方有一条很实在的保护规则：哪怕你写得完全正确，只要单次调用耗时比原函数还慢，默认就不会 <code>enable</code>。活儿太小的时候，换成 Rust 反而更慢。</p><p>所以「验收通过」的真实含义是：<strong>在当前录到的这批样本和常规边界上，输出与原函数一致，而且这笔替换在耗时上划算。</strong> 原项目该有的单元测试和集成测试，一样都不能省。</p><h2>04 116倍加速是怎么来的？把口径拆开看</h2><p>官方 README 里最吸睛的数字，是 Python 模糊去重（700 个名字）：耗时从 <strong>4.91 秒降到 42 毫秒，快了 116 倍</strong>。同类的去重例子里，TypeScript、PHP、Go、Ruby、C# 的官方自测在 13 倍到 55 倍之间；Java 整程序约 3 倍（函数本身约 11 倍，大头卡在 JVM 启动）；C 的 Mandelbrot 约 3.4 倍，C++ 去重约 2.7 倍。</p><p>看到「116 倍」先别急着嗨，去翻一下官方仓库 <code>examples/fuzzy-dedupe</code> 里的代码，就能看清这个数字是怎么凑出来的：</p><p>Python 原版 <code>fuzzy.py</code> 是<strong>单线程、双重循环、最朴素的 Levenshtein 编辑距离</strong>；而官方供 CI 使用的 Rust 参考移植 <code>lib.rs</code>，不仅换了语言，还顺手干了另外两件事：</p><p><strong>1.算法剪枝</strong>：先做公共前缀和后缀裁剪，再按长度差提前退出，省掉了大量无效计算。</p><p><strong>2.多核并行</strong>：直接调用 <code>available_parallelism()</code> 按机器可用 CPU 核数开多线程，分摊完再合并。</p><p><strong>也就是说，116 倍里至少叠了三层buff：语言与编译器差异 + 算法剪枝 + 多核并行。</strong> 官方表格并没有把这三项拆开标注。数字本身可以在 <code>examples</code> 下复现，但不能把它当成「同样算法、单核对单核、仅仅因为换成了 Rust」。</p><p>第三方评测也印证了另一个关键差异——<strong>函数快了多少，和用户觉得程序快了多少，是两码事</strong>。</p><p><strong>AheadKit 在 DEV 上的实测</strong>：用约 1005 个名字的去重任务走完流程，35 组回放全过，热点函数本身快了约 <strong>110 倍</strong>，但算上启动、生成数据和打印固定开销后，整个程序端到端是 <strong>48 倍</strong>。</p><p><strong>Ian 在 DEV 上的热点核对</strong>：只跑了热点分析（未装 Rust 编译），确认官方例子里 99.95% 的时间都集中在外层那一个函数上，且参考实现确实会吃满多核。</p><p>放到你自己的项目里，先看一眼最慢的那个函数到底占整程序多少时间。要是它只占了 5% 不到，就算把这一小截加速一百倍，整个应用也快不出多少。官方自己的 Skill 里也写得很直白：<strong>耗时占比不到 2% 的函数，根本不值得搬。</strong></p><h2>05 顺手区分：它和 rust-anything 不是一回事</h2><p>差不多同一周，开源圈还有个名字极像的 <code>erkamyaman/rust-anything</code>（11 月 16 日开源，到 11 月 24 日已发到 v4.0.0）。两者都是先录原程序行为、再写 Rust 对照录像验收，连名字都像亲兄弟，但两个仓库互不引用，作者和目标也不一样：</p><p><strong><code>EL4CTEO/fast-anything</code></strong>：默认保住原应用，只把慢的那个热函数做成可逆补丁换上去。</p><p><strong><code>erkamyaman/rust-anything</code></strong>：除了搬局部热点，还能把整个 CLI、服务或库一块块替换，最终 lift 成纯 Rust 的独立二进制（官方案例里就有把整个 Node 服务搬成单二进制的做法）。</p><p>如果你只是有个批处理、文本解析、模糊匹配或打分脚本卡在某一段纯计算上，<code>fast-anything</code> 这种「不动全身、只换零件、算完对账」的思路会轻巧得多。</p><p>真打算在本地试的话，记得机器上要先装好 Rust 编译工具链，让编程 Agent 代写代码也会消耗你自己的模型额度。动手前先把<strong>函数耗时</strong>和<strong>整程序耗时</strong>分开记一笔，最好再做个单线程同算法的对照——到底是谁带来的加速，心里就有数了。</p><p>---</p><p>本文同步自微信公众号「SI斗罗」：<a href="https://mp.weixin.qq.com/s/y_zADtawSgb_xoclKTROEQ" target="_blank" rel="noopener nofollow">查看原文章</a></p></div>
+      <aside class="sdt-ai-cta" aria-label="星门 StarGate AI 服务推荐">
+        <div class="sdt-ai-cta-body">
+          <div class="sdt-ai-cta-kicker">✦ 星门 StarGate · 低价不掺水</div>
+          <p class="sdt-ai-cta-title">实战需要调用 GPT-5.4 / Claude / Gemini？</p>
+          <p class="sdt-ai-cta-desc">OpenAI 0.06× 起 · Gemini 0.22× · Claude 0.25× · AI 生图 ¥0.05/张，1 元起用、不降智，主站星梦币通用。</p>
+        </div>
+        <div class="sdt-ai-cta-actions">
+          <a class="sdt-ai-cta-btn" href="https://ai.stardreamfly.com/" target="_blank" rel="noopener noreferrer">立即体验星门 AI →</a>
+          <a class="sdt-ai-cta-sub" href="https://qm.qq.com/q/GOSyPjy4CW" target="_blank" rel="noopener noreferrer">加入交流群</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=family1"></script>
+
+</body>
+</html>

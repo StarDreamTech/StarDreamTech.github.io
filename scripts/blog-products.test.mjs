@@ -47,3 +47,16 @@ test("pagination is applied after filtering and handles a stale page number", ()
   assert.deepEqual(page.rows, [articles.at(-1)]);
   assert.equal(selectPosts([], state).page, 1);
 });
+
+test("recommendations apply before pagination, separate from chronology and series", () => {
+  const rows = Array.from({length: 16}, (_,i) => ({
+    id: i+1, created_at: "2026-01-" + String(i+1).padStart(2, "0"),
+    recommend_weight: i < 2 ? 100 : 0, visit_count: i === 6 ? 9 : 0,
+  }));
+  const first = (params) => selectPosts(rows, {q:"",...params}).rows[0].id;
+  assert.equal(first({}), 2);
+  assert.equal(first({sort:"latest"}), 16);
+  assert.equal(first({sort:"views"}), 7);
+  assert.equal(first({set:3}), 1);
+  assert.equal(first({set:3,sort:"recommended"}), 2);
+});

@@ -46,9 +46,14 @@ export function selectPosts(posts, state) {
       .toLowerCase();
     return terms.every((term) => text.includes(term));
   });
-  if (state.sort === "views") matches.sort((a, b) => b.visit_count - a.visit_count);
-  if (state.sort === "oldest")
-    matches.sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
+  // Preserve the original chapter order unless the reader picks another sort.
+  const latest = (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) ||
+    (a.created_at && b.created_at ? b.id - a.id : 0);
+  if (state.sort === "views") matches.sort((a, b) => b.visit_count - a.visit_count || latest(a, b));
+  else if (state.sort === "oldest") matches.sort((a, b) => latest(b, a));
+  else if (state.sort === "latest") matches.sort(latest);
+  else if (!state.set || state.sort === "recommended")
+    matches.sort((a,b) => (b.recommend_weight || 0) - (a.recommend_weight || 0) || latest(a,b));
   const pages = Math.max(1, Math.ceil(matches.length / pageSize));
   const page = Math.min(Math.max(1, Math.floor(Number(state.page)) || 1), pages);
   return {

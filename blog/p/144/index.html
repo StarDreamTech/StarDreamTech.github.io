@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=family1">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>一月狂揽1.8万星：rust-anything不是代码翻译器，而是AI重写Rust的验收系统 · 星梦技术博客</title>
+  <meta name="description" content="上线一月突破 1.8 万星、连更到 v6.3.0 的 rust-anything 不是代码翻译器，而是先录行为、逐块重写、每步验真的 Rust 重写验证框架，新增 worth-it 评估、ESLint 实测与防作弊门禁。">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/144/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="一月狂揽1.8万星：rust-anything不是代码翻译器，而是AI重写Rust的验收系统 · 星梦技术博客">
+  <meta property="og:description" content="上线一月突破 1.8 万星、连更到 v6.3.0 的 rust-anything 不是代码翻译器，而是先录行为、逐块重写、每步验真的 Rust 重写验证框架，新增 worth-it 评估、ESLint 实测与防作弊门禁。">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/144/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="https://stardreamfly.com/nav/blog.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+
+  <meta property="og:image" content="https://stardreamfly.com/blog/media/editions/144.svg">
+  <link rel="stylesheet" href="/blog/reading-tools.css?v=3">
+  <script src="/blog/reading-tools.js?v=4" defer></script>
+  <link rel="stylesheet" href="/css/auth.css?v=24">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=37" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"一月狂揽1.8万星：rust-anything不是代码翻译器，而是AI重写Rust的验收系统","description":"上线一月突破 1.8 万星、连更到 v6.3.0 的 rust-anything 不是代码翻译器，而是先录行为、逐块重写、每步验真的 Rust 重写验证框架，新增 worth-it 评估、ESLint 实测与防作弊门禁。","datePublished":"2026-12-24T13:42:41.307524+08:00","dateModified":"2026-12-24T13:42:41.307524+08:00","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/144/"},"url":"https://stardreamfly.com/blog/p/144/","image":["https://stardreamfly.com/blog/media/editions/144.svg"]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="watch" href="https://watch.stardreamfly.com/">星哨监控</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>一月狂揽1.8万星：rust-anything不是代码翻译器，而是AI重写Rust的验收系统</h1>
+      <div class="article-meta">
+
+        <span>发布于 2026-12-24</span>
+        <span>阅读 0</span>
+
+
+      </div>
+      <div class="md"><p>前段时间 GitHub 上冒出一个增速极快的项目：<strong>rust-anything</strong>。</p><p>它创建于 2026 年 11 月 16 日，刚上线 10 天就拿了近万星；到今天（12 月 20 日）刚满一个月，已经冲到 <strong>1.8 万 Stars</strong>，版本也从当时的 v5.0 一路连更到了 <strong>v6.3.0</strong>（12 月 18 日发布），采用 MIT / Apache-2.0 双协议开源。</p><p>很多人第一眼看到名字，会以为它又是一个“把 Python/JS 自动翻译成 Rust”的 AI 套壳工具。其实恰恰相反——它把定位写得很直白：</p><blockquote><strong>“Check a Rust port against the program it replaces.”</strong> 它不负责翻译代码，它负责证明重写后的 Rust 和原程序行为一模一样。</blockquote><h2>为什么 AI 重写 Rust 经常翻车？</h2><p>用 Claude Code、Codex 或 Cursor 把一段 JS/Python 代码改写成 Rust，现在已经不难。真正让人不敢上线的，是四个工程难题：</p><ul><li><strong>不知道该迁哪块：</strong>如果只是把一个小函数迁到 Rust，跨语言调用（FFI）的开销往往比 JIT 本身还慢，属于负优化。</li></ul><ul><li><strong>边界行为悄悄变了：</strong>主流程能跑通，但遇到异常抛出、空值处理、编码细节，行为和原版对不上。</li></ul><ul><li><strong>AI 会“偷懒过测试”：</strong>为了凑过用例，Agent 有时会硬编码测试结果，或者删掉几个不好过的单元测试。</li></ul><ul><li><strong>一次全量重写风险太大：</strong>老项目还在迭代，停下来重写几个月基本不现实。</li></ul><p><strong>rust-anything</strong> 的思路很务实：写 Rust 代码这件事交给你的 AI 编程助手（或你自己），它专门接管 Agent 靠猜搞不定的部分——先算划不划算、找热点、建桥接、录行为、做回放、卡门禁。</p><h2>四步闭环：原代码全程不动，逐块替换</h2><p>整个工作流拆成四个清晰阶段：</p><ul><li><strong>Record（录制）：</strong>用生成的边界输入、语义陷阱和真实调用去跑原程序，把返回值、抛出的异常乃至外部副作用完整记录下来。</li></ul><ul><li><strong>Port（桥接与重写）：</strong>自动生成 Rust crate 和原语言的包装层（基于 napi-rs、PyO3、wasm-bindgen、cgo、JNI 等），保证调用方 API 完全不变，再把 <code>src/port.rs</code> 交给 Agent 或开发者实现。</li></ul><ul><li><strong>Check（回放与门禁）：</strong><code>diff</code> 把录制的所有用例在 Rust 版本上逐条重放，再配合 <code>fuzz</code>（模糊测试）、<code>bench</code>（性能对比）和 <code>gate</code>（上线门禁），全部通过才允许切换。</li></ul><ul><li><strong>Lift（剥离升级）：</strong>当所有模块都通过门禁、不再需要回退原实现时，<code>app lift</code> 可以把整个 CLI 或 HTTP 服务收口成一个纯 Rust 应用，原代码全程无需修改。</li></ul><h2>真实项目实测数据（Apple M4）</h2><p>仓库里给出了多个知名开源项目的完整迁移实测，而且刻意把“完全由 Rust 跑完”和“回退原程序”的比例分开列了出来——不拿回退凑通过率：</p><ul><li><strong>Prettier 3.6.2</strong>：录制匹配：17,224 / 17,224；纯 Rust 完成：<strong>15,861（92.1%）</strong></li></ul><ul><li><strong>ESLint（新增实测）</strong>：录制匹配：10,585 / 10,585；纯 Rust 完成：<strong>10,204（96.4%）</strong></li></ul><ul><li><strong>json-server（整套 HTTP 服务）</strong>：录制匹配：514 / 514；纯 Rust 完成：<strong>514（100%）</strong></li></ul><p>性能方面，之前在 Apple M4 上实测的数字同样很直观：</p><ul><li><strong>Prettier（2,360 个 JS/TS 文件）</strong>：原版：128.6 s；迁移后：<strong>6.9 s（19x）</strong></li></ul><ul><li><strong>Prettier（6,305 个 Markdown 文件）</strong>：原版：352 s；迁移后：<strong>22.5 s（15.6x）</strong></li></ul><ul><li><strong>json-server（空闲内存）</strong>：原版：74 MB；迁移后：<strong>3.5 MB（单文件 5.3 MB）</strong></li></ul><ul><li><strong>json-server（启动到首包响应）</strong>：原版：79–85 ms；迁移后：<strong>8–10 ms</strong></li></ul><ul><li><strong>Fuse.js（50,000 字符串模糊搜索）</strong>：原版：91.2 ms；迁移后：<strong>2.8 ms（32x）</strong></li></ul><p>新加入的 <strong>ESLint</strong> 案例匹配了全部 stdout、stderr 和退出码，只有 3.6%（381 条）回退到原版；<strong>Prettier</strong> 则是逐字节一致；<strong>FFmpeg libavutil</strong>（C 语言）的 226,447 条调用全部匹配，目标偏向内存安全而非单纯提速。</p><h2>从 v5.0 连更到 v6.3.0：到底补了哪些狠活？</h2><p>这一个月作者迭代得非常猛，从 11 月底的 v5.0 一路发到 12 月 18 日的 <strong>v6.3.0</strong>，重点全放在“防作弊、算收益、稳进 CI”三件事上：</p><ul><li><strong>防作弊门禁与影子流量（v5.0–v5.1）：</strong><code>gate</code> 扫描 Rust 代码是否硬编码了录制答案，检查 <code>#[test]</code> 数量是否缩水、<code>#[ignore]</code> 是否变多，并校验录制文件哈希。<code>app record --effects</code> 连外部副作用也录下来（防止重写版多发两封邮件）；<code>app shadow</code> 可接线上流量静默比对，且不会重复触发外部请求。<code>--redact</code> 脱敏差异报告，<code>fuzz --sandbox</code> 隔离执行。</li></ul><ul><li><strong>回放覆盖度与 CI 集成（v6.0–v6.2）：</strong>补齐了“通过回放到底覆盖了什么”的透明度，新增 <code>bench --batch-sweep</code> 帮你测出 Rust 批处理到底多大批次才能跑赢 JS；<code>gate --junit-from gate.json</code> 可直接转成 JUnit XML 接入 CI；<code>rust-anything explain rust E0382</code> 直接给报错修复建议；JSON 回放还会严格区分字段省略、<code>null</code>、<code>false</code> 和 <code>0</code>，并保留重复键。</li></ul><ul><li><strong>重磅新命令 <code>worth-it</code>（v6.3.0）：</strong>在真正动手写一行 Rust 之前，先跑一次真实负载，它会算出<strong>理论加速上限（ceiling）</strong>、最值得迁的热点函数，以及大致要烧多少 Agent token。官方用 32 次真实 Agent 迁移做出的参考区间是：<strong>单个函数 0.3M–3.9M tokens（中位 1.1M），32 次里 21 次通过门禁</strong>。如果把全部自有代码都迁完还达不到目标收益，它会直接劝你：<strong>keep the original（留着原版吧）</strong>。</li></ul><ul><li><strong>工程体验大幅提速（v6.3.0）：</strong>大仓库目录扫描改用多线程，9,000 个目录的 <code>analyze --whole-app</code> 从 217 ms 降到 83 ms；PyO3 / Ruby crate 不再每次重复编译，重复跑 <code>bench</code> 的 CPU 耗时从 7.3 s 降到 1.05 s；还新增了 <code>rust-anything projects</code>，一次盘点多个本地仓库。</li></ul><p>另外，项目现在也拆出了清晰的三件套：免费开源的 CLI（<strong>Rust Anything</strong>）、提供更精细加速/成本评估与 52 套迁移 Skill 的付费版（<strong>Rust Anything Pro</strong>），以及 Mac 桌面端应用（<strong>Rustify</strong>）。</p><h2>支持语言与快速上手</h2><p>目前官方文档把 11 种语言明确分成了两档：</p><ul><li><strong>Verified（已在真实第三方项目端到端验证）：</strong>TypeScript / JavaScript、Python、Go、Ruby、Java、C、C#、PHP。</li></ul><ul><li><strong>Tested（已在仓库夹具测试覆盖）：</strong>Kotlin（含 Android 真机，电视端实测 279/291 匹配）、PowerShell、Swift。</li></ul><p>装好 Rust 工具链后，三行命令就能跑起来并接入 Claude Code、Codex、Cursor 等 Agent：</p><pre><code class="lang-">cargo install rust-anything   # 或 npm install -g rust-anything
+rust-anything doctor
+rust-anything worth-it . -- python3 app.py
+</code></pre><p>确认确实值得迁，再直接一条 <code>rust-anything go --agent claude -- python3 app.py</code> 跑完整流程；万一想回退，<code>rust-anything disable</code> 一键切回原版。</p><h2>上手前必须注意的坑</h2><p>官方文档里有一条标红警告：<code>record</code>、<code>diff</code>、<code>gate</code> 和 <code>app replay</code> 会用大量生成的输入反复执行原程序代码。如果你的程序会写文件、改数据库或发网络请求，<strong>务必在项目副本和测试环境里运行，绝不要带生产凭据</strong>。</p><p>另外，它能证明的范围取决于录制覆盖到的路径——没录到的冷门分支，它也发现不了。所以 <code>fuzz</code> 模糊测试和 <code>app shadow</code> 影子流量这两步，在真正切流前依然很值得加上。</p><p>项目地址：https://github.com/erkamyaman/rust-anything 官方文档：https://rustanything.ai/</p></div>
+      <aside class="sdt-ai-cta" aria-label="星门 StarGate AI 服务推荐">
+        <div class="sdt-ai-cta-body">
+          <div class="sdt-ai-cta-kicker">✦ 星门 StarGate · 低价不掺水</div>
+          <p class="sdt-ai-cta-title">实战需要调用 GPT-5.4 / Claude / Gemini？</p>
+          <p class="sdt-ai-cta-desc">OpenAI 0.06× 起 · Gemini 0.22× · Claude 0.25× · AI 生图 ¥0.05/张，1 元起用、不降智，主站星梦币通用。</p>
+        </div>
+        <div class="sdt-ai-cta-actions">
+          <a class="sdt-ai-cta-btn" href="https://ai.stardreamfly.com/" target="_blank" rel="noopener noreferrer">立即体验星门 AI →</a>
+          <a class="sdt-ai-cta-sub" href="https://qm.qq.com/q/GOSyPjy4CW" target="_blank" rel="noopener noreferrer">加入交流群</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=family1"></script>
+
+</body>
+</html>

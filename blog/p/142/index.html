@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=family1">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>几天狂飙3.7万星：Freefall把OpenAI Skydive开源拆透了，任何模型都能语音控电脑 · 星梦技术博客</title>
+  <meta name="description" content="OpenAI Skydive 火起来后，开源平替 Freefall 几天冲到 3.7 万星。拆解它的双模型流水线、逐行执行、安全门禁与 MCP 接入，并对比 6.7k 星的 Opensky 与官方 Skydive。">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/142/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="几天狂飙3.7万星：Freefall把OpenAI Skydive开源拆透了，任何模型都能语音控电脑 · 星梦技术博客">
+  <meta property="og:description" content="OpenAI Skydive 火起来后，开源平替 Freefall 几天冲到 3.7 万星。拆解它的双模型流水线、逐行执行、安全门禁与 MCP 接入，并对比 6.7k 星的 Opensky 与官方 Skydive。">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/142/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="https://stardreamfly.com/nav/blog.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+
+  <meta property="og:image" content="https://oss.stardreamfly.com/stardream/blog/2026/12/a7e5da934a37bd93db37.png">
+  <link rel="stylesheet" href="/blog/reading-tools.css?v=3">
+  <script src="/blog/reading-tools.js?v=4" defer></script>
+  <link rel="stylesheet" href="/css/auth.css?v=24">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=37" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"几天狂飙3.7万星：Freefall把OpenAI Skydive开源拆透了，任何模型都能语音控电脑","description":"OpenAI Skydive 火起来后，开源平替 Freefall 几天冲到 3.7 万星。拆解它的双模型流水线、逐行执行、安全门禁与 MCP 接入，并对比 6.7k 星的 Opensky 与官方 Skydive。","datePublished":"2026-12-24T13:42:40.863431+08:00","dateModified":"2026-12-24T13:42:40.863431+08:00","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/142/"},"url":"https://stardreamfly.com/blog/p/142/","image":["https://oss.stardreamfly.com/stardream/blog/2026/12/a7e5da934a37bd93db37.png"]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="watch" href="https://watch.stardreamfly.com/">星哨监控</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>几天狂飙3.7万星：Freefall把OpenAI Skydive开源拆透了，任何模型都能语音控电脑</h1>
+      <div class="article-meta">
+
+        <span>发布于 2026-12-24</span>
+        <span>阅读 0</span>
+
+
+      </div>
+      <div class="md"><p>OpenAI 推出语音控电脑的 <strong>Skydive</strong> 后，讨论度很高（现已支持 macOS 26+ 和 Windows 10/11），但门槛也摆在那儿：绑死 OpenAI 模型，还得订阅 <strong>100 美元/月起</strong>的 ChatGPT Pro 或 Business Premium。</p><p>开源社区反应很快，几天就冒出两款热门平替。最火的 <strong>walidboulanouar/freefall</strong> 已经冲到 <strong>3.7 万 Stars</strong>（MIT，v0.3.0，12 月 17 日发布）；另一款主打跨平台的 <strong>saadkamal/opensky</strong> 也拿了 <strong>6.7k Stars</strong>（MIT）。</p><p><img src="https://oss.stardreamfly.com/stardream/blog/2026/12/a50508e1ab67f97f7926.png" alt="Freefall 首页定位：Talk, it clicks. 兼容任意模型" loading="lazy" decoding="async"></p><p>Freefall 首页定位：Talk, it clicks. 兼容任意模型</p><h2>为什么它不像以前的桌面 Agent 那样卡？</h2><p>早期的 Computer Use 工具大多卡在“截图、等模型想完、点一下、再截图”的串行循环里。Freefall 换了个思路：画面按变化持续推流，规划模型吐出第一行指令时鼠标就已经开始动了，不用等整段回复生成完毕，安全检查也同步跟上。</p><p>另一个提速点是<strong>快慢双模型分工</strong>。类似“做完了没”“有没有风险”这种快判断，交给专门的 Decision 模型处理。仓库里的单次实测中，同一张截图跑 5 个判断，OpenAI Decisions API 只花了 <strong>736 ms</strong>，而 Responses API 光等首字就要 <strong>2,619 ms</strong>。除此之外，它还带了一个预览版的 <strong>Live 模式</strong>，可直连实时多模态模型（默认 <code>gemini-live:&lt;model&gt;</code>），说话时约每秒推送 1 帧画面，优先走系统无障碍树定位元素，边听边执行。</p><p><img src="https://oss.stardreamfly.com/stardream/blog/2026/12/529ee558c7cf86f4fc09.png" alt="Freefall 工作流：画面与语音流进入双模型，逐行过安全闸门后执行" loading="lazy" decoding="async"></p><p>Freefall 工作流：画面与语音流进入双模型，逐行过安全闸门后执行</p><p>官方在 <strong>Apple M1 Pro</strong> 上跑过离线模拟测试（20 次采样，模拟应用 20 ms 响应），大致延迟在这个量级：</p><ul><li><strong>即时命令（如滚动，不调模型）</strong>：仅框架本身：23 ms p50；叠加模型耗时：<strong>24 ms p50</strong></li></ul><ul><li><strong>元素输入（往输入框打字）</strong>：仅框架本身：46 ms p50；叠加模型耗时：<strong>1,232 ms p50</strong></li></ul><ul><li><strong>像素点击（等待安全判断）</strong>：仅框架本身：45 ms p50；叠加模型耗时：<strong>1,678 ms p50</strong></li></ul><h2>怎么管住它不乱点？</h2><p>macOS 桌面端默认跑在 <strong>Background 后台模式</strong>，在不抢你鼠标的前提下操作目标应用；只规划不动手的 Dry-run 和直接接管键鼠的 Drive 都能一键切。命令行则更保守，默认 dry-run，显式加上 <code>--live</code> 才会真动手。</p><p>只要涉及不可逆动作，比如发消息或邮件、删文件、付款下单、输入凭据、退出应用、关窗口或标签页，默认都会弹窗等你确认。运行中 1 秒内<strong>连按两次 Esc</strong> 会立刻急停并释放按键，你一动鼠标或敲键盘也能直接抢回控制权。</p><p>隐私方面，开启 <strong>Private 模式</strong>后只会捕获你选定的单个应用，其余区域直接遮黑；密码框内容永不读取；菜单栏常驻显示画面正在发给哪家模型（例如 <code>Screen → OpenAI</code>）。</p><h2>还能挂成 MCP 给 Claude Code / Codex 用</h2><p>如果你平时已经在用编程 Agent，直接把 Freefall 接成 MCP 工具就行，支持 stdio 和带 Bearer Token 的本地 HTTP：</p><pre><code class="lang-">claude mcp add freefall -- freefall mcp
+FREEFALL_MCP_TOKEN=$(openssl rand -hex 32) freefall mcp --http 127.0.0.1:8766
+</code></pre><p>暴露出来的核心工具很直观，包括 <code>freefall_observe</code>、<code>freefall_run_task</code>、<code>freefall_act</code>、<code>freefall_decide</code> 和 <code>freefall_point</code>，Codex 和 Cursor 也能按同样方式接入。</p><h2>Freefall、Opensky 和官方 Skydive 怎么选？</h2><ul><li><strong>开源协议</strong>：Freefall（37k 星）：MIT；Opensky（6.7k 星）：MIT；OpenAI Skydive：闭源</li></ul><ul><li><strong>平台支持</strong>：Freefall（37k 星）：macOS 14+（Apple Silicon）；Win/Linux 预览；Opensky（6.7k 星）：macOS、Windows、Linux；OpenAI Skydive：macOS 26+、Windows 10/11</li></ul><ul><li><strong>模型接入</strong>：Freefall（37k 星）：OpenAI / Claude / Gemini / OpenRouter / 本地；Opensky（6.7k 星）：ChatGPT 订阅 / API Key / 本地；OpenAI Skydive：仅 OpenAI</li></ul><ul><li><strong>费用</strong>：Freefall（37k 星）：软件免费，自付模型用量；Opensky（6.7k 星）：软件免费，支持本地零费用；OpenAI Skydive：ChatGPT Pro $100/月起</li></ul><ul><li><strong>特点</strong>：Freefall（37k 星）：双模型低延迟、MCP、后台不抢鼠标；Opensky（6.7k 星）：74 种语言、开箱即用；OpenAI Skydive：官方原生打磨</li></ul><p>Opensky 的 README 还按每小时 30 条语音指令算了笔账：接 DeepSeek V4.1 Flash 错峰价约 <strong>$0.02/小时</strong>，GPT-Realtime-2.1 mini 约 <strong>$0.22/小时</strong>，OpenRouter Gemini 4 Neon 约 <strong>$0.55/小时</strong>，Gemini Live 约 <strong>$0.63/小时</strong>，GPT-Realtime-2.1 约 <strong>$1.33/小时</strong>。主力用 Apple Silicon Mac、想接 MCP 或压低延迟，先试 <strong>Freefall</strong>；用 Windows/Linux 或想直接用现有 ChatGPT 订阅额度，<strong>Opensky</strong> 更省事。</p><h2>上手前注意三件事</h2><p>第一，Freefall 在 Mac 上目前只支持 <strong>Apple Silicon</strong>，Intel Mac 用不了；Windows MSI 尚未代码签名，Linux 也还是 AppImage 预览版。</p><p>第二，接云端模型时画面、语音和当前应用文本都会发出去，建议先在 Private 或 Dry-run 模式里跑；想完全不出本机，可以接 Ollama、LM Studio 或 vLLM 跑本地模型。</p><p>第三，无论官方还是开源，操作的都是你的真电脑，发消息和付款这类敏感步骤把二次确认开着最稳妥。</p><p>Freefall：https://github.com/walidboulanouar/freefall Opensky：https://github.com/saadkamal/opensky</p></div>
+      <aside class="sdt-ai-cta" aria-label="星门 StarGate AI 服务推荐">
+        <div class="sdt-ai-cta-body">
+          <div class="sdt-ai-cta-kicker">✦ 星门 StarGate · 低价不掺水</div>
+          <p class="sdt-ai-cta-title">实战需要调用 GPT-5.4 / Claude / Gemini？</p>
+          <p class="sdt-ai-cta-desc">OpenAI 0.06× 起 · Gemini 0.22× · Claude 0.25× · AI 生图 ¥0.05/张，1 元起用、不降智，主站星梦币通用。</p>
+        </div>
+        <div class="sdt-ai-cta-actions">
+          <a class="sdt-ai-cta-btn" href="https://ai.stardreamfly.com/" target="_blank" rel="noopener noreferrer">立即体验星门 AI →</a>
+          <a class="sdt-ai-cta-sub" href="https://qm.qq.com/q/GOSyPjy4CW" target="_blank" rel="noopener noreferrer">加入交流群</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=family1"></script>
+
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=family1">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>不加外设，Poki让AI直接操作你的iPhone · 星梦技术博客</title>
+  <meta name="description" content="开源项目 Poki 不用外接硬件、不用越狱，就能让 Claude Code、Codex 操作真 iPhone，11 月 9 日还发了手机 App。本文讲清原理、安装、限制与风险，并对比 iPhone-use、Pinky 等方案。">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/136/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="不加外设，Poki让AI直接操作你的iPhone · 星梦技术博客">
+  <meta property="og:description" content="开源项目 Poki 不用外接硬件、不用越狱，就能让 Claude Code、Codex 操作真 iPhone，11 月 9 日还发了手机 App。本文讲清原理、安装、限制与风险，并对比 iPhone-use、Pinky 等方案。">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/136/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="https://stardreamfly.com/nav/blog.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+
+  <meta property="og:image" content="https://stardreamfly.com/blog/media/editions/136.svg">
+  <link rel="stylesheet" href="/blog/reading-tools.css?v=3">
+  <script src="/blog/reading-tools.js?v=4" defer></script>
+  <link rel="stylesheet" href="/css/auth.css?v=24">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=37" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"不加外设，Poki让AI直接操作你的iPhone","description":"开源项目 Poki 不用外接硬件、不用越狱，就能让 Claude Code、Codex 操作真 iPhone，11 月 9 日还发了手机 App。本文讲清原理、安装、限制与风险，并对比 iPhone-use、Pinky 等方案。","datePublished":"2026-12-24T13:42:39.550171+08:00","dateModified":"2026-12-24T13:42:39.550171+08:00","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/136/"},"url":"https://stardreamfly.com/blog/p/136/","image":["https://stardreamfly.com/blog/media/editions/136.svg"]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="watch" href="https://watch.stardreamfly.com/">星哨监控</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>不加外设，Poki让AI直接操作你的iPhone</h1>
+      <div class="article-meta">
+
+        <span>发布于 2026-12-24</span>
+        <span>阅读 0</span>
+
+
+      </div>
+      <div class="md"><p>想让 AI 帮你翻微信、记提醒事项、查火车票，以前基本是安卓用户的专利。</p><p>这两周 iPhone 这边冒出一批「iPhone Use」项目，其中最受关注的新秀叫 <strong>Poki</strong>。作者的说法很直接：<strong>零硬件、零越狱，完全免费开源</strong>。</p><p>11 月 9 日，它又发了手机端 App，让 Agent 直接跑在 iPhone 上。</p><p>下面讲清楚：Poki 是什么、怎么做到不用外设、怎么装、手机 App 是怎么回事，以及有哪些坑。</p><p>星数为截至 11 月 10 日 11:55（北京时间）的 GitHub 数据。</p><h2>一、Poki 是什么</h2><p>仓库：JosssphZhou/poki，AGPL-3.0 协议，约 788 星，166 个分叉。</p><p>作者 Joseph Zhou（X 账号 @openmys），共同作者是 ZhehanZhang。作者说开源它的初心之一，是帮助无障碍和老年群体用手机。</p><p>时间线很紧凑：</p><ul><li>11 月 5 日：v0.1.0 正式开源，包含 Poki MCP 和 Poki Agent。</li></ul><ul><li>11 月 6 日：v0.1.1，支持远程连接和更新提醒。</li></ul><ul><li>11 月 9 日：手机端 Poki App 的 Alpha 版发布。</li></ul><ul><li>社区也陆续做了 Windows 和 Linux 移植，作者 11 月 10 日凌晨说 Windows 安装已全面适配。</li></ul><p>Poki 官网动画：吉祥物抱着 iPhone，在提醒事项里输入待办</p><p>它的官网演示几个场景都很生活化：把老婆在微信发的购物清单加进提醒事项、汇总支付宝账单写进备忘录、在携程查车次，<strong>到付款页就停下</strong>，再把车次写进日历。</p><h2>二、不用外设，是怎么做到的</h2><p>Poki 其实有两条路线，作者自己也说「Poki MCP 和 Poki App 是两种实现路径」。</p><p><strong>路线一：Poki MCP（Mac 端）。</strong></p><p>Mac 上跑一个本地服务，用开源的 idevice 协议库，直接和苹果给开发者留的设备服务对话：</p><ul><li>读屏：读取 iPhone <strong>原生的无障碍控件树</strong>，拿到按钮、文字和位置，不用每一步都靠截图猜坐标。</li></ul><ul><li>操作：通过设备的显示服务发送触控和键盘事件，点击、滑动、长按、双指缩放都支持。</li></ul><ul><li>手机上<strong>不用安装测试程序</strong>，但要开启开发者模式和「UI 自动化」，并挂载开发者磁盘映像（随 Xcode 提供）。</li></ul><p>首次要用 USB 配对，之后在同一局域网里可以无线操作。</p><p><strong>路线二：Poki App（手机端）。</strong></p><p>App 在自己的进程里开启苹果的 XCTest 自动化会话，所以<strong>手机上只装 Poki 这一个 App</strong>。它借助本机回环地址 10.7.0.1 连上系统的开发者服务，下面第四节细说。</p><p>两条路线都不需要 ESP32 板子、KVM 盒子这类外设，也不需要越狱。</p><h2>三、上手准备（Mac 端）</h2><p>最省事的办法，是把仓库地址直接发给你的 Agent，让它按仓库里的 AGENTS.md 安装，遇到要你亲手操作的步骤会停下来。</p><p>手动装需要：</p><ul><li>macOS 15 以上，<strong>完整版 Xcode</strong>、Rust、Node.js 24 以上、ffmpeg。</li></ul><ul><li>Apple 芯片的 Mac 可以下预编译包，省掉 Rust 和首次编译，但仍要 Xcode。</li></ul><ul><li>iPhone 用 USB 连 Mac，点「信任」，开开发者模式，在开发者设置里打开「UI 自动化」。</li></ul><p>接入方式有两种：</p><ul><li><strong>Poki MCP</strong>：接 Claude Code、Codex 或任何支持 MCP 的客户端，<strong>直接用你自己的订阅</strong>，不用另开模型账号。</li></ul><ul><li><strong>Poki Agent</strong>：Poki 自带的 Agent，可以在终端、iMessage 或 Telegram 里给它派活。它目前只接 OpenAI，用 ChatGPT 登录或 OpenAI API Key，默认模型是 GPT-6.1 Terra。</li></ul><p>Poki Agent 还有一个「越用越快」的设计：核验通过的操作会被存成路线，下次同类任务直接按路线走，<strong>不再调用模型</strong>。页面一变，就退回让模型重新判断。</p><h2>四、11 月 9 日发布的手机 App</h2><p>Poki App 是一个装在 iPhone 上的原生 App，Agent 在手机本地跑。作者称界面解析、截屏、触控和输入都在 iPhone 本地完成，不再经过电脑中转。</p><p>安装要先在 Mac 或 Windows 上装 Poki Setup，同样可以一句话交给 Claude Code 或 Codex：</p><ul><li>需要 macOS 14 以上、Node.js 24 以上、iOS 18 以上的 iPhone、一根数据线和 Apple 账号。</li></ul><ul><li><strong>不需要 Xcode</strong>，免费 Apple 账号也能用。</li></ul><ul><li>手机上还要一个能把 10.7.0.1 转回本机的代理类 App，比如 Karing、Shadowrocket，或 App Store 里的 LocalDevVPN。</li></ul><ul><li>首次打开要允许「自动化模式」并输入锁屏密码。</li></ul><p>模型方面，App 可以填 OpenAI、Anthropic、DeepSeek、Gemini 或 OpenRouter 的 API Key。付款、删除、输入密码这类敏感操作，会在锁屏或灵动岛的实时活动里弹出「允许 / 拒绝」，等你点头。</p><p>App 里还有实时语音对话，但这一功能走的是 OpenAI 实时语音接口，要在 Mac 上开一个语音桥接服务。</p><p>注意，它现在是 <strong>Alpha 版</strong>，发布说明里也写了「会有毛糙的地方」，重要的事别依赖它。</p><h2>五、限制和风险，先看清楚</h2><p><strong>真机只在中文界面、竖屏下验证过。</strong> 横屏不支持，部分设置页的直达链接也用不了。</p><p><strong>速度还不快。</strong> 作者在一台 iOS 27.3 真机上测：按文字点击 12 次全部生效，但单次约 8 秒；填一个输入框约 15 秒。设置页底部浮动栏旁的按钮，4 次都点不动。</p><p><strong>「已发送」不等于「已完成」。</strong> 手机不会确认收到触控，Poki 要再读一遍屏幕才知道有没有生效。</p><p><strong>免费账号限制多。</strong> 签名 7 天过期要续；免费账号同时只能装 3 个侧载 App，Poki 占一个。</p><p><strong>代理 App 会冲突。</strong> iPhone 同一时间只能跑一个 VPN 类连接，Poki 的本机回环可能会顶掉你原来的代理。</p><p><strong>屏幕内容会发给模型。</strong> 你配置的模型服务能看到手机画面。</p><p><strong>它会真的点。</strong> 官方免责声明写得很清楚：让它发消息、付款，它就会照做，后果由你承担；自动操作第三方 App 也可能违反对方的用户协议。</p><p><strong>依赖苹果私有接口。</strong> iOS 或 Xcode 一升级，行为可能就变了。</p><h2>六、同类方案怎么比</h2><ul><li><strong>zhongerxin/iPhone-use</strong>：这个赛道最早火起来的项目，约 4961 星。走 WebDriverAgent，要 Mac、Xcode 和 USB，Codex、WorkBuddy、豆包工作都能接，中文 App 点击调得比较细。</li></ul><ul><li><strong>DIYgod/pinky</strong>：约 1483 星，Mac、Windows、Linux 都能跑，iPhone 和安卓都能接。iOS 27 及以上手机上不用装任何东西，付款默认要你批准，但还是 pre-alpha。</li></ul><ul><li><strong>jfarcand/iphone-mirroir-mcp</strong>：走 macOS 的「iPhone 镜像」，手机零安装、不开开发者模式，要 macOS 15 以上。</li></ul><ul><li><strong>硬件派</strong>：用 ESP32 板子或 Sipeed NanoKVM Go 小盒子，模拟键鼠和外接显示器，免越狱、不要开发者账号，但要多买硬件。</li></ul><ul><li><strong>安卓</strong>：门槛低得多，靠 ADB 和无障碍服务就行，比如 zai-org/Open-AutoGLM（2.6 万多星），我们之前介绍的 Mika 也是这一类。</li></ul><ul><li><strong>苹果官方</strong>：iOS 27.3 测试版开放了 Siri AI 开发者预览，通过 App Intents 调用 App 功能。但要每个 App 自己适配，<strong>不是让 AI 随便点任意 App</strong>。</li></ul><h2>怎么选</h2><p>已经在用 Claude Code 或 Codex、手边有 Mac：先试 <strong>Poki MCP</strong>，用自己的订阅就能跑。</p><p>想让 Agent 常驻手机、随手语音或发消息派活：可以试 <strong>Poki App</strong>，但要接受 Alpha 版的不稳定和配代理 App 的麻烦。</p><p>---</p><p>本文同步自微信公众号「SI斗罗」：<a href="https://mp.weixin.qq.com/s/A1kytdb9BGNEOJRGgB0PMA" target="_blank" rel="noopener nofollow">查看原文章</a></p></div>
+      <aside class="sdt-ai-cta" aria-label="星门 StarGate AI 服务推荐">
+        <div class="sdt-ai-cta-body">
+          <div class="sdt-ai-cta-kicker">✦ 星门 StarGate · 低价不掺水</div>
+          <p class="sdt-ai-cta-title">实战需要调用 GPT-5.4 / Claude / Gemini？</p>
+          <p class="sdt-ai-cta-desc">OpenAI 0.06× 起 · Gemini 0.22× · Claude 0.25× · AI 生图 ¥0.05/张，1 元起用、不降智，主站星梦币通用。</p>
+        </div>
+        <div class="sdt-ai-cta-actions">
+          <a class="sdt-ai-cta-btn" href="https://ai.stardreamfly.com/" target="_blank" rel="noopener noreferrer">立即体验星门 AI →</a>
+          <a class="sdt-ai-cta-sub" href="https://qm.qq.com/q/GOSyPjy4CW" target="_blank" rel="noopener noreferrer">加入交流群</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=family1"></script>
+
+</body>
+</html>

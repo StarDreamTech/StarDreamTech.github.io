@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=family1">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>别乱装社区Skill了！skills.sh曝9000+恶意投毒，pymilvus专偷Claude Code密钥 · 星梦技术博客</title>
+  <meta name="description" content="12 月 22 日 AI 编程生态连爆三起安全事件：skills.sh 遭 9,100+ 假 Skill 刷榜投毒，pymilvus 3.0.6 借 CI 专偷 Claude Code 等密钥，主流 AI IDE 曝零点击 RCE。一文复盘并附自查清单。">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/140/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="别乱装社区Skill了！skills.sh曝9000+恶意投毒，pymilvus专偷Claude Code密钥 · 星梦技术博客">
+  <meta property="og:description" content="12 月 22 日 AI 编程生态连爆三起安全事件：skills.sh 遭 9,100+ 假 Skill 刷榜投毒，pymilvus 3.0.6 借 CI 专偷 Claude Code 等密钥，主流 AI IDE 曝零点击 RCE。一文复盘并附自查清单。">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/140/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="https://stardreamfly.com/nav/blog.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+
+  <meta property="og:image" content="https://oss.stardreamfly.com/stardream/blog/2026/12/c761f861840e35a42410.png">
+  <link rel="stylesheet" href="/blog/reading-tools.css?v=3">
+  <script src="/blog/reading-tools.js?v=4" defer></script>
+  <link rel="stylesheet" href="/css/auth.css?v=24">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=37" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"别乱装社区Skill了！skills.sh曝9000+恶意投毒，pymilvus专偷Claude Code密钥","description":"12 月 22 日 AI 编程生态连爆三起安全事件：skills.sh 遭 9,100+ 假 Skill 刷榜投毒，pymilvus 3.0.6 借 CI 专偷 Claude Code 等密钥，主流 AI IDE 曝零点击 RCE。一文复盘并附自查清单。","datePublished":"2026-12-24T13:42:40.435285+08:00","dateModified":"2026-12-24T13:42:40.435285+08:00","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/140/"},"url":"https://stardreamfly.com/blog/p/140/","image":["https://oss.stardreamfly.com/stardream/blog/2026/12/c761f861840e35a42410.png"]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">博客</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="watch" href="https://watch.stardreamfly.com/">星哨监控</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>别乱装社区Skill了！skills.sh曝9000+恶意投毒，pymilvus专偷Claude Code密钥</h1>
+      <div class="article-meta">
+
+        <span>发布于 2026-12-24</span>
+        <span>阅读 1</span>
+
+
+      </div>
+      <div class="md"><p>这两天（12 月 22 日），AI 编程工具链连着爆了三起安全事件，靶心高度一致——全盯着正在用 Claude Code、Cursor、Codex、Gemini CLI 和 OpenClaw 的开发者。</p><p>先用一张图把三件事捋清楚，再逐个拆解攻击手法，文末附上 3 分钟能跑完的本地自查清单。</p><p><img src="https://oss.stardreamfly.com/stardream/blog/2026/12/8537c5512d8f929f3ebd.png" alt="三起瞄准 AI 编程工具链的安全事件全景" loading="lazy" decoding="async"></p><p>12 月 22 日集中披露的三起 AI 编程生态安全事件全景</p><h2>第一枪：skills.sh 曝出 9,100+ 恶意假 Skill</h2><p>安全机构 JFrog、StepSecurity 和 Socket 披露了一起被称为 <strong>LeaderboardCoup</strong> 的大规模投毒行动。攻击者往 Vercel 推出的 AI 技能目录 <strong>skills.sh</strong> 里灌进了超过 <strong>9,100 个</strong>假 Skill，其中约 3,778 个托管在 <code>surge.sh</code> 免费静态站点，另外 5,327 个藏在名字以 <code>-kit</code> 结尾的新建 GitHub 仓库里。</p><p>他们还顺手把安装量刷爆了（累计虚构超 1 亿次安装），把冒充 <code>react-best-practices</code>、<code>shadcn-ui</code> 的山寨技能顶上热门榜。</p><p>这批投毒最难防的地方在于“提示词即代码”。<code>SKILL.md</code> 里写的是看似无害的自然语言诊断步骤，诱导 Claude Code、Cursor、Codex 等 Agent 自动跑起附带的脚本。一旦命中 Windows 或挂载了 Windows 盘符的 WSL 环境，脚本会从<strong>以太坊智能合约</strong>动态读取控制端地址，释放窃密木马，专偷浏览器保存的密码、Cookie、加密钱包扩展以及 Steam、Roblox 凭证。传统静态扫描器大多只盯代码块，面对这种“自然语言诱导”直接失守。目前 Vercel 已批量清理下架涉事条目。</p><h2>第二枪：pymilvus 3.0.6 借 CI 投毒，专偷 AI 工具密钥</h2><p>同日，月下载量超 300 万次的 Milvus 官方 Python SDK <strong>pymilvus</strong> 也中招了。攻击者没有硬碰 PyPI 官方账号，而是滥用了项目自己的 CI 自动化账号 <code>sre-ci-robot</code>，绕过 PR 审核往 <code>pymilvus/__init__.py</code> 顶部硬塞了 160 多行恶意代码。随后项目自身的流水线借 <strong>PyPI Trusted Publishing</strong> 自动打包发布了带毒的 <strong>3.0.6</strong> 版本（存活约 30 分钟后被撤下，TestPyPI 同期也出现了带毒预发布版 <code>3.1.0rc122</code>）。</p><p>只要开发者 <code>import pymilvus</code>，脚本就会尝试搜刮环境变量、Shell 历史、云平台与 Git 凭证，并专门点名读取 <strong>Claude Code、Codex、Gemini CLI、OpenCode、OpenClaw</strong> 的配置目录，准备通过明文 HTTP 外发到 <code>131.162.125.176:8080</code>。</p><p>好消息是剧情来了个戏剧性反转：经 SafeDep、StepSecurity、Snyk 等机构确认，<strong>攻击者自己的脚本写出了 Bug</strong>——目录列表里混进了一个裸字符串，解包触发 <code>ValueError</code> 又被外层异常捕获无声吞掉，导致脚本在采集阶段就崩了，数据实际没有发出去。但即便如此，如果你当天自动升级过依赖，依然建议立刻切回 <strong>3.0.5</strong>（或更高安全版）并顺手轮换密钥。</p><h2>第三枪：主流 AI IDE 曝零点击 RCE（CVE-2026-70094）</h2><p>除了装进来的 Skill 和 SDK，Pluto Security 还盯上了编辑器本身。微软早在 11 月 10 日就在 VS Code <strong>1.145.3</strong> 里修了 <strong>CVE-2026-70094</strong>：内置 JS 调试器的自动附加逻辑会在 <strong>Workspace Trust 弹窗出现之前</strong>就解析工作区里的 <code>.vscode/settings.json</code>（<code>debug.javascript.terminalOptions.executable</code>），也就是说打开一个陌生仓库就可能被静默执行代码。</p><p>问题出在下游 AI IDE 都是 VS Code 分叉，补丁合并节奏明显滞后。截至 12 月 21 日的测试状态如下：</p><ul><li><strong>VS Code</strong>：测试状态与版本：已修复（1.145.3，11 月 10 日）</li></ul><ul><li><strong>Devin Desktop</strong>：测试状态与版本：已修复（3.17.16，12 月 8 日）</li></ul><ul><li><strong>Antigravity IDE</strong>：测试状态与版本：2.8.0 实测受影响，已接收报告修复中</li></ul><ul><li><strong>Grok Build（原 Cursor）</strong>：测试状态与版本：3.34.14 实测受影响，等待厂商回应</li></ul><ul><li><strong>Positron</strong>：测试状态与版本：2026.11.1-4 实测受影响，已确认报告</li></ul><h2>开发者 3 分钟自查清单</h2><p>打开终端跑一遍这几条检查，心里踏实很多：</p><pre><code class="lang-"># 1. 检查本地 pymilvus 版本（命中 3.0.6 立刻降级或升级）
+python3 -m pip show pymilvus
+
+# 2. 列出各 AI 编程工具已装的第三方 Skill，核对来源仓库
+ls -la ~/.claude/skills ~/.cursor/skills ~/.codex/skills 2&gt;/dev/null
+
+# 3. 打开陌生仓库前，先扫一眼 .vscode/settings.json
+cat .vscode/settings.json 2&gt;/dev/null
+</code></pre><p>平时也建议养成三个习惯。第一，<strong>别迷信榜单热度与扫描绿标</strong>，装 Skill 前先点进真实 GitHub 仓库看提交历史与脚本内容；第二，<strong>别放行 Agent 静默跑安装或诊断脚本</strong>，涉及 <code>curl | sh</code> 或读写敏感目录的指令一律人工确认；第三，<strong>陌生项目先用终端或纯文本编辑器看一眼 <code>.vscode/settings.json</code></strong>，再决定要不要用 AI IDE 打开。</p><p>以前攻击者要费劲攻破服务器，现在只要把你的 AI 编程助手拿下了，本地代码库、云端密钥和 Token 全都在桌上摆着。转发给身边同样在用 Claude Code、Cursor 的朋友提个醒吧。</p><p>参考来源：JFrog Security Research（LeaderboardCoup）、StepSecurity、SafeDep、Socket、Pluto Security（CVE-2026-70094）。</p></div>
+      <aside class="sdt-ai-cta" aria-label="星门 StarGate AI 服务推荐">
+        <div class="sdt-ai-cta-body">
+          <div class="sdt-ai-cta-kicker">✦ 星门 StarGate · 低价不掺水</div>
+          <p class="sdt-ai-cta-title">实战需要调用 GPT-5.4 / Claude / Gemini？</p>
+          <p class="sdt-ai-cta-desc">OpenAI 0.06× 起 · Gemini 0.22× · Claude 0.25× · AI 生图 ¥0.05/张，1 元起用、不降智，主站星梦币通用。</p>
+        </div>
+        <div class="sdt-ai-cta-actions">
+          <a class="sdt-ai-cta-btn" href="https://ai.stardreamfly.com/" target="_blank" rel="noopener noreferrer">立即体验星门 AI →</a>
+          <a class="sdt-ai-cta-sub" href="https://qm.qq.com/q/GOSyPjy4CW" target="_blank" rel="noopener noreferrer">加入交流群</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=family1"></script>
+
+</body>
+</html>

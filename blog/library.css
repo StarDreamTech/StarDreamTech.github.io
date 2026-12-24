@@ -57,7 +57,16 @@
 .lib-result h2 {font-size:21px;line-height:1.45;overflow-wrap:anywhere}
 .lib-result span {font-size:13px;white-space:nowrap}
 .lib-controls {flex-shrink:0;gap:18px;color:var(--ink-2);font-size:13px}
-.lib-controls select {border:1px solid var(--line);background-color:var(--paper);border-radius:9px;padding:0 8px;height:36px}
+.lib-sort {position:relative}
+.lib-sort summary {display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;background:var(--paper);border:1px solid var(--line);padding:0 10px;border-radius:10px;height:36px;white-space:nowrap}
+.lib-sort summary::-webkit-details-marker {display:none}
+.lib-sort[open] summary,.lib-sort summary:hover {color:var(--violet);border-color:currentColor}
+.lib-sort[open] svg {transform:rotate(180deg)}
+.lib-sort div {position:absolute;z-index:5;top:calc(100% + 6px);right:0;display:grid;width:140px;padding:5px;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:13px;box-shadow:0 12px 32px #16163824}
+.lib-sort button {display:flex;align-items:center;justify-content:space-between;border-radius:8px;padding:9px 10px}
+.lib-sort button:hover {background:var(--chip-bg)}
+.lib-sort [aria-pressed=true] {color:var(--violet);background:var(--wash);font-weight:600}
+.lib-sort [aria-pressed=true]::after {content:"";width:9px;height:5px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg) translateY(-1px)}
 .lib-free {cursor:pointer;gap:7px;white-space:nowrap;min-height:36px}
 .lib-free input {margin:0;width:16px;height:16px;accent-color:var(--accent-global);cursor:pointer}
 .lib-switch {border:1px solid var(--line);padding:3px;gap:2px;border-radius:10px;background:var(--paper)}

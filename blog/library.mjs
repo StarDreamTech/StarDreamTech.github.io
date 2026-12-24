@@ -1,4 +1,4 @@
-import { products, tagsFor, productUrl, selectPosts } from "./products.mjs?v=1";
+import { products, tagsFor, productUrl, selectPosts } from "./products.mjs?v=2";
 
 const API = "https://api.stardreamfly.com";
 const app = document.getElementById("app");
@@ -112,7 +112,7 @@ function parse() {
   return {
     product,
     set: product ? 0 : Math.max(0, parseInt(q.get("set") || q.get("set_id"), 10) || 0),
-    sort: ["views", "oldest"].includes(q.get("sort")) ? q.get("sort") : "",
+    sort: ["views", "oldest", "latest", "recommended"].includes(q.get("sort")) ? q.get("sort") : "",
     q: q.get("q") || "",
     view: q.get("view") === "list" ? "list" : "grid",
     publicOnly: q.get("access") === "public",
@@ -163,9 +163,10 @@ function shell() {
         <div class="lib-result" role="status"></div>
         <div class="lib-controls">
           <label class="lib-free"><input type="checkbox">只看公开</label>
-          <select class="lib-sort" aria-label="排序方式">
-            <option value="">最新发布</option><option value="views">阅读最多</option><option value="oldest">最早发布</option>
-          </select>
+          <details class="lib-sort">
+            <summary aria-label="排序方式"><span>推荐排序</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 6 5 5 5-5"/></svg></summary>
+            <div role="group" aria-label="文章排序"></div>
+          </details>
           <div role="group" aria-label="视图" class="lib-switch">
             <button type="button" data-view="grid" aria-label="卡片视图" title="卡片视图">${icon("grid")}</button>
             <button type="button" data-view="list" aria-label="列表视图" title="列表视图">${icon("list")}</button>
@@ -192,7 +193,28 @@ function shell() {
     clearTimeout(inputTimer);
     change({}, true);
   };
-  $(".lib-sort").onchange = (e) => change({ sort: e.target.value });
+  const picker = $(".lib-sort");
+  picker.onclick = (e) => {
+    const button = e.target.closest("[data-sort]");
+    if (!button) return;
+    picker.open = false;
+    picker.querySelector("summary").focus();
+    change({sort: button.dataset.sort});
+  };
+  document.addEventListener("click", (e) => { if (!picker.contains(e.target)) picker.open = false; });
+  picker.onkeydown = (e) => {
+    if (e.key === "Escape") {
+      picker.open = false;
+      picker.querySelector("summary").focus();
+    }
+  };
+  picker.onfocusout = (e) => { if (!picker.contains(e.relatedTarget)) picker.open = false; };
+  $("#lib-posts").addEventListener("error", (e) => {
+    if (e.target.matches("img.lib-cover") && !e.target.dataset.fallback) {
+      e.target.dataset.fallback = "1";
+      e.target.src = "/blog/media/editions/default.svg";
+    }
+  }, true);
   $(".lib-free input").onchange = (e) => change({ publicOnly: e.target.checked });
   app.addEventListener("click", (e) => {
     const t = e.target.closest(
@@ -239,7 +261,7 @@ function card(post, index) {
   const tags = tagsFor(post);
   const src = /^https:\/\/(?:oss\.)?stardreamfly\.com\//.test(post.featured_image)
     ? post.featured_image
-    : "";
+    : "/blog/media/editions/default.svg";
   const link = "/blog/p/" + encodeURIComponent(post.unique_id || post.id) + "/";
   const summary = plainSummary(post.summary)
     .replace(/[#*`]+/g, " ")
@@ -267,8 +289,12 @@ async function render() {
   const set = sets.find((s) => s.id === state.set);
   if ($("#blog-q").value !== state.q) $("#blog-q").value = state.q;
   $(".lib-free input").checked = state.publicOnly;
-  $(".lib-sort").value = state.sort;
-  $(".lib-sort option").textContent = state.set ? "专栏顺序" : "最新发布";
+  const sorts = [["", state.set ? "专栏顺序" : "推荐排序"], ["latest","最新发布"], ["views","阅读最多"], ["oldest","最早发布"]];
+  if (state.set) sorts.splice(1,0,["recommended","推荐排序"]);
+  const active = !state.set && state.sort === "recommended" ? "" : state.sort;
+  $(".lib-sort summary span").textContent = sorts.find(([key]) => key === active)[1];
+  $(".lib-sort div").innerHTML = sorts.map(([key, label]) =>
+    `<button type="button" data-sort="${key}" aria-pressed="${active === key}">${label}</button>`).join("");
   app
     .querySelectorAll(".lib-side [data-product]")
     .forEach((a) =>
