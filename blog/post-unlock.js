@@ -78,32 +78,55 @@
     return html;
   }
 
-  let unlocked = false;
-  let inflight = false;
+  const lockedCard = box.innerHTML;
+  let revision = 0;
 
-  async function tryUnlock() {
-    if (unlocked || inflight) return;
-    inflight = true;
+  function relock() {
+    revision++;
+    box.setAttribute("data-locked", "1");
+    box.innerHTML = lockedCard;
+  }
+
+  async function refresh() {
+    relock();
+    const token = revision;
     try {
       const res = await fetch(API + "/v1/blog/posts/" + encodeURIComponent(postId), {
         credentials: "include",
+        cache: "no-store",
       });
       if (!res.ok) return;
       const data = await res.json();
-      if (!data.locked && data.post && typeof data.post.content === "string") {
-        unlocked = true;
+      if (token !== revision || String(data.post?.id) !== postId) return;
+      if (!data.locked && typeof data.post.content === "string") {
         box.removeAttribute("data-locked");
         box.innerHTML = `<div class="md">${renderMarkdown(data.post.content)}</div>`;
+      } else if (data.locked === "vip_required" && document.querySelector(".nav-auth-btn.is-authed")) {
+        const button = box.querySelector("button");
+        if (button) {
+          button.textContent = "查看全站会员权益";
+          button.onclick = () => { location.hash = "sdt=points:vip"; };
+        }
       }
     } catch {
-      // keep static locked card
-    } finally {
-      inflight = false;
+      // Revalidate on the next visit or profile change.
     }
   }
 
-  tryUnlock();
-  window.addEventListener("sdt:profile-updated", (ev) => {
-    if (ev && ev.detail) tryUnlock();
-  });
+  // Email login updates the account button without reloading the page.
+  const nav = document.querySelector(".nav-auth-btn");
+  if (nav) {
+    let signedIn = nav.classList.contains("is-authed");
+    new MutationObserver(() => {
+      const active = nav.classList.contains("is-authed");
+      if (active === signedIn) return;
+      signedIn = active;
+      if (active) refresh();
+      else relock();
+    }).observe(nav, { attributes: true, attributeFilter: ["class"] });
+  }
+  refresh();
+  window.addEventListener("sdt:profile-updated", ({ detail }) => detail ? refresh() : relock());
+  window.addEventListener("pagehide", relock);
+  window.addEventListener("pageshow", (ev) => { if (ev.persisted) refresh(); });
 })();

@@ -56,3 +56,5 @@
 - `blog/products.mjs` 由列表、静态文章生成器共用。产品记录含名称、英文名和 `blog/marks/` 图标，优先匹配明确指定的文章 ID，其余按标题匹配。非标题里明确提及的主题须手动添加 ID。更新后运行 `node --test scripts/blog-products.test.mjs` 并重建相关页面。第 126 至 134 篇加载 `reading-tools.js?v=4`，从同源列表进入时可返回原筛选。 [2026-12-21 | Codex | GPT-6]
 - 八篇图文的编号为 127 星梦启航、128 爬虫百战成神、129 星门、130 星匣、131 星镜、132 星笺、133 星哨、134 星锁。配图在 `blog/media/products/`。匿名核对过 8 篇正文、摘要、封面、结构化数据、旧链接 301 以及 126 的三张动图。发布时 132 篇列表中公开 59 篇，与初始目录和主域地图完全相同。IndexNow 对博客入口及 126 至 134 号文章返回 HTTP 200。 [2026-12-21 | Codex | GPT-6]
 - 新建时仅传 `is_published: false` 仍可能默认发布。需要预先分配地址时，创建请求同时显式指定 `privacy: "private"` 并检查返回状态，核实正文与互链后通过 PATCH 切为公开。 [2026-12-21 | Codex | GPT-6]
+
+- 爬虫百战成神系列使用 spider- 前缀及 1200 × 630 封面。node scripts/build-blog.mjs --set=10 只刷新该专栏，保留其他文章和全量地图。正文使用匿名 API，受限内容只能通过 post-unlock.js 带全站会话取回。改权限须同步刷新静态页和公开搜索目录，再用 scripts/learnspider-series.test.mjs 核对。入口链接 /wiki/?article= 的参数去掉 spider- 前缀。 [2026-12-28 | Codex | GPT-6]

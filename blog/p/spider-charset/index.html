@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=wiki1">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>一行中文变成乱码，先把原始字节留下 · 星梦技术博客</title>
+  <meta name="description" content="从六个字节出发，区分传输压缩和字符编码。">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/spider-charset/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="一行中文变成乱码，先把原始字节留下 · 星梦技术博客">
+  <meta property="og:description" content="从六个字节出发，区分传输压缩和字符编码。">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/spider-charset/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="https://stardreamfly.com/nav/blog.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/blog/product-article.css?v=1">
+  <meta property="og:image" content="https://stardreamfly.com/blog/media/learnspider/charset.png">
+  <link rel="stylesheet" href="/blog/reading-tools.css?v=3">
+  <script src="/blog/reading-tools.js?v=4" defer></script>
+  <link rel="stylesheet" href="/css/auth.css?v=24">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=38" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"一行中文变成乱码，先把原始字节留下","description":"从六个字节出发，区分传输压缩和字符编码。","datePublished":"2026-12-28T02:11:55.206502+08:00","dateModified":"2026-12-28T02:11:55.206502+08:00","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/spider-charset/"},"url":"https://stardreamfly.com/blog/p/spider-charset/","image":["https://stardreamfly.com/blog/media/learnspider/charset.png"],"about":[{"@type":"Thing","name":"爬虫百战成神 · 从接口到自动化"},{"@type":"Thing","name":"爬虫百战成神 LearnSpider"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">博客</a>
+      <a data-sdt="wiki" href="https://stardreamfly.com/wiki/">星梦百科</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="watch" href="https://watch.stardreamfly.com/">星哨监控</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>一行中文变成乱码，先把原始字节留下</h1>
+      <div class="article-meta">
+        <a class="product-tag" href="/blog/?product=learnspider"><img src="/blog/marks/learnspider.svg" width="21" height="21" alt="">爬虫百战成神</a>
+        <span>发布于 2026-12-28</span>
+        <span>阅读 0</span>
+
+        <span class="pill" style="padding:2px 9px;font-size:12px">爬虫百战成神 · 从接口到自动化</span>
+      </div>
+      <div class="back" style="display:flex;flex-wrap:wrap;gap:14px">
+        <a href="https://learnspider.stardreamfly.com/#/articles">← 学习目录</a>
+        <a href="/wiki/?article=charset">星梦百科 · 本文术语 ↗</a>
+      </div>
+      <img src="https://stardreamfly.com/blog/media/learnspider/charset.png" width="1200" height="630" style="display:block;width:100%;max-width:540px;height:auto;border-radius:14px;margin:18px 0" alt="">
+
+      <div class="md"><p>“青岛”只有两个字，为什么文件里占了六个字节？先让 Python 把它们逐个列出来，再把响应压缩一遍。</p><pre><code class="lang-python">import gzip
+
+raw = &quot;青岛&quot;.encode(&quot;utf-8&quot;)
+print(len(raw), raw.hex(&quot; &quot;))
+packet = gzip.compress(raw)
+data = gzip.decompress(packet)
+print(data.decode(&quot;utf-8&quot;), len(data.decode(&quot;utf-8&quot;)))
+</code></pre><p>第一行是 6 和 e9 9d 92 e5 b2 9b，第二行是青岛和 2。解压得到字节，把字节按 UTF-8 解码才得到文字。</p><p>遇到乱码先留一小段原始字节，核对 Content-Type 里的 charset。requests 的 response.content 通常已经处理了 gzip，再解压一次反而会报错。别急着用 errors=&quot;ignore&quot;，它可能恰好把问题所在的字节丢掉。</p><h3>查术语</h3><p><a href="https://stardreamfly.com/wiki/?term=charset" target="_blank" rel="noopener">Charset</a> · <a href="https://stardreamfly.com/wiki/?term=utf8" target="_blank" rel="noopener">UTF-8</a> · <a href="https://stardreamfly.com/wiki/?term=gzip" target="_blank" rel="noopener">gzip</a> · <a href="https://stardreamfly.com/wiki/?term=bytes" target="_blank" rel="noopener">bytes</a></p><p><a href="https://learnspider.stardreamfly.com/#/challenges/legacy-48" target="_blank" rel="noopener">去做相关练习</a> · <a href="https://learnspider.stardreamfly.com/#/articles" target="_blank" rel="noopener">学习目录</a></p><p>下一篇 <a href="https://stardreamfly.com/blog/p/spider-css/" target="_blank" rel="noopener">页面有两个同名标题，怎么只取正文那个？</a>（公开）</p></div>
+      <aside class="sdt-ai-cta" aria-label="星门 StarGate AI 服务推荐">
+        <div class="sdt-ai-cta-body">
+          <div class="sdt-ai-cta-kicker">✦ 星门 StarGate · 低价不掺水</div>
+          <p class="sdt-ai-cta-title">实战需要调用 GPT-5.4 / Claude / Gemini？</p>
+          <p class="sdt-ai-cta-desc">OpenAI 0.06× 起 · Gemini 0.22× · Claude 0.25× · AI 生图 ¥0.05/张，1 元起用、不降智，主站星梦币通用。</p>
+        </div>
+        <div class="sdt-ai-cta-actions">
+          <a class="sdt-ai-cta-btn" href="https://ai.stardreamfly.com/" target="_blank" rel="noopener noreferrer">立即体验星门 AI →</a>
+          <a class="sdt-ai-cta-sub" href="https://qm.qq.com/q/GOSyPjy4CW" target="_blank" rel="noopener noreferrer">加入交流群</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=wiki1"></script>
+
+</body>
+</html>

@@ -1,4 +1,4 @@
-import { products, tagsFor, productUrl, selectPosts } from "./products.mjs?v=2";
+import { products, tagsFor, productUrl, selectPosts } from "./products.mjs?v=3";
 
 const API = "https://api.stardreamfly.com";
 const app = document.getElementById("app");

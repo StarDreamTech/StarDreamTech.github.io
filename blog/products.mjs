@@ -24,7 +24,7 @@ const tags = new Map([
 ]);
 
 export function tagsFor(post) {
-  const assigned = tags.get(Number(post.id));
+  const assigned = post.unique_id?.startsWith("spider-") ? ["learnspider"] : tags.get(Number(post.id));
   if (assigned) return products.filter((p) => assigned.includes(p.id));
   const title = (post.title || "").toLowerCase();
   return products.filter((p) => title.includes(p.name) || title.includes(p.en.toLowerCase()));

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=wiki1">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>接口要 JSON，你发的却是表单 · 星梦技术博客</title>
+  <meta name="description" content="对照两份请求体，找出空格、中文和数字的不同写法。">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/spider-body/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="接口要 JSON，你发的却是表单 · 星梦技术博客">
+  <meta property="og:description" content="对照两份请求体，找出空格、中文和数字的不同写法。">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/spider-body/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="https://stardreamfly.com/nav/blog.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/blog/product-article.css?v=1">
+  <meta property="og:image" content="https://stardreamfly.com/blog/media/learnspider/body.png">
+  <link rel="stylesheet" href="/blog/reading-tools.css?v=3">
+  <script src="/blog/reading-tools.js?v=4" defer></script>
+  <link rel="stylesheet" href="/css/auth.css?v=24">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=38" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"接口要 JSON，你发的却是表单","description":"对照两份请求体，找出空格、中文和数字的不同写法。","datePublished":"2026-12-28T02:11:55.206502+08:00","dateModified":"2026-12-28T02:11:55.206502+08:00","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/spider-body/"},"url":"https://stardreamfly.com/blog/p/spider-body/","image":["https://stardreamfly.com/blog/media/learnspider/body.png"],"about":[{"@type":"Thing","name":"爬虫百战成神 · 从接口到自动化"},{"@type":"Thing","name":"爬虫百战成神 LearnSpider"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">博客</a>
+      <a data-sdt="wiki" href="https://stardreamfly.com/wiki/">星梦百科</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="watch" href="https://watch.stardreamfly.com/">星哨监控</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>接口要 JSON，你发的却是表单</h1>
+      <div class="article-meta">
+        <a class="product-tag" href="/blog/?product=learnspider"><img src="/blog/marks/learnspider.svg" width="21" height="21" alt="">爬虫百战成神</a>
+        <span>发布于 2026-12-28</span>
+        <span>阅读 0</span>
+
+        <span class="pill" style="padding:2px 9px;font-size:12px">爬虫百战成神 · 从接口到自动化</span>
+      </div>
+      <div class="back" style="display:flex;flex-wrap:wrap;gap:14px">
+        <a href="https://learnspider.stardreamfly.com/#/articles">← 学习目录</a>
+        <a href="/wiki/?article=body">星梦百科 · 本文术语 ↗</a>
+      </div>
+      <img src="https://stardreamfly.com/blog/media/learnspider/body.png" width="1200" height="630" style="display:block;width:100%;max-width:540px;height:auto;border-radius:14px;margin:18px 0" alt="">
+
+      <div class="md"><p>接口文档说 count 要传整数。你明明写了 2，服务端却说类型不对。把同一份字典分别装进表单和 JSON，看一下发出的字节。示例需要 pip install requests，只组装请求，不访问网络。</p><pre><code class="lang-python">import requests
+
+data = {&quot;name&quot;: &quot;红 茶&quot;, &quot;count&quot;: 2}
+for args in ({&quot;data&quot;: data}, {&quot;json&quot;: data}):
+    r = requests.Request(&quot;POST&quot;, &quot;https://shop.example/&quot;, **args).prepare()
+    print(r.headers[&quot;Content-Type&quot;])
+    print(r.body)
+</code></pre><p>表单末尾是 count=2，解析出来通常是字符串。空格写成加号，中文转成百分号编码。JSON 里数字 2 没有引号，中文可能显示成 Unicode 转义，解析后仍是“红 茶”。</p><p>遇到 415，先对照接口接受的媒体类型。只改 Content-Type 会让接收方拿 JSON 解析器去读表单，内容还得一起换。</p><h3>查术语</h3><p><a href="https://stardreamfly.com/wiki/?term=post" target="_blank" rel="noopener">POST</a> · <a href="https://stardreamfly.com/wiki/?term=form" target="_blank" rel="noopener">Form</a> · <a href="https://stardreamfly.com/wiki/?term=json" target="_blank" rel="noopener">JSON</a> · <a href="https://stardreamfly.com/wiki/?term=content-type" target="_blank" rel="noopener">Content-Type</a></p><p><a href="https://learnspider.stardreamfly.com/#/challenges/legacy-91" target="_blank" rel="noopener">去做相关练习</a> · <a href="https://learnspider.stardreamfly.com/#/articles" target="_blank" rel="noopener">学习目录</a></p><p>下一篇 <a href="https://stardreamfly.com/blog/p/spider-session/" target="_blank" rel="noopener">同一个客户端，为什么第二次请求记得你？</a>（公开）</p></div>
+      <aside class="sdt-ai-cta" aria-label="星门 StarGate AI 服务推荐">
+        <div class="sdt-ai-cta-body">
+          <div class="sdt-ai-cta-kicker">✦ 星门 StarGate · 低价不掺水</div>
+          <p class="sdt-ai-cta-title">实战需要调用 GPT-5.4 / Claude / Gemini？</p>
+          <p class="sdt-ai-cta-desc">OpenAI 0.06× 起 · Gemini 0.22× · Claude 0.25× · AI 生图 ¥0.05/张，1 元起用、不降智，主站星梦币通用。</p>
+        </div>
+        <div class="sdt-ai-cta-actions">
+          <a class="sdt-ai-cta-btn" href="https://ai.stardreamfly.com/" target="_blank" rel="noopener noreferrer">立即体验星门 AI →</a>
+          <a class="sdt-ai-cta-sub" href="https://qm.qq.com/q/GOSyPjy4CW" target="_blank" rel="noopener noreferrer">加入交流群</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=wiki1"></script>
+
+</body>
+</html>

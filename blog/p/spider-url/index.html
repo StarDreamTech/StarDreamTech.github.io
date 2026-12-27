@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=wiki1">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>搜索词里有个加号，怎么传到服务端就没了？ · 星梦技术博客</title>
+  <meta name="description" content="拆一遍 URL，弄清域名、端口、路径和查询参数各管什么。">
+  <link rel="canonical" href="https://stardreamfly.com/blog/p/spider-url/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="搜索词里有个加号，怎么传到服务端就没了？ · 星梦技术博客">
+  <meta property="og:description" content="拆一遍 URL，弄清域名、端口、路径和查询参数各管什么。">
+  <meta property="og:url" content="https://stardreamfly.com/blog/p/spider-url/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="https://stardreamfly.com/nav/blog.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+  <link rel="stylesheet" href="/blog/product-article.css?v=1">
+  <meta property="og:image" content="https://stardreamfly.com/blog/media/learnspider/url.png">
+  <link rel="stylesheet" href="/blog/reading-tools.css?v=3">
+  <script src="/blog/reading-tools.js?v=4" defer></script>
+  <link rel="stylesheet" href="/css/auth.css?v=24">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=38" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"搜索词里有个加号，怎么传到服务端就没了？","description":"拆一遍 URL，弄清域名、端口、路径和查询参数各管什么。","datePublished":"2026-12-28T02:11:55.206502+08:00","dateModified":"2026-12-28T02:11:55.206502+08:00","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/spider-url/"},"url":"https://stardreamfly.com/blog/p/spider-url/","image":["https://stardreamfly.com/blog/media/learnspider/url.png"],"about":[{"@type":"Thing","name":"爬虫百战成神 · 从接口到自动化"},{"@type":"Thing","name":"爬虫百战成神 LearnSpider"}]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://stardreamfly.com/blog/">博客</a>
+      <a data-sdt="wiki" href="https://stardreamfly.com/wiki/">星梦百科</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="watch" href="https://watch.stardreamfly.com/">星哨监控</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <h1>搜索词里有个加号，怎么传到服务端就没了？</h1>
+      <div class="article-meta">
+        <a class="product-tag" href="/blog/?product=learnspider"><img src="/blog/marks/learnspider.svg" width="21" height="21" alt="">爬虫百战成神</a>
+        <span>发布于 2026-12-28</span>
+        <span>阅读 0</span>
+
+        <span class="pill" style="padding:2px 9px;font-size:12px">爬虫百战成神 · 从接口到自动化</span>
+      </div>
+      <div class="back" style="display:flex;flex-wrap:wrap;gap:14px">
+        <a href="https://learnspider.stardreamfly.com/#/articles">← 学习目录</a>
+        <a href="/wiki/?article=url">星梦百科 · 本文术语 ↗</a>
+      </div>
+      <img src="https://stardreamfly.com/blog/media/learnspider/url.png" width="1200" height="630" style="display:block;width:100%;max-width:540px;height:auto;border-radius:14px;margin:18px 0" alt="">
+
+      <div class="md"><p>搜 C++ 却只搜到了 C。把地址栏里的 q=C++ 交给常见的表单解析器，两个加号会变成两个空格。</p><pre><code class="lang-python">from urllib.parse import urlsplit, parse_qs, urlencode
+
+u = urlsplit(&quot;https://books.example:8443/find?q=C++#top&quot;)
+print(u.hostname, u.port, u.path)
+print(parse_qs(u.query))
+q = urlencode({&quot;q&quot;: &quot;C++&quot;, &quot;page&quot;: 2})
+print(q, parse_qs(q)[&quot;q&quot;][0])
+</code></pre><p>第一行给出 books.example、8443、/find。第二行的 C 后面有两个空格。最后一行里，q=C%2B%2B&amp;page=2 又能读回 C++ 了。</p><p>域名用来找主机，8443 指明端口。HTTPS 连接会先进行 TLS 握手。请求发给 /find，井号后面的 top 留在浏览器里。构造查询串时交给 urlencode 一次，提前转义会把百分号再编码一遍。</p><h3>查术语</h3><p><a href="https://stardreamfly.com/wiki/?term=url" target="_blank" rel="noopener">URL</a> · <a href="https://stardreamfly.com/wiki/?term=dns" target="_blank" rel="noopener">DNS</a> · <a href="https://stardreamfly.com/wiki/?term=tls" target="_blank" rel="noopener">TLS</a> · <a href="https://stardreamfly.com/wiki/?term=query" target="_blank" rel="noopener">Query String</a> · <a href="https://stardreamfly.com/wiki/?term=percent" target="_blank" rel="noopener">Percent-encoding</a></p><p><a href="https://learnspider.stardreamfly.com/#/challenges/legacy-51" target="_blank" rel="noopener">去做相关练习</a> · <a href="https://learnspider.stardreamfly.com/#/articles" target="_blank" rel="noopener">学习目录</a></p><p>下一篇 <a href="https://stardreamfly.com/blog/p/spider-body/" target="_blank" rel="noopener">接口要 JSON，你发的却是表单</a>（公开）</p></div>
+      <aside class="sdt-ai-cta" aria-label="星门 StarGate AI 服务推荐">
+        <div class="sdt-ai-cta-body">
+          <div class="sdt-ai-cta-kicker">✦ 星门 StarGate · 低价不掺水</div>
+          <p class="sdt-ai-cta-title">实战需要调用 GPT-5.4 / Claude / Gemini？</p>
+          <p class="sdt-ai-cta-desc">OpenAI 0.06× 起 · Gemini 0.22× · Claude 0.25× · AI 生图 ¥0.05/张，1 元起用、不降智，主站星梦币通用。</p>
+        </div>
+        <div class="sdt-ai-cta-actions">
+          <a class="sdt-ai-cta-btn" href="https://ai.stardreamfly.com/" target="_blank" rel="noopener noreferrer">立即体验星门 AI →</a>
+          <a class="sdt-ai-cta-sub" href="https://qm.qq.com/q/GOSyPjy4CW" target="_blank" rel="noopener noreferrer">加入交流群</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=wiki1"></script>
+
+</body>
+</html>
