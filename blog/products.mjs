@@ -41,7 +41,7 @@ export function selectPosts(posts, state) {
     const tags = tagsFor(p);
     if (state.product && !tags.some((t) => t.id === state.product)) return false;
     if (state.publicOnly && p.privacy !== "public" && p.privacy !== "公开") return false;
-    const text = [p.title, p.summary, ...tags.flatMap((t) => [t.name, t.en])]
+    const text = [p.title, p.summary, p.seo_keywords, ...tags.flatMap((t) => [t.name, t.en])]
       .join(" ")
       .toLowerCase();
     return terms.every((term) => text.includes(term));

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { tagsFor } from "../blog/products.mjs";
+import { tagsFor, selectPosts } from "../blog/products.mjs";
 
 const blog = new URL("../blog/", import.meta.url);
 const read = path => readFileSync(new URL(path, blog), "utf8");
@@ -45,4 +45,11 @@ test("a late response cannot restore the body after logout", async () => {
   events["sdt:profile-updated"]({ detail: null });
   await complete();
   assert.equal(box.innerHTML, "locked");
+});
+
+test("find a lesson by a term that is absent from its title", () => {
+  const post = { unique_id: "spider-vm", title: "栈顶的方向", seo_keywords: "JSVMP,Bytecode,Stack", privacy: "会员可见" };
+  const state = { q: "jsvmp stack", product: "learnspider" };
+  assert.deepEqual(selectPosts([post], state).rows, [post]);
+  assert.deepEqual(selectPosts([post], { ...state, publicOnly: true }).rows, []);
 });
