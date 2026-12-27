@@ -2915,9 +2915,13 @@
     history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
   }
 
+  const loadViewer = () => api('/v1/me');
+  const initialViewer = typeof window.sdtInitialViewer === 'function' && /^(www\.)?stardreamfly\.com$/.test(location.hostname)
+    ? window.sdtInitialViewer('nav', loadViewer)
+    : loadViewer();
   Promise.all([
     api('/v1/auth/providers').then(p => { oauthProviders = { github: !!p.github, google: !!p.google }; }).catch(() => {}),
-    api('/v1/me').then(res => { if (res && res.user) { currentUser = res.user; renderNav(); } }).catch(() => {}),
+    initialViewer.then(res => { if (res && res.user) { currentUser = { ...res.user }; renderNav(); } }).catch(() => {}),
   ]).then(() => {
     // Wait for both the viewer and the login providers before interpreting shared links.
     window.addEventListener('hashchange', openLinkedModal);
