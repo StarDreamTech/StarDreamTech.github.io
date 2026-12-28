@@ -3,10 +3,10 @@
   const url = document.querySelector('link[rel="canonical"]')?.href;
   if (!title || !url || document.querySelector(".reading-tools")) return;
 
-  const back = document.querySelector('.back a[href="/blog/"]');
+  const back = document.querySelector('.back a[href="/"]');
   if (back && document.referrer) {
     const from = new URL(document.referrer);
-    if (from.origin === location.origin && from.pathname === "/blog/" && !from.searchParams.has("id")) {
+    if (from.origin === location.origin && from.pathname === "/" && !from.searchParams.has("id")) {
       back.href = from.pathname + from.search;
     }
   }

@@ -16,7 +16,7 @@ test("each product has a unique canonical link, a real logo and a published guid
   assert.equal(new Set(products.map(productUrl)).size, products.length);
   for (const product of products) {
     assert.ok(existsSync(new URL(".." + product.logo, import.meta.url)));
-    assert.ok(productUrl(product).startsWith("/blog/?product="));
+    assert.ok(productUrl(product).startsWith("/?product="));
     assert.ok(
       Array.from({ length: 8 }, (_, n) => tagsFor({ id: 127 + n }))
         .flat()

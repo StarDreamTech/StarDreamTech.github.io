@@ -28,6 +28,7 @@ const API = args.api && args.api !== true ? String(args.api) : "https://api.star
 const SET = args.set;
 if (SET !== undefined && !/^[1-9]\d*$/.test(String(SET))) throw Error("Invalid --set");
 const DRY = Boolean(args.dry);
+const BLOG = "https://blog.stardreamfly.com";
 const SITE = "https://stardreamfly.com";
 
 const esc = (s) =>
@@ -123,8 +124,8 @@ const NAV = `<header class="sdt-bar">
     <nav class="sdt-links" aria-label="星梦">
       <a data-sdt="start" href="${SITE}/">星梦启航</a>
       <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
-      <a data-sdt="blog" href="${SITE}/blog/">博客</a>
-      <a data-sdt="wiki" href="https://stardreamfly.com/wiki/">星梦百科</a>
+      <a data-sdt="blog" href="${BLOG}/">博客</a>
+      <a data-sdt="wiki" href="https://wiki.stardreamfly.com/">星梦百科</a>
       <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
       <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
       <a data-sdt="watch" href="https://watch.stardreamfly.com/">星哨监控</a>
@@ -145,7 +146,7 @@ function page({ image, title, description, canonical, robots, jsonld, body, lock
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=wiki1">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=content1">
   ${THEME_INIT}
   <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -163,10 +164,10 @@ function page({ image, title, description, canonical, robots, jsonld, body, lock
   ${productTags.length ? '<link rel="stylesheet" href="/blog/product-article.css?v=1">' : ""}
   ${image ? `<meta property="og:image" content="${esc(image)}">` : ""}
   <link rel="stylesheet" href="/blog/reading-tools.css?v=3">
-  <script src="/blog/reading-tools.js?v=4" defer></script>
+  <script src="/blog/reading-tools.js?v=5" defer></script>
   <link rel="stylesheet" href="/css/auth.css?v=24">
   <script src="/js/analytics.js" defer></script>
-  <script src="/js/auth.js?v=38" defer></script>
+  <script src="/js/auth.js?v=39" defer></script>
   ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ""}
 </head>
 <body>
@@ -176,14 +177,16 @@ function page({ image, title, description, canonical, robots, jsonld, body, lock
       ${body}
     </div>
   </main>
-  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=wiki1"></script>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=content1"></script>
   ${locked ? '<script defer src="/blog/post-unlock.js?v=2"></script>' : ""}
 </body>
 </html>`.replace(/^ +$/gm, "");
 }
 
 function renderPost(post) {
-  const html = renderMarkdown(post.content);
+  const html = renderMarkdown(post.content)
+    .replace(/href="https:\/\/stardreamfly\.com\/wiki\/\?term=([a-z0-9-]+)"/g, 'href="https://wiki.stardreamfly.com/term/$1/"')
+    .replaceAll('href="https://stardreamfly.com/blog/p/', 'href="https://blog.stardreamfly.com/p/');
   return post.id === 126 ? renderMotionFigures(html) : html;
 }
 
@@ -226,12 +229,12 @@ async function main() {
     const lesson = slug.startsWith("spider-");
     const lessonLinks = lesson ? `<div class="back" style="display:flex;flex-wrap:wrap;gap:14px">
         <a href="https://learnspider.stardreamfly.com/#/articles">← 学习目录</a>
-        <a href="/wiki/?article=${slug.slice(7)}">星梦百科 · 本文术语 ↗</a>
+        <a href="https://wiki.stardreamfly.com/?article=${slug.slice(7)}">星梦百科 · 本文术语 ↗</a>
       </div>
       <img src="${esc(post.featured_image)}" width="1200" height="630" style="display:block;width:100%;max-width:540px;height:auto;border-radius:14px;margin:18px 0" alt="">
       ${locked ? `<p>${esc(post.summary)}</p>` : ""}` : "";
     const productTags = tagsFor(post);
-    const canonical = `${SITE}/blog/p/${encodeURIComponent(slug)}/`;
+    const canonical = `${BLOG}/p/${encodeURIComponent(slug)}/`;
     const summary = plainSummary(post.summary) || (!locked && plainSummary(post.content).slice(0, 140)) || `${post.title} —— 星梦技术博客`;
     const description = summary.length > 150 ? summary.slice(0, 147).trimEnd() + "…" : summary;
     const date = fmtDate(post.created_at);
@@ -266,7 +269,7 @@ async function main() {
     const topicLinks = productTags.map(p =>
       `<a class="product-tag" href="${productUrl(p)}"><img src="${p.logo}" width="21" height="21" alt="">${p.name}</a>`
     ).join("");
-    const body = `<div class="back"><a href="/blog/">← 返回文章列表</a></div>
+    const body = `<div class="back"><a href="/">← 返回文章列表</a></div>
       <h1>${esc(post.title)}</h1>
       <div class="article-meta">
         ${topicLinks}

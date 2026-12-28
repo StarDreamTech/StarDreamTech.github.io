@@ -31,7 +31,7 @@ export function tagsFor(post) {
 }
 
 export function productUrl(p) {
-  return "/blog/?product=" + encodeURIComponent(p.id);
+  return "/?product=" + encodeURIComponent(p.id);
 }
 
 export const pageSize = 12;

@@ -2,36 +2,37 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=family1">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=content1">
   <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
   <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>一按暂停，猫就不见了？我们给星锁做了个会跑的验证码 · 星梦技术博客</title>
   <meta name="description" content="盯住彩屑里奔跑的小猫，按下暂停，刚才还看得清清楚楚的尾巴怎么不见了？从两张花纸开始，试试星锁的隐形小猫、小狗和星星，最后再做一个只有背景在动的实验。">
-  <link rel="canonical" href="https://stardreamfly.com/blog/p/126/">
+  <link rel="canonical" href="https://blog.stardreamfly.com/p/126/">
 
   <meta property="og:type" content="article">
   <meta property="og:title" content="一按暂停，猫就不见了？我们给星锁做了个会跑的验证码 · 星梦技术博客">
   <meta property="og:description" content="盯住彩屑里奔跑的小猫，按下暂停，刚才还看得清清楚楚的尾巴怎么不见了？从两张花纸开始，试试星锁的隐形小猫、小狗和星星，最后再做一个只有背景在动的实验。">
-  <meta property="og:url" content="https://stardreamfly.com/blog/p/126/">
+  <meta property="og:url" content="https://blog.stardreamfly.com/p/126/">
   <meta property="og:site_name" content="星梦科技 StarDreamTech">
   <link rel="icon" type="image/svg+xml" href="https://stardreamfly.com/nav/blog.svg">
   <link rel="stylesheet" href="/blog/blog.css">
   <link rel="stylesheet" href="/blog/product-article.css?v=1">
   <meta property="og:image" content="https://oss.stardreamfly.com/stardream/blog/2026/12/bf1b84512d53e3724326.webp">
   <link rel="stylesheet" href="/blog/reading-tools.css?v=3">
-  <script src="/blog/reading-tools.js?v=4" defer></script>
+  <script src="/blog/reading-tools.js?v=5" defer></script>
   <link rel="stylesheet" href="/css/auth.css?v=24">
   <script src="/js/analytics.js" defer></script>
-  <script src="/js/auth.js?v=37" defer></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"一按暂停，猫就不见了？我们给星锁做了个会跑的验证码","description":"盯住彩屑里奔跑的小猫，按下暂停，刚才还看得清清楚楚的尾巴怎么不见了？从两张花纸开始，试试星锁的隐形小猫、小狗和星星，最后再做一个只有背景在动的实验。","datePublished":"2026-12-20T15:02:23.30824Z","dateModified":"2026-12-21T14:07:50.777371Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://stardreamfly.com/blog/p/126/"},"url":"https://stardreamfly.com/blog/p/126/","image":["https://oss.stardreamfly.com/stardream/blog/2026/12/bf1b84512d53e3724326.webp"],"about":[{"@type":"Thing","name":"星锁 StarLock"}]}</script>
+  <script src="/js/auth.js?v=39" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"一按暂停，猫就不见了？我们给星锁做了个会跑的验证码","description":"盯住彩屑里奔跑的小猫，按下暂停，刚才还看得清清楚楚的尾巴怎么不见了？从两张花纸开始，试试星锁的隐形小猫、小狗和星星，最后再做一个只有背景在动的实验。","datePublished":"2026-12-20T15:02:23.30824Z","dateModified":"2026-12-21T14:07:50.777371Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.stardreamfly.com/p/126/"},"url":"https://blog.stardreamfly.com/p/126/","image":["https://oss.stardreamfly.com/stardream/blog/2026/12/bf1b84512d53e3724326.webp"],"about":[{"@type":"Thing","name":"星锁 StarLock"}]}</script>
 </head>
 <body>
   <header class="sdt-bar">
     <nav class="sdt-links" aria-label="星梦">
       <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
       <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
-      <a data-sdt="blog" href="https://stardreamfly.com/blog/">博客</a>
+      <a data-sdt="blog" href="https://blog.stardreamfly.com/">博客</a>
+      <a data-sdt="wiki" href="https://wiki.stardreamfly.com/">星梦百科</a>
       <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
       <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
       <a data-sdt="watch" href="https://watch.stardreamfly.com/">星哨监控</a>
@@ -48,10 +49,10 @@
   </header>
   <main class="wrap">
     <div class="article">
-      <div class="back"><a href="/blog/">← 返回文章列表</a></div>
+      <div class="back"><a href="/">← 返回文章列表</a></div>
       <h1>一按暂停，猫就不见了？我们给星锁做了个会跑的验证码</h1>
       <div class="article-meta">
-        <a class="product-tag" href="/blog/?product=starlock"><img src="/blog/marks/starlock.svg" width="21" height="21" alt="">星锁</a>
+        <a class="product-tag" href="/?product=starlock"><img src="/blog/marks/starlock.svg" width="21" height="21" alt="">星锁</a>
         <span>发布于 2026-12-20</span>
         <span>阅读 9</span>
 
@@ -66,7 +67,7 @@
     </figure><noscript><p><img src="https://oss.stardreamfly.com/stardream/blog/2026/12/946f78ff5aa0b54e172f.webp" alt="青绿色彩屑里有一只垂耳小狗，紫金色彩屑里有一颗旋转的五角星。" loading="lazy" decoding="async"></p></noscript><ul><li><a href="https://lock.stardreamfly.com/playground?type=motion_confetti&amp;element=dog" target="_blank" rel="noopener">换成小狗</a>。留意那只跟着步子上下甩的耳朵，找到后点小狗的身体。</li><li><a href="https://lock.stardreamfly.com/playground?type=motion_confetti&amp;element=star" target="_blank" rel="noopener">换成星星</a>。五个尖角在转，整颗星星也在轻轻起伏。点中间就好。</li></ul><h2>让星星一直转，只要画 72 度</h2><p>挑一个朝上的星角，试着用眼睛跟着它转一圈。</p><p>其实，动画只画了这一圈的五分之一。五角星有五个一模一样的尖角，转过 72 度，每个角刚好接替前一个角的位置。我们让星星在这段时间里也刚好完成一次起伏。这样，播完就能从头接上。</p><p>等你跟着那个角绕完一整圈，同一段动画已经播了五遍。</p><h2>如果我一直看不见呢？</h2><p>不管选哪个元素，都要连续找两轮，每轮点一下。第二轮会重新选位置。暂停时点画面只会继续播放，不会算作答题。要是看得眼睛累，直接切到语音题就好。设备开启了「减少动态效果」时，题面会先停着，等你主动播放。</p><p>站长可以在控制台的「彩屑寻形」下勾选想用的元素。这道题默认不参与智能分流。赶着登录的人，未必有心情找猫。</p><h2>截图里找不到猫，就能拦住脚本吗？</h2><p>光凭这个现象，下不了结论。截图丢掉了时间信息，程序同样可以拿到动画。这个小实验能说明运动给人提供了什么线索，证明不了人和程序谁更擅长用它。</p><p>要判断它适不适合放在登录页，还得看看第一次遇到它的人要花多久，多少人会点错、切到语音，或者干脆关掉页面。至于能拦住多少自动化请求，也需要单独测试。</p><p>如果你正在接入星锁，可以看<a href="https://lock.stardreamfly.com/guide" target="_blank" rel="noopener">接入指南</a>。和其他题型一样，业务后端仍要向星锁复核一次性凭证，复核通过后才能放行。</p><h2>最后，把猫按住</h2><p>回到开头那两张花纸。这回让猫一动不动，只移动底下那张纸，你还认得出它吗？</p><figure class="motion-demo" data-step="03">
       <div class="motion-scene" role="img" aria-label="对照实验中的猫保持同一个姿势，只有周围的彩屑在动。"><div class="motion-frame"><img src="/blog/demos/starlock/still-frames.png" width="256" height="3200" alt="" decoding="async"></div></div>
       <figcaption><span>03</span>静止的猫与移动的背景<button hidden type="button" data-label="静止的猫与移动的背景">播放</button></figcaption>
-    </figure><noscript><p><img src="https://oss.stardreamfly.com/stardream/blog/2026/12/a64f95cf50bf15f88d23.gif" alt="对照实验中的猫保持同一个姿势，只有周围的彩屑在动。" loading="lazy" decoding="async"></p></noscript><p>如果你又看见了那条尾巴，仔细看看它的尖儿。这一次，它从头到尾都没甩一下。</p><blockquote>文中的动图由星锁生成，最后一张是专为本文制作的对照图。想了解其他验证码，可以接着读<a href="https://stardreamfly.com/blog/p/Xzhx4/" target="_blank" rel="noopener">《看似最简单，实则很难的验证码》</a>。</blockquote><script defer src="/blog/demos/starlock/demo.js"></script></div>
+    </figure><noscript><p><img src="https://oss.stardreamfly.com/stardream/blog/2026/12/a64f95cf50bf15f88d23.gif" alt="对照实验中的猫保持同一个姿势，只有周围的彩屑在动。" loading="lazy" decoding="async"></p></noscript><p>如果你又看见了那条尾巴，仔细看看它的尖儿。这一次，它从头到尾都没甩一下。</p><blockquote>文中的动图由星锁生成，最后一张是专为本文制作的对照图。想了解其他验证码，可以接着读<a href="https://blog.stardreamfly.com/p/Xzhx4/" target="_blank" rel="noopener">《看似最简单，实则很难的验证码》</a>。</blockquote><script defer src="/blog/demos/starlock/demo.js"></script></div>
       <aside class="sdt-ai-cta" aria-label="星门 StarGate AI 服务推荐">
         <div class="sdt-ai-cta-body">
           <div class="sdt-ai-cta-kicker">✦ 星门 StarGate · 低价不掺水</div>
@@ -80,7 +81,7 @@
       </aside>
     </div>
   </main>
-  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=family1"></script>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=content1"></script>
 
 </body>
 </html>

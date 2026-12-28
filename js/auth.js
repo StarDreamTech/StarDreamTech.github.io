@@ -222,8 +222,15 @@
 
   function oauthStartURL(provider, mode = 'login') {
     const avatar = mode === 'login' && parseModalHash()?.tab === 'avatar';
+    // OAuth accepts the main origin. Return via the permanent legacy routes
+    // so a sign-in on a term or post lands back on the same content.
+    const section = location.hostname === 'blog.stardreamfly.com' ? 'blog'
+      : location.hostname === 'wiki.stardreamfly.com' ? 'wiki' : '';
+    const contentTarget = section
+      ? 'https://stardreamfly.com/' + section + location.pathname + location.search
+      : location.origin + location.pathname;
     const target = avatar && location.hostname !== 'stardreamfly.com'
-      ? 'https://stardreamfly.com/' : location.origin + location.pathname;
+      ? 'https://stardreamfly.com/' : contentTarget;
     const ret = encodeURIComponent(target + (avatar ? location.hash : ''));
     const ref = currentRef();
     const refQ = ref ? `&ref=${encodeURIComponent(ref)}` : '';

@@ -1,4 +1,4 @@
-import { products, tagsFor, productUrl, selectPosts } from "./products.mjs?v=3";
+import { products, tagsFor, productUrl, selectPosts } from "./products.mjs?v=4";
 
 const API = "https://api.stardreamfly.com";
 const app = document.getElementById("app");
@@ -44,7 +44,7 @@ function track(eventType, target = "", meta = {}) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       visitor_id: vid,
-      site: "stardreamfly.com/blog",
+      site: "blog.stardreamfly.com",
       event_type: eventType,
       target: String(target || ""),
       meta,
@@ -153,7 +153,7 @@ function shell() {
   <div class="lib-frame">
     <aside class="lib-side">
       <nav aria-label="按产品筛选" class="lib-products">
-        <a href="/blog/" data-product="">${icon("grid")}<span>全部文章</span><small></small></a>
+        <a href="/" data-product="">${icon("grid")}<span>全部文章</span><small></small></a>
         ${products.map((p) => `<a href="${productUrl(p)}" title="${p.name} · ${p.en}" data-product="${p.id}">${logo(p)}${productLabel(p)}<small></small></a>`).join("")}
       </nav>
       <nav class="lib-sets" aria-label="按专栏筛选"></nav>
@@ -262,7 +262,7 @@ function card(post, index) {
   const src = /^https:\/\/(?:oss\.)?stardreamfly\.com\//.test(post.featured_image)
     ? post.featured_image
     : "/blog/media/editions/default.svg";
-  const link = "/blog/p/" + encodeURIComponent(post.unique_id || post.id) + "/";
+  const link = "/p/" + encodeURIComponent(post.unique_id || post.id) + "/";
   const summary = plainSummary(post.summary)
     .replace(/[#*`]+/g, " ")
     .trim();
@@ -366,7 +366,7 @@ async function boot() {
   if (id && /^[\w-]+$/.test(id)) {
     try {
       const post = (await read("posts/" + encodeURIComponent(id))).post;
-      location.replace("/blog/p/" + encodeURIComponent(post.unique_id || post.id) + "/");
+      location.replace("/p/" + encodeURIComponent(post.unique_id || post.id) + "/");
       return;
     } catch {
       /* keep the catalog available */
@@ -397,7 +397,7 @@ async function boot() {
       sets
         .map(
           (s) =>
-            `<a href="/blog/?set=${s.id}" data-set="${s.id}" aria-current="${s.id === state.set}">${icon("book")}<span>${esc(s.title.replace(/-合集$/, ""))}</span><small>${s.post_count}</small></a>`,
+            `<a href="/?set=${s.id}" data-set="${s.id}" aria-current="${s.id === state.set}">${icon("book")}<span>${esc(s.title.replace(/-合集$/, ""))}</span><small>${s.post_count}</small></a>`,
         )
         .join("");
     if (state.set) {

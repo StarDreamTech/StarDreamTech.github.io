@@ -2,6 +2,9 @@
 
 ## 结论与现状
 
+- 本次迁移后线上博客为 https://blog.stardreamfly.com/ ，文章规范路径为 /p/<slug>/，源文件仍在 blog/p/<slug>/index.html。博客样式、媒体和模块仍使用 /blog/ 下的静态资源路径。列表和正文内的词条链接指向 https://wiki.stardreamfly.com/term/<id>/ 。 [2026-12-28 | Codex | GPT-6]
+- 静态文章共 175 篇，78 篇公开。其余 97 篇保留 noindex，引导读者登录或开通会员。主站旧地址由 Caddy 做 301。登录回跳复用主站允许的 /blog/ 和 /wiki/ 路径，保留词条、文章和筛选条件。发布请同步列表模板、静态页与主站公开页面服务，运行脚本的旧编号映射安装和巡检。 [2026-12-28 | Codex | GPT-6]
+
 - 2026-12-06 之前，`blog/` 目录只存在于本仓库，**从未部署到线上**：`https://stardreamfly.com/blog/` 由 Caddy `try_files {path} {path}/index.html /index.html` 兜底到首页 `index.html`，所以 `/blog/`、`/blog/?id=122` 的 HTML 全是首页，`<title>` 与 `canonical` 都指向 `https://stardreamfly.com/`。`[2026-12-06 | Claude Code | Opus 5.5]`
 - 现已部署 `blog/index.html`、`blog/blog.css`、`blog/p/<slug>/index.html`（123 篇）与新版 `sitemap.xml` 到 RackNerd `/var/www/start/`。站点由 **Caddy** 提供（`/etc/caddy/Caddyfile`，`root * /var/www/start`，非 nginx、无 Docker 容器），目录索引可用，嵌套 `index.html` 直接生效。`[2026-12-06 | Claude Code | Opus 5.5]`
 

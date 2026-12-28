@@ -9,9 +9,9 @@ const root = path.resolve(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'js/auth.js'), 'utf8');
 const settle = () => new Promise(done => setImmediate(done));
 
-async function page(t, hash, signedIn = true) {
+async function page(t, hash, signedIn = true, base = 'https://stardreamfly.com/blog/?source=example') {
   const dom = new JSDOM('<html lang="zh"><body><div class="nav-links"></div></body></html>', {
-    url: 'https://stardreamfly.com/blog/?source=example' + hash, runScripts: 'outside-only',
+    url: base + hash, runScripts: 'outside-only',
   });
   const w = dom.window;
   t.after(() => w.close());
@@ -160,5 +160,15 @@ test('an unavailable billing response leaves no pending plans or packages', asyn
   for (const id of ['#sdt-plan-grid', '#sdt-pkg-grid']) {
     assert.equal(q(id + ' .sdt-loading'), null);
     assert.match(q(id).textContent, /加载失败/);
+  }
+});
+
+test('login on a content host returns through its corresponding main-site redirect', async t => {
+  for (const [host, path] of [['blog', '/p/spider-http/'], ['wiki', '/term/http/'], ['blog', '/?set=10']]) {
+    const {q, click} = await page(t, '', false, 'https://' + host + '.stardreamfly.com' + path);
+    click('.nav-auth-btn');
+    await settle();
+    const oauth = new URL(q('.sdt-oauth-btn').href);
+    assert.equal(oauth.searchParams.get('return_to'), 'https://stardreamfly.com/' + host + path);
   }
 });

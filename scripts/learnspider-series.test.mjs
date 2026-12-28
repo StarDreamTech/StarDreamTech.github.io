@@ -14,7 +14,7 @@ test("all lessons have a cover and term link, only public pages include code", (
     const html = read("p/" + slug + "/index.html");
     assert.deepEqual(tagsFor({unique_id: slug}).map(p => p.id), ["learnspider"]);
     assert.ok(existsSync(new URL("media/learnspider/" + slug.slice(7) + ".png", blog)));
-    assert.ok(html.includes("/wiki/?article=" + slug.slice(7)));
+    assert.ok(html.includes("https://wiki.stardreamfly.com/?article=" + slug.slice(7)));
     if (/<span class="pill"[^>]*>(登录可见|会员可见)</.test(html)) {
       assert.match(html, /noindex,follow/);
       assert.match(html, /data-locked="1"/);
@@ -22,7 +22,7 @@ test("all lessons have a cover and term link, only public pages include code", (
     } else {
       assert.match(html, /BlogPosting/);
       assert.match(html, /<pre><code/);
-      assert.match(html, /wiki\/\?term=/);
+      assert.match(html, /wiki\.stardreamfly\.com\/term\//);
       assert.match(html, /#\/challenges\//);
     }
   }
