@@ -257,12 +257,23 @@ const dateFormatter = new Intl.DateTimeFormat("zh-CN", {
   month: "2-digit",
   day: "2-digit",
 });
+// A new article is already available through the API while the next static
+// build is pending. Use the site's reader until its permanent URL is ready.
+const directory = document.querySelector("details.wrap");
+const publicPages = new Set([...directory?.querySelectorAll('a[href^="/p/"]') || []].map(a => a.pathname));
+function articleURL(post) {
+  const path = "/p/" + encodeURIComponent(post.unique_id || post.id) + "/";
+  if (directory && post.privacy === "public" && !publicPages.has(path)) {
+    return "https://stardreamfly.com/blog/" + encodeURIComponent(post.id);
+  }
+  return path;
+}
 function card(post, index) {
   const tags = tagsFor(post);
   const src = /^https:\/\/(?:oss\.)?stardreamfly\.com\//.test(post.featured_image)
     ? post.featured_image
     : "/blog/media/editions/default.svg";
-  const link = "/p/" + encodeURIComponent(post.unique_id || post.id) + "/";
+  const link = articleURL(post);
   const summary = plainSummary(post.summary)
     .replace(/[#*`]+/g, " ")
     .trim();
@@ -366,7 +377,7 @@ async function boot() {
   if (id && /^[\w-]+$/.test(id)) {
     try {
       const post = (await read("posts/" + encodeURIComponent(id))).post;
-      location.replace("/p/" + encodeURIComponent(post.unique_id || post.id) + "/");
+      location.replace(articleURL(post));
       return;
     } catch {
       /* keep the catalog available */
@@ -374,6 +385,24 @@ async function boot() {
   }
   state = parse();
   shell();
+  // Check the site permission only for signed-in readers.
+  const nav = document.querySelector(".nav-links");
+  async function writerLink() {
+    if (!nav?.querySelector(".nav-auth-avatar")) return;
+    observer.disconnect();
+    try {
+      const res = await fetch(API + "/v1/me", { credentials: "include", cache: "no-store" });
+      if (!res.ok || !(await res.json()).user?.can_publish_blog) return;
+      const link = document.createElement("a");
+      link.textContent = "写文章";
+      link.href = "https://stardreamfly.com/blog/write";
+      link.style.cssText = "font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap";
+      $(".lib-controls").prepend(link);
+    } catch { /* read-only browsing remains available */ }
+  }
+  const observer = new MutationObserver(writerLink);
+  if (nav) observer.observe(nav, {childList: true, subtree: true});
+  void writerLink();
   window.addEventListener("popstate", () => {
     clearTimeout(inputTimer);
     state = parse();

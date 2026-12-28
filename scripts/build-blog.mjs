@@ -164,7 +164,7 @@ function page({ image, title, description, canonical, robots, jsonld, body, lock
   ${productTags.length ? '<link rel="stylesheet" href="/blog/product-article.css?v=1">' : ""}
   ${image ? `<meta property="og:image" content="${esc(image)}">` : ""}
   <link rel="stylesheet" href="/blog/reading-tools.css?v=3">
-  <script src="/blog/reading-tools.js?v=5" defer></script>
+  <script src="/blog/reading-tools.js?v=6" defer></script>
   <link rel="stylesheet" href="/css/auth.css?v=24">
   <script src="/js/analytics.js" defer></script>
   <script src="/js/auth.js?v=39" defer></script>

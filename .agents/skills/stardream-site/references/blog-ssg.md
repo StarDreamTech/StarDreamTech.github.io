@@ -2,6 +2,9 @@
 
 ## 结论与现状
 
+- 博客列表为有发布权限的账号显示「写文章」，跳到主站 `/blog/write`。线上刷新服务每轮检查 API 的文章版本，新建或更改后自动生成页面，原有手工排版页在首次网页改稿前沿用。公开文章还未进入静态目录时，列表先用主站的文章阅读页。 [2026-12-28 | Codex | GPT-6]
+- `blog/reading-tools.js` 在公开文章标题下挂载主站提供的 `/js/blog-copy.mjs`。只导出正文区域，Markdown 点击时从匿名接口读取。保留 `.article > h1`、`.article > .md` 和 canonical，受限页面不挂载复制栏。更新入口时同步主站的 `site-overrides/blog/index.html`。 [2026-12-28 | Codex | GPT-6]
+
 - 本次迁移后线上博客为 https://blog.stardreamfly.com/ ，文章规范路径为 /p/<slug>/，源文件仍在 blog/p/<slug>/index.html。博客样式、媒体和模块仍使用 /blog/ 下的静态资源路径。列表和正文内的词条链接指向 https://wiki.stardreamfly.com/term/<id>/ 。 [2026-12-28 | Codex | GPT-6]
 - 静态文章共 175 篇，78 篇公开。其余 97 篇保留 noindex，引导读者登录或开通会员。主站旧地址由 Caddy 做 301。登录回跳复用主站允许的 /blog/ 和 /wiki/ 路径，保留词条、文章和筛选条件。发布请同步列表模板、静态页与主站公开页面服务，运行脚本的旧编号映射安装和巡检。 [2026-12-28 | Codex | GPT-6]
 

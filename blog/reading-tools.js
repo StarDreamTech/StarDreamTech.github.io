@@ -11,6 +11,30 @@
     }
   }
 
+  // Only the public article itself. Do not include paywalls, navigation or promotions.
+  const body = document.querySelector(".article > .md");
+  const slug = new URL(url).pathname.match(/^\/p\/([a-zA-Z0-9_-]+)\/$/)?.[1];
+  if (body && slug && !document.querySelector("#sdt-post-body")) {
+    const host = document.createElement("div");
+    host.className = "blog-copy";
+    (document.querySelector(".article-meta") || title).after(host);
+    import("/js/blog-copy.mjs?v=1").then(({ mountCopy }) => {
+      mountCopy(host, () => ({
+        title: title.textContent.trim(), url,
+        html: () => body.innerHTML,
+        markdown: async () => {
+          const response = await fetch("https://api.stardreamfly.com/v1/blog/posts/" + encodeURIComponent(slug),
+            { credentials: "omit", cache: "no-store" });
+          if (!response.ok) throw Error("无法获取公开正文，请刷新重试");
+          const { post, locked } = await response.json();
+          if (locked || !post?.is_published || post.privacy !== "public" ||
+              String(post.unique_id || post.id) !== slug) throw Error("这篇文章暂不提供 Markdown");
+          return post.content.split("<!-- vip -->", 1)[0];
+        },
+      }));
+    }).catch(() => host.remove());
+  }
+
   const tools = document.createElement("div");
   tools.className = "reading-tools";
   tools.setAttribute("role", "group");
