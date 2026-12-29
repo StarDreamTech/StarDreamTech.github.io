@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { products, tagsFor, productUrl, selectPosts, pageSize } from "../blog/products.mjs";
+import { products, tagsFor, productUrl, productCounts, selectPosts, pageSize } from "../blog/products.mjs";
 
 const posts = [
   { id: 134, title: "注册流程", summary: "服务端复核", privacy: "public", visit_count: 3 },
@@ -59,4 +59,11 @@ test("recommendations apply before pagination, separate from chronology and seri
   assert.equal(first({sort:"views"}), 7);
   assert.equal(first({set:3}), 1);
   assert.equal(first({set:3,sort:"recommended"}), 2);
+});
+
+test("product counts agree with every filter, including posts with multiple tags", () => {
+  const counts = productCounts(posts);
+  for (const product of products) {
+    assert.equal(counts.get(product.id) || 0, posts.filter(p => tagsFor(p).some(tag => tag.id === product.id)).length);
+  }
 });

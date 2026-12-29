@@ -12,9 +12,12 @@
   <link rel="icon" type="image/svg+xml" href="https://stardreamfly.com/nav/blog.svg">
   <script src="/js/analytics.js" defer></script>
   <link rel="stylesheet" href="/css/auth.css?v=24">
-  <link rel="stylesheet" href="/blog/blog.css">
-  <link rel="stylesheet" href="/blog/library.css?v=2">
-  <script type="module" src="/blog/library.mjs?v=5"></script>
+  <link rel="preload" as="fetch" href="https://api.stardreamfly.com/v1/blog/posts?page_size=50&amp;page=1" crossorigin>
+  <link rel="preload" as="fetch" href="https://api.stardreamfly.com/v1/blog/sets" crossorigin>
+  <link rel="modulepreload" href="/blog/products.mjs?v=5">
+  <link rel="stylesheet" href="/blog/blog.css?v=ui1">
+  <link rel="stylesheet" href="/blog/library.css?v=3">
+  <script type="module" src="/blog/library.mjs?v=6"></script>
 </head>
 <body class="library">
   <header class="sdt-bar">

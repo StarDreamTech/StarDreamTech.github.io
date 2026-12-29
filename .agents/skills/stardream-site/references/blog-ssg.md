@@ -2,6 +2,9 @@
 
 ## 结论与现状
 
+- 目录的 `blog/index.html` 与主站 `site-overrides/blog/index.html` 保持一致。首批文章和专栏通过匿名 fetch 预加载，第一页参数要与 `blog/library.mjs` 一致。分类数由 `blog/products.mjs` 的 `productCounts` 单次遍历统计，筛选回归用 `node --test scripts/blog-products.test.mjs`。 [2026-12-29 | Codex | GPT-6]
+- 公共控件尺寸来源为主站 `public/ui/tokens.css`，快照内嵌在 `blog/blog.css` 开头。进入 stardream-start 运行 `node scripts/sync-blog-tokens.mjs ../StarDreamTech.github.io --check` 验证。更新时去掉 `--check`，同步变更资源版本。 [2026-12-29 | Codex | GPT-6]
+
 - 博客列表为有发布权限的账号显示「写文章」，跳到主站 `/blog/write`。线上刷新服务每轮检查 API 的文章版本，新建或更改后自动生成页面，原有手工排版页在首次网页改稿前沿用。公开文章还未进入静态目录时，列表先用主站的文章阅读页。 [2026-12-28 | Codex | GPT-6]
 - `blog/reading-tools.js` 在公开文章标题下挂载主站提供的 `/js/blog-copy.mjs`。只导出正文区域，Markdown 点击时从匿名接口读取。保留 `.article > h1`、`.article > .md` 和 canonical，受限页面不挂载复制栏。更新入口时同步主站的 `site-overrides/blog/index.html`。 [2026-12-28 | Codex | GPT-6]
 

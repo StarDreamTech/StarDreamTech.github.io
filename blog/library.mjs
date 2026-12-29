@@ -1,4 +1,4 @@
-import { products, tagsFor, productUrl, selectPosts } from "./products.mjs?v=4";
+import { products, tagsFor, productUrl, productCounts, selectPosts } from "./products.mjs?v=5";
 
 const API = "https://api.stardreamfly.com";
 const app = document.getElementById("app");
@@ -279,7 +279,7 @@ function card(post, index) {
     .trim();
   const localDate = dateFormatter.format(new Date(post.created_at));
   return `<article class="lib-card${src ? " has-cover" : ""}">
-    ${src ? `<img class="lib-cover" alt="" src="${esc(src)}" width="1200" height="630" decoding="async" loading="${index < 2 ? "eager" : "lazy"}">` : ""}
+    ${src ? `<img class="lib-cover" alt="" src="${esc(src)}" width="1200" height="630" decoding="async" fetchpriority="${index === 0 ? "high" : "auto"}" loading="${index < 2 ? "eager" : "lazy"}">` : ""}
     <div class="lib-text">
       <div class="lib-meta">
         ${tags.map((p) => `<a class="lib-tag" data-product="${p.id}" href="${productUrl(p)}">${logo(p)}${p.name}</a>`).join("")}
@@ -322,7 +322,7 @@ async function render() {
     " · " +
     (product || set ? "星梦技术博客" : "星梦科技");
   display.setAttribute("aria-busy", "true");
-  if (!display.children.length) display.innerHTML = '<div class="lib-wait">正在读取文章…</div>';
+  if (!display.children.length) display.innerHTML = '<div class="lib-wait" role="status">正在读取文章…</div>';
   try {
     const posts = await collection(state.set);
     if (version !== serial) return;
@@ -343,7 +343,7 @@ async function render() {
     display.className = state.view === "grid" ? "lib-grid" : "lib-list";
     display.innerHTML =
       result.rows.map(card).join("") ||
-      '<div class="lib-empty"><b>没有匹配的文章</b><button data-reset>清除筛选</button></div>';
+      '<div class="lib-empty" role="status"><b>没有匹配的文章</b><button data-reset>清除筛选</button></div>';
     const { page, pages } = result;
     const pageButton = (n, label, disabled = false) =>
       `<button data-page="${n}" ${disabled ? "disabled" : ""} ${n === page ? 'aria-current="page"' : ""}>${label}</button>`;
@@ -396,7 +396,7 @@ async function boot() {
       const link = document.createElement("a");
       link.textContent = "写文章";
       link.href = "https://stardreamfly.com/blog/write";
-      link.style.cssText = "font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap";
+      link.className = "lib-write";
       $(".lib-controls").prepend(link);
     } catch { /* read-only browsing remains available */ }
   }
@@ -411,10 +411,11 @@ async function boot() {
   const firstRender = render();
   collection(0)
     .then((posts) => {
+      const counts = productCounts(posts);
       app.querySelectorAll(".lib-products a").forEach((a) => {
         const id = a.dataset.product;
         a.querySelector("small").textContent = id
-          ? posts.filter((p) => tagsFor(p).some((t) => t.id === id)).length
+          ? (counts.get(id) ?? 0)
           : posts.length;
       });
     })

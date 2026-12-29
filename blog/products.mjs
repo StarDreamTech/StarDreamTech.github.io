@@ -34,13 +34,23 @@ export function productUrl(p) {
   return "/?product=" + encodeURIComponent(p.id);
 }
 
+export function productCounts(posts) {
+  const counts = new Map();
+  for (const post of posts) {
+    for (const tag of tagsFor(post)) counts.set(tag.id, (counts.get(tag.id) || 0) + 1);
+  }
+  return counts;
+}
+
 export const pageSize = 12;
 export function selectPosts(posts, state) {
   const terms = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matches = posts.filter((p) => {
+    if (state.publicOnly && p.privacy !== "public" && p.privacy !== "公开") return false;
+    if (!state.product && !terms.length) return true;
     const tags = tagsFor(p);
     if (state.product && !tags.some((t) => t.id === state.product)) return false;
-    if (state.publicOnly && p.privacy !== "public" && p.privacy !== "公开") return false;
+    if (!terms.length) return true;
     const text = [p.title, p.summary, p.seo_keywords, ...tags.flatMap((t) => [t.name, t.en])]
       .join(" ")
       .toLowerCase();
