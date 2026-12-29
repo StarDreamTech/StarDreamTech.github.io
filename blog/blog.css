@@ -1,6 +1,37 @@
 /* stardream-start public/ui/tokens.css */
-/* Shared control geometry. Resolve colors on the component so local themes still work. */
+/* Source of truth for the main app, extension, blog, wiki and reading pages.
+   --accent is for text. --sd-fill always pairs with white, even in dark mode. */
 :root {
+  --sd-day: #365bc6;
+  --sd-night: #a2baff;
+  --sd-fill: var(--sd-day);
+  --sd-on-fill: #fff;
+  --sd-fill-hover: color-mix(in srgb, var(--sd-fill) 84%, #10162d);
+  --sd-action: linear-gradient(130deg, var(--sd-fill), var(--sd-fill-hover));
+  --accent: var(--sd-day);
+  --accent-2: #0284c7;
+  --ink: #14213b;
+  --ink2: #586881;
+  --card: #fff;
+  --surface: #f3f6fc;
+  --bg: #f7f9fd;
+  --line: #192d521c;
+  --line-hover: #192d523d;
+  --hover: #192d520b;
+  --shadow: 0 1px 2px #13244906, 0 8px 24px -10px #1733611c;
+  --shadow-hover: 0 10px 28px -10px #17336130;
+  --danger: #bf3141;
+  --warn: #a3530b;
+  --success: #057552;
+  --gold: #f59e0b;
+  --ico: var(--surface);
+  --chip-bg: var(--surface);
+  --search-bg: var(--card);
+  --pop-bg: var(--card);
+  --sd-tint: color-mix(in srgb, var(--accent) 10%, var(--card));
+  --sd-outline: color-mix(in srgb, var(--accent) 32%, var(--line));
+  --sd-focus: 0 0 0 4px color-mix(in srgb, var(--accent) 13%, transparent);
+  color-scheme: light;
   --sd-space-1: 4px;
   --sd-space-2: 8px;
   --sd-space-3: 12px;
@@ -8,11 +39,29 @@
   --sd-space-6: 24px;
   --sd-control: 36px;
   --sd-compact: 30px;
-  --sd-radius-control: 10px;
-  --sd-radius-panel: 18px;
+  --sd-radius-control: clamp(4px, calc(var(--sd-round, 13px) * .8), 18px);
+  --sd-radius-panel: clamp(6px, calc(var(--sd-round, 13px) * 1.4), 28px);
   --sd-label: 13px;
   --sd-title: clamp(20px, 1.5vw + 5px, 25px);
   --sd-speed: 150ms;
+}
+:root[data-theme="dark"], [data-theme="dark"] {
+  color-scheme: dark;
+  --accent: var(--sd-night);
+  --accent-2: #38bdf8;
+  --ink: #f3f6ff;
+  --ink2: #a6b4cd;
+  --card: #151f32;
+  --surface: #202c41;
+  --bg: #0c1220;
+  --line: #dbe7ff21;
+  --line-hover: #dbe7ff40;
+  --hover: #dbe7ff12;
+  --shadow: 0 10px 30px -10px #0207116b;
+  --shadow-hover: 0 16px 36px -8px #0207118c;
+  --danger: #ff96a0;
+  --warn: #ffc27f;
+  --success: #65dbb7;
 }
 @media (pointer: coarse) {
   :root { --sd-control: 44px; --sd-compact: 38px; }
@@ -22,19 +71,19 @@
 }
 :root[data-motion="eco"] { --sd-speed: 0s; }
 /* end shared tokens */
-    :root{
-      --bg:#060714;--glass:rgba(255,255,255,.05);--border:rgba(255,255,255,.1);--card-hover-border:rgba(139,115,255,.45);
-      --ink:#eef0ff;--ink-2:rgba(238,240,255,.68);--ink2:rgba(238,240,255,.68);--chip-bg:rgba(255,255,255,.04);--code-bg:rgba(255,255,255,.07);
-      --copy-hover-bg:rgba(255,255,255,.09);--accent-global:#8b73ff;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;
+    :root {
+      --glass:color-mix(in srgb,var(--card) 87%,transparent);
+      --border:var(--line);
+      --card-hover-border:var(--sd-outline);
+      --ink-2:var(--ink2);
+      --code-bg:var(--surface);
+      --copy-hover-bg:var(--hover);
+      --accent-global:var(--accent);
+      --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;
       --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
     }
-    [data-theme="light"]{
-      --bg:#f6f7fc;--glass:rgba(255,255,255,.86);--border:rgba(24,20,56,.12);--card-hover-border:rgba(111,86,232,.45);
-      --ink:#14132a;--ink-2:rgba(20,19,42,.66);--ink2:rgba(20,19,42,.66);--chip-bg:rgba(24,20,56,.04);--code-bg:rgba(24,20,56,.06);
-      --copy-hover-bg:rgba(24,20,56,.08);
-    }
     *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;background:radial-gradient(920px 520px at 85% -10%,rgba(139,115,255,.18),transparent 62%),var(--bg);color:var(--ink);font:15px/1.7 var(--sans)}
+    body{margin:0;min-height:100vh;background:radial-gradient(920px 520px at 85% -10%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 62%),var(--bg);color:var(--ink);font:15px/1.7 var(--sans)}
     a{color:inherit;text-decoration:none}
     .nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--bg) 82%,transparent)}
     .nav-in{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -50,9 +99,9 @@
     .search-box input:focus{border-color:var(--accent-global)}
     .sets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
     .pill{padding:7px 13px;border-radius:999px;border:1px solid var(--border);background:var(--chip-bg);color:var(--ink-2);font-size:13px;cursor:pointer;transition:.16s}
-    .pill:hover,.pill.is-active{border-color:var(--accent-global);color:var(--ink);background:rgba(139,115,255,.16)}
+    .pill:hover,.pill.is-active{border-color:var(--accent-global);color:var(--ink);background:var(--sd-tint)}
     .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
-    .card{position:relative;display:flex;flex-direction:column;gap:10px;padding:18px 18px 14px;border-radius:20px;border:1px solid var(--border);background:linear-gradient(165deg,rgba(139,115,255,.18),transparent 46%),var(--glass);box-shadow:0 12px 28px rgba(8,6,24,.18),inset 0 1px 0 rgba(255,255,255,.14);overflow:hidden;transition:.18s;cursor:pointer}
+    .card{position:relative;display:flex;flex-direction:column;gap:10px;padding:18px 18px 14px;border-radius:20px;border:1px solid var(--border);background:linear-gradient(165deg,color-mix(in srgb,var(--accent) 9%,transparent),transparent 46%),var(--glass);box-shadow:0 12px 28px rgba(8,6,24,.18),inset 0 1px 0 rgba(255,255,255,.14);overflow:hidden;transition:.18s;cursor:pointer}
     .card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#7c5cff,#e879f9 48%,#38bdf8)}
     [data-theme="light"] .card{background:linear-gradient(165deg,rgba(124,92,255,.14),transparent 46%),linear-gradient(180deg,#fff,#f7f4ff);box-shadow:.4rem .45rem .9rem rgba(176,168,210,.5),-.28rem -.28rem .75rem #fff}
     .card:hover{border-color:var(--card-hover-border);transform:translateY(-4px)}
@@ -81,7 +130,7 @@
     .promo-slim:hover{border-color:var(--card-hover-border);color:var(--ink)}
     .promo-slim b{flex:none;color:var(--ink);font-weight:650}
     .promo-slim em{min-width:0;overflow:hidden;font-style:normal;text-overflow:ellipsis;white-space:nowrap}
-    .promo-kicker{flex:none;padding:1px 7px;border-radius:999px;background:rgba(139,115,255,.16);color:var(--ink);font-size:11px}
+    .promo-kicker{flex:none;padding:1px 7px;border-radius:999px;background:var(--sd-tint);color:var(--ink);font-size:11px}
     .cloud-materials{margin-top:10px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;color:var(--ink-2);font-size:13px}
     .cloud-materials summary{cursor:pointer}
     .cloud-materials-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}

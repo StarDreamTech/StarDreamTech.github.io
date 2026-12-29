@@ -69,3 +69,4 @@
 - 爬虫百战成神系列使用 spider- 前缀及 1200 × 630 封面。node scripts/build-blog.mjs --set=10 只刷新该专栏，保留其他文章和全量地图。正文使用匿名 API，受限内容只能通过 post-unlock.js 带全站会话取回。改权限须同步刷新静态页和公开搜索目录，再用 scripts/learnspider-series.test.mjs 核对。入口链接 /wiki/?article= 的参数去掉 spider- 前缀。 [2026-12-28 | Codex | GPT-6]
 
 - 博客首页的写作入口观察导航的 `data-blog-writer` 属性，登录和退出时均由 `js/auth.js` 同步。勿在 `library.mjs` 重复请求 `/v1/me`，服务端仍负责写作鉴权。 [2026-12-29 | Codex | GPT-6]
+- 博客主题颜色与圆角复用星梦启航 public/ui/tokens.css，经星梦启航的 scripts/sync-blog-tokens.mjs 写入 blog/blog.css。library.css 只映射局部用途，基础主题来自共享导航读取的 sdt-palette。构建前在前端运行同步脚本的 --check。 [2026-12-29 | Codex | GPT-6]
