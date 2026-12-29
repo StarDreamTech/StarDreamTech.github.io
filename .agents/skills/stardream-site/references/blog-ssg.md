@@ -70,3 +70,7 @@
 
 - 博客首页的写作入口观察导航的 `data-blog-writer` 属性，登录和退出时均由 `js/auth.js` 同步。勿在 `library.mjs` 重复请求 `/v1/me`，服务端仍负责写作鉴权。 [2026-12-29 | Codex | GPT-6]
 - 博客主题颜色与圆角复用星梦启航 public/ui/tokens.css，经星梦启航的 scripts/sync-blog-tokens.mjs 写入 blog/blog.css。library.css 只映射局部用途，基础主题来自共享导航读取的 sdt-palette。构建前在前端运行同步脚本的 --check。 [2026-12-29 | Codex | GPT-6]
+
+## 文章目录分页
+
+文章目录的页码和条数保存在 page、size 参数。默认 12 篇，可选 24、48 篇。目录按筛选、排序、切页的顺序处理。静态分页资源在 `blog/media/ui/`，由 stardream-start 的 `pnpm build:wiki` 和 `bash scripts/sync-datatable.sh --blog` 生成。blog 子域只放行指定静态路径，直接请求 `/blog/pager.mjs` 会得到 404。发布时同步检查两个入口 HTML 和子域的脚本及样式响应。 [2026-12-29 | Codex | GPT-6]

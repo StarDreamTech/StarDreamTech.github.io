@@ -42,7 +42,8 @@ export function productCounts(posts) {
   return counts;
 }
 
-export const pageSize = 12;
+export const pageSizes = [12, 24, 48];
+export const pageSize = pageSizes[0];
 export function selectPosts(posts, state) {
   const terms = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const matches = posts.filter((p) => {
@@ -64,12 +65,13 @@ export function selectPosts(posts, state) {
   else if (state.sort === "latest") matches.sort(latest);
   else if (!state.set || state.sort === "recommended")
     matches.sort((a,b) => (b.recommend_weight || 0) - (a.recommend_weight || 0) || latest(a,b));
-  const pages = Math.max(1, Math.ceil(matches.length / pageSize));
+  const size = pageSizes.includes(state.size) ? state.size : pageSize;
+  const pages = Math.max(1, Math.ceil(matches.length / size));
   const page = Math.min(Math.max(1, Math.floor(Number(state.page)) || 1), pages);
   return {
     total: matches.length,
     pages,
     page,
-    rows: matches.slice((page - 1) * pageSize, page * pageSize),
+    rows: matches.slice((page - 1) * size, page * size),
   };
 }

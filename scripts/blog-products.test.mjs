@@ -67,3 +67,12 @@ test("product counts agree with every filter, including posts with multiple tags
     assert.equal(counts.get(product.id) || 0, posts.filter(p => tagsFor(p).some(tag => tag.id === product.id)).length);
   }
 });
+
+test("articles keep their order across pages, clamp stale links and reject invalid sizes", () => {
+  const all = Array.from({ length: 33 }, (_, i) => ({ ...posts[0], id: i+1 }));
+  const pick = (page, size) => selectPosts(all, { q: "", page, size });
+  assert.deepEqual([1,2,3].flatMap(n=>pick(n,12).rows), pick(1,48).rows);
+  assert.equal(pick(2,24).rows.length,9);
+  assert.equal(pick(999,24).page,2);
+  assert.equal(pick(1,0).rows.length,12);
+});

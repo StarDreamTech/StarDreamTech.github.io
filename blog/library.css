@@ -9,7 +9,7 @@
 .library > :where(#app) :is(h1,h2,h3,p) {margin:0}
 .library > :where(#app) :is(button,select) {font:inherit;cursor:pointer;color:inherit;border:0;background:transparent;padding:0}
 .library > :where(#app) :is(a,button,select,input):focus-visible {outline:2px solid var(--violet);outline-offset:3px}
-.library :is(.lib-top,.lib-bar,.lib-result,.lib-controls,.lib-meta,.lib-count,.lib-free,.lib-tag,.lib-switch,.lib-search,.lib-pages,.lib-current) {display:flex;align-items:center}
+.library :is(.lib-top,.lib-bar,.lib-result,.lib-controls,.lib-meta,.lib-count,.lib-free,.lib-tag,.lib-switch,.lib-search,.lib-current) {display:flex;align-items:center}
 .lib-top,.lib-bar {justify-content:space-between;gap:16px}
 .lib-top {margin-bottom:var(--sd-space-6,24px)}
 .lib-top h1 {display:flex;align-items:center;gap:var(--sd-space-3,12px)}
@@ -84,11 +84,8 @@
 .lib-list .lib-cover {width:23%;margin-left:18px;border-radius:var(--sd-radius-control);border:1px solid var(--line)}
 .lib-list h3 {font-size:18px;margin-top:7px}
 .lib-list p {-webkit-line-clamp:1;margin-top:5px}
-.lib-pages {flex-wrap:wrap;gap:6px;justify-content:center;margin:30px 0;color:var(--hint);font-size:14px}
-.lib-pages:empty {display:none}
-.lib-pages button,.lib-empty button {min-width:var(--sd-control,36px);min-height:var(--sd-control,36px);border-radius:var(--sd-radius-control,10px);background:var(--paper);border:1px solid var(--line);padding:0 10px}
-.lib-pages [aria-current],.lib-pages button:enabled:hover,.lib-empty button:hover {background:var(--wash);color:var(--violet);border-color:var(--violet)}
-.lib-pages button:disabled {opacity:.45;cursor:default}
+.lib-empty button {min-width:var(--sd-control,36px);min-height:var(--sd-control,36px);border-radius:var(--sd-radius-control,10px);background:var(--paper);border:1px solid var(--line);padding:0 10px}
+.lib-empty button:hover {background:var(--wash);color:var(--violet);border-color:var(--violet)}
 .lib-empty,.lib-wait {padding:70px 12px;grid-column:1/-1;text-align:center;color:var(--hint);background:var(--rail);border-radius:16px;border:1px solid var(--line)}
 .lib-empty b {display:block;margin-bottom:18px;font-size:18px;color:var(--ink)}
 .library>details.wrap {padding-top:0;overflow-wrap:anywhere}
@@ -150,9 +147,6 @@
   .lib-list h3 {font-size:15px;margin-top:6px}
   .lib-list .lib-text {padding:12px}
   .lib-list p,.lib-list .has-cover .lib-count {display:none}
-  .lib-pages {gap:4px;font-size:13px}
-  .lib-pages button {padding:0 6px;min-width:30px}
-  .lib-pages button:disabled {display:none}
 }
 @media (max-width:490px) {
   .lib-controls {width:100%;justify-content:space-between}
@@ -167,7 +161,6 @@
   .lib-side a {font-size:12px;gap:4px}
   .lib-products .lib-logo {width:18px;height:18px}
   .lib-meta {gap:6px}
-  .lib-pages button {padding:0 4px}
 }
 
 @media (max-width: 690px) {
@@ -177,3 +170,6 @@
 @media (prefers-reduced-motion: reduce) {
   .lib-card,.lib-link,.lib-cover {transition:none}
 }
+
+.lib-result {scroll-margin-top:90px}
+.lib-paging:not(:empty) {margin:20px 0;min-width:0}

@@ -1,4 +1,5 @@
-import { products, tagsFor, productUrl, productCounts, selectPosts } from "./products.mjs?v=5";
+import { mountPager } from "./media/ui/pager.mjs?v=1";
+import { products, tagsFor, productUrl, productCounts, selectPosts, pageSizes, pageSize } from "./products.mjs?v=6";
 
 const API = "https://api.stardreamfly.com";
 const app = document.getElementById("app");
@@ -116,6 +117,7 @@ function parse() {
     q: q.get("q") || "",
     view: q.get("view") === "list" ? "list" : "grid",
     publicOnly: q.get("access") === "public",
+    size: pageSizes.find(size => size === Number(q.get("size"))) || pageSize,
     page: Number(q.get("page")) || 1,
   };
 }
@@ -128,6 +130,7 @@ function save(replace) {
   if (state.sort) q.set("sort", state.sort);
   if (state.view === "list") q.set("view", "list");
   if (state.publicOnly) q.set("access", "public");
+  if (state.size !== pageSize) q.set("size", state.size);
   if (state.page > 1) q.set("page", state.page);
   const link = location.pathname + (q.toString() ? "?" + q : "");
   if (link !== location.pathname + location.search)
@@ -175,7 +178,7 @@ function shell() {
       </div>
       <div class="lib-current"></div>
       <div id="lib-posts"></div>
-      <nav class="lib-pages" aria-label="文章分页"></nav>
+      <div class="lib-paging"></div>
     </section>
   </div>`;
   app.append(document.querySelector("#recommendations").content.cloneNode(true));
@@ -218,7 +221,7 @@ function shell() {
   $(".lib-free input").onchange = (e) => change({ publicOnly: e.target.checked });
   app.addEventListener("click", (e) => {
     const t = e.target.closest(
-      "[data-product],[data-set],[data-view],[data-page],[data-reset],[data-retry],[data-remove]",
+      "[data-product],[data-set],[data-view],[data-reset],[data-retry],[data-remove]",
     );
     if (!t || e.metaKey || e.shiftKey || e.ctrlKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
@@ -229,12 +232,11 @@ function shell() {
     }
     if ("set" in d) change({ set: Number(d.set), product: "" });
     if (d.view) change({ view: d.view, page: state.page });
-    if (d.page) change({ page: Number(d.page) });
     if ("reset" in d) change({ product: "", set: 0, q: "", publicOnly: false });
     if ("remove" in d) change({ [d.remove]: d.remove === "set" ? 0 : "" });
     if ("retry" in d) render();
     const feed = $(".lib-feed");
-    if (d.page || t.closest(".lib-card") || t.closest(".lib-side")) {
+    if (t.closest(".lib-card") || t.closest(".lib-side")) {
       if (feed.getBoundingClientRect().top < 0) feed.scrollIntoView({ block: "start" });
     }
   });
@@ -344,30 +346,22 @@ async function render() {
     display.innerHTML =
       result.rows.map(card).join("") ||
       '<div class="lib-empty" role="status"><b>没有匹配的文章</b><button data-reset>清除筛选</button></div>';
-    const { page, pages } = result;
-    const pageButton = (n, label, disabled = false) =>
-      `<button data-page="${n}" ${disabled ? "disabled" : ""} ${n === page ? 'aria-current="page"' : ""}>${label}</button>`;
-    $(".lib-pages").innerHTML =
-      pages < 2
-        ? ""
-        : pageButton(page - 1, "上一页", page === 1) +
-          Array.from({ length: pages }, (_, i) => i + 1)
-            .map((n) =>
-              n === 1 || n === pages || Math.abs(n - page) <= 1
-                ? pageButton(n, n)
-                : Math.abs(n - page) === 2
-                  ? "…"
-                  : "",
-            )
-            .join("") +
-          pageButton(page + 1, "下一页", page === pages);
+    function turn(page, size = state.size) {
+      change({ page, size });
+      const heading = $(".lib-result");
+      if (heading.getBoundingClientRect().top < 0) heading.scrollIntoView({ block: "start" });
+    }
+    mountPager($(".lib-paging"), result.total > pageSize ? {
+      total: result.total, page: result.page, pageSize: state.size, pageSizeOptions: pageSizes,
+      onPageChange: turn, onPageSizeChange: size => turn(1, size),
+    } : null);
     display.removeAttribute("aria-busy");
   } catch {
     if (version !== serial) return;
     display.removeAttribute("aria-busy");
     display.innerHTML =
       '<div class="lib-empty"><b>暂时无法加载文章</b><button data-retry>重试</button></div>';
-    $(".lib-pages").innerHTML = "";
+    mountPager($(".lib-paging"), null);
     $(".lib-result").textContent = "";
   }
 }
