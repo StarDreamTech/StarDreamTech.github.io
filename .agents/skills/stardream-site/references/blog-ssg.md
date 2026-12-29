@@ -67,3 +67,5 @@
 - 新建时仅传 `is_published: false` 仍可能默认发布。需要预先分配地址时，创建请求同时显式指定 `privacy: "private"` 并检查返回状态，核实正文与互链后通过 PATCH 切为公开。 [2026-12-21 | Codex | GPT-6]
 
 - 爬虫百战成神系列使用 spider- 前缀及 1200 × 630 封面。node scripts/build-blog.mjs --set=10 只刷新该专栏，保留其他文章和全量地图。正文使用匿名 API，受限内容只能通过 post-unlock.js 带全站会话取回。改权限须同步刷新静态页和公开搜索目录，再用 scripts/learnspider-series.test.mjs 核对。入口链接 /wiki/?article= 的参数去掉 spider- 前缀。 [2026-12-28 | Codex | GPT-6]
+
+- 博客首页的写作入口观察导航的 `data-blog-writer` 属性，登录和退出时均由 `js/auth.js` 同步。勿在 `library.mjs` 重复请求 `/v1/me`，服务端仍负责写作鉴权。 [2026-12-29 | Codex | GPT-6]

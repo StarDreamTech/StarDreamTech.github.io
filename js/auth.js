@@ -361,6 +361,10 @@
     } catch {}
   }
   function renderNav() {
+    // Share the permission bit only. The editor and API enforce publishing rights.
+    if (location.hostname === 'blog.stardreamfly.com') {
+      navLinks?.toggleAttribute('data-blog-writer', currentUser?.can_publish_blog === true);
+    }
     if (!currentUser) {
       bellBtn.style.display = 'none';
       checkinBtn.style.display = 'none';

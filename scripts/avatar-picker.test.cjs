@@ -9,13 +9,13 @@ const root = path.resolve(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'js/auth.js'), 'utf8');
 const settle = () => new Promise(done => setImmediate(done));
 
-async function page(t, hash, signedIn = true, base = 'https://stardreamfly.com/blog/?source=example') {
+async function page(t, hash, signedIn = true, base = 'https://stardreamfly.com/blog/?source=example', writer = false) {
   const dom = new JSDOM('<html lang="zh"><body><div class="nav-links"></div></body></html>', {
     url: base + hash, runScripts: 'outside-only',
   });
   const w = dom.window;
   t.after(() => w.close());
-  const user = { id: 123, handle: 'demo', nickname: 'Demo', timezone: 'Asia/Shanghai' };
+  const user = { can_publish_blog: writer, id: 123, handle: 'demo', nickname: 'Demo', timezone: 'Asia/Shanghai' };
   const uploads = [];
   const q = selector => w.document.querySelector(selector);
   const click = selector => q(selector).click();
@@ -171,4 +171,15 @@ test('login on a content host returns through its corresponding main-site redire
     const oauth = new URL(q('.sdt-oauth-btn').href);
     assert.equal(oauth.searchParams.get('return_to'), 'https://stardreamfly.com/' + host + path);
   }
+});
+
+test('blog navigation reflects the publishing permission and clears it on logout', async t => {
+  const base = 'https://blog.stardreamfly.com/';
+  const reader = await page(t, '', true, base);
+  assert.equal(reader.q('.nav-links').hasAttribute('data-blog-writer'), false);
+  const writer = await page(t, '#sdt=security', true, base, true);
+  assert.equal(writer.q('.nav-links').hasAttribute('data-blog-writer'), true);
+  writer.click('#sdt-logout-btn');
+  await settle();
+  assert.equal(writer.q('.nav-links').hasAttribute('data-blog-writer'), false);
 });

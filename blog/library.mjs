@@ -385,24 +385,20 @@ async function boot() {
   }
   state = parse();
   shell();
-  // Check the site permission only for signed-in readers.
+  // The shared navigation has already fetched the current viewer.
   const nav = document.querySelector(".nav-links");
-  async function writerLink() {
-    if (!nav?.querySelector(".nav-auth-avatar")) return;
-    observer.disconnect();
-    try {
-      const res = await fetch(API + "/v1/me", { credentials: "include", cache: "no-store" });
-      if (!res.ok || !(await res.json()).user?.can_publish_blog) return;
-      const link = document.createElement("a");
-      link.textContent = "写文章";
-      link.href = "https://stardreamfly.com/blog/write";
-      link.className = "lib-write";
-      $(".lib-controls").prepend(link);
-    } catch { /* read-only browsing remains available */ }
+  if (nav) {
+    const link = document.createElement("a");
+    link.textContent = "写文章";
+    link.href = "https://stardreamfly.com/blog/write";
+    link.className = "lib-write";
+    const updateWriter = () => {
+      if (nav.hasAttribute("data-blog-writer")) $(".lib-controls").prepend(link);
+      else link.remove();
+    };
+    new MutationObserver(updateWriter).observe(nav, {attributeFilter: ["data-blog-writer"]});
+    updateWriter();
   }
-  const observer = new MutationObserver(writerLink);
-  if (nav) observer.observe(nav, {childList: true, subtree: true});
-  void writerLink();
   window.addEventListener("popstate", () => {
     clearTimeout(inputTimer);
     state = parse();
