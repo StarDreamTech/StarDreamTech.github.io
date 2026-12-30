@@ -77,6 +77,8 @@
 
 ## 站内稿件与专属分享图
 
+[iPhone 和安卓群控选型指南](https://blog.stardreamfly.com/p/189/) 对应 `blog/p/189/index.html`。第 189 篇通过编辑器所属博客接口发布，匿名 API 正文与单篇构建输入一致。列表及分享图为 1200 × 630 WebP，正文插图为 1280 × 932。文末 34 个链接含 7 条 X 原帖。本次在发布锁内核对文章版本并验证新目录后切换，公网文章和仓库文件逐字节一致，目录和站点地图可发现，1280 与 390 像素视口无页面横向溢出。文中 Python 示例使用模拟 ADB 测试。 [2026-12-30 | Codex | GPT-6]
+
 [Python Agent 教程](https://blog.stardreamfly.com/p/188/)对应 blog/p/188/index.html。源码、实测数据和回放页在 blog/demos/python-agent/。封面由 API 的 featured_image 提供，列表图和静态页 og:image 均为 1200 × 630 WebP。文章正文与匿名 API、脚本与页面中五段 Python 代码均比对通过。 [2026-12-30 | Codex | GPT-6]
 
 本篇首次刷新时，公开目录已显示新图，站内生成的文章分享图仍指向全站 social.png。核对 ai-server-ops 的 deploy/racknerd/search/build.py 可知，已有版本清单时，新文章默认走 web_article。专属静态页由 scripts/build-blog.mjs 在隔离目录针对匿名回复生成。仅放入源文件不足以改变生成来源。本篇在发布锁内核对 public 状态和当前版本，只将该版的 /p/188/ 登记为静态稿，在新发布目录通过 refresh.validate 后原子切换。后续若经编辑器改稿，需重新核对分享图。 [2026-12-30 | Codex | GPT-6]
