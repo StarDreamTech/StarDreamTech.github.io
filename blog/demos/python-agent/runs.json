@@ -1,0 +1,115 @@
+[
+  {
+    "case": "order",
+    "question": "帮我看看，订单 D1001 的快递到哪了？",
+    "steps": [
+      {
+        "n": 2,
+        "action": "find_order",
+        "value": "D1001"
+      },
+      {
+        "n": 4,
+        "action": "track",
+        "value": "Y7285"
+      },
+      {
+        "n": 6,
+        "action": "answer",
+        "value": "订单 D1001 的快递已到达杭州中转站，尚未派送。"
+      }
+    ],
+    "output": "find_order D1001 → 运单号 Y7285\ntrack Y7285 → 已到杭州中转站，尚未派送\n",
+    "response": "订单 D1001 的快递已到达杭州中转站，尚未派送。"
+  },
+  {
+    "case": "direct",
+    "question": "运单 Y7285 到哪了？",
+    "steps": [
+      {
+        "n": 2,
+        "action": "track",
+        "value": "Y7285"
+      },
+      {
+        "n": 4,
+        "action": "answer",
+        "value": "运单 Y7285 已到杭州中转站，尚未派送。"
+      }
+    ],
+    "output": "track Y7285 → 已到杭州中转站，尚未派送\n",
+    "response": "运单 Y7285 已到杭州中转站，尚未派送。"
+  },
+  {
+    "case": "pending",
+    "question": "订单 D1002 的快递到哪了？",
+    "steps": [
+      {
+        "n": 2,
+        "action": "find_order",
+        "value": "D1002"
+      },
+      {
+        "n": 4,
+        "action": "answer",
+        "value": "订单 D1002 尚未发货。"
+      }
+    ],
+    "output": "find_order D1002 → 尚未发货\n",
+    "response": "订单 D1002 尚未发货。"
+  },
+  {
+    "case": "noid",
+    "question": "我的东西怎么还没到？",
+    "steps": [
+      {
+        "n": 2,
+        "action": "track",
+        "value": "Y"
+      }
+    ],
+    "output": "",
+    "response": "请提供有效的订单号或运单号。"
+  },
+  {
+    "case": "missing",
+    "question": "订单 D9999 的快递到哪了？",
+    "steps": [
+      {
+        "n": 2,
+        "action": "find_order",
+        "value": "D9999"
+      },
+      {
+        "n": 4,
+        "action": "answer",
+        "value": "查无此订单"
+      }
+    ],
+    "output": "find_order D9999 → 查无此订单\n",
+    "response": "查无此订单"
+  },
+  {
+    "case": "changed",
+    "question": "帮我看看，订单 D1001 的快递到哪了？",
+    "steps": [
+      {
+        "n": 2,
+        "action": "find_order",
+        "value": "D1001"
+      },
+      {
+        "n": 4,
+        "action": "track",
+        "value": "Y9999"
+      },
+      {
+        "n": 6,
+        "action": "answer",
+        "value": "查无此运单"
+      }
+    ],
+    "output": "find_order D1001 → 运单号 Y9999\ntrack Y9999 → 查无此运单\n",
+    "response": "查无此运单"
+  }
+]

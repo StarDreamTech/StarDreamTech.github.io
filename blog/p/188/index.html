@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://stardreamfly.com/nav/sdt-nav.css?v=palette2">
+  <script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>
+  <style>html{background:#05060f}html[data-theme=light]{background:#f3f0f8}</style>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>不用框架，用 Python 从零写一个会查快递的 Agent · 星梦技术博客</title>
+  <meta name="description" content="用户只给了订单号，模型从哪儿拿到运单号？用 Python 标准库和本地 Qwen3 手写工具调用、消息回填和停止条件，附完整脚本与六组实测回放。">
+  <link rel="canonical" href="https://blog.stardreamfly.com/p/188/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="不用框架，用 Python 从零写一个会查快递的 Agent · 星梦技术博客">
+  <meta property="og:description" content="用户只给了订单号，模型从哪儿拿到运单号？用 Python 标准库和本地 Qwen3 手写工具调用、消息回填和停止条件，附完整脚本与六组实测回放。">
+  <meta property="og:url" content="https://blog.stardreamfly.com/p/188/">
+  <meta property="og:site_name" content="星梦科技 StarDreamTech">
+  <link rel="icon" type="image/svg+xml" href="https://stardreamfly.com/nav/blog.svg">
+  <link rel="stylesheet" href="/blog/blog.css">
+
+  <meta property="og:image" content="https://oss.stardreamfly.com/stardream/blog/2026/12/6824b20337e1d9e72703.webp">
+  <link rel="stylesheet" href="/blog/reading-tools.css?v=3">
+  <script src="/blog/reading-tools.js?v=6" defer></script>
+  <link rel="stylesheet" href="/css/auth.css?v=24">
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/auth.js?v=39" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"不用框架，用 Python 从零写一个会查快递的 Agent","description":"用户只给了订单号，模型从哪儿拿到运单号？用 Python 标准库和本地 Qwen3 手写工具调用、消息回填和停止条件，附完整脚本与六组实测回放。","datePublished":"2026-12-30T06:24:03.268661Z","dateModified":"2026-12-30T06:25:34.191395Z","inLanguage":"zh-CN","author":{"@type":"Organization","name":"星梦科技 StarDreamTech","url":"https://stardreamfly.com/"},"publisher":{"@type":"Organization","name":"星梦科技 StarDreamTech","logo":{"@type":"ImageObject","url":"https://stardreamfly.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.stardreamfly.com/p/188/"},"url":"https://blog.stardreamfly.com/p/188/","image":["https://oss.stardreamfly.com/stardream/blog/2026/12/6824b20337e1d9e72703.webp"]}</script>
+</head>
+<body>
+  <header class="sdt-bar">
+    <nav class="sdt-links" aria-label="星梦">
+      <a data-sdt="start" href="https://stardreamfly.com/">星梦启航</a>
+      <a data-sdt="ai" href="https://ai.stardreamfly.com/">星门 AI</a>
+      <a data-sdt="blog" href="https://blog.stardreamfly.com/">博客</a>
+      <a data-sdt="wiki" href="https://wiki.stardreamfly.com/">星梦百科</a>
+      <a data-sdt="learn" href="https://learnspider.stardreamfly.com/">爬虫百战成神</a>
+      <a data-sdt="lock" href="https://lock.stardreamfly.com/">星锁 Cloud</a>
+      <a data-sdt="watch" href="https://watch.stardreamfly.com/">星哨监控</a>
+      <a data-sdt="tech" href="https://tech.stardreamfly.com/">星梦科技</a>
+      <a data-sdt="more" href="https://stardreamfly.com/more/support">+更多</a>
+    </nav>
+    <div class="nav-links sdt-tools">
+      <button type="button" class="sky-toggle" id="theme-btn" aria-label="切换深色/浅色主题" title="切换白昼/星空主题">
+        <span class="sky-clouds"></span>
+        <span class="sky-stars"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sky-orb"></span>
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="article">
+      <div class="back"><a href="/">← 返回文章列表</a></div>
+      <h1>不用框架，用 Python 从零写一个会查快递的 Agent</h1>
+      <div class="article-meta">
+
+        <span>发布于 2026-12-30</span>
+        <span>阅读 3</span>
+
+
+      </div>
+
+      <div class="md"><blockquote>帮我看看，订单 D1001 的快递到哪了？</blockquote><p>你自己查，点开订单就能看到物流。</p><p>现在把这句话发给大模型。它连你在哪家店买的东西都不知道，怎么查？</p><p>咱们可以给它两个工具，一个拿订单号查发货情况，一个拿运单号查物流。</p><p><strong>第二个工具要用的参数，用户压根没说。</strong></p><p><img src="https://oss.stardreamfly.com/stardream/blog/2026/12/402e01dd341282d8e918.png" alt="从订单号 D1001 查到运单号 Y7285，才能查物流。演示数据。" loading="lazy" decoding="async"></p><p>让模型看一眼刚查到的结果，再决定下一步做什么。这就是今天要写的 Agent。</p><p>从一个空的 <code>agent.py</code> 写起。用现成的大模型，Python 只用标准库。怎么把工具告诉模型、收到调用请求后执行哪个函数、查完了还要不要接着查，这些都自己写。</p><p><a href="https://blog.stardreamfly.com/blog/demos/python-agent/agent.py" target="_blank" rel="noopener">下载完整脚本 agent.py</a> · <a href="https://blog.stardreamfly.com/blog/demos/python-agent/" target="_blank" rel="noopener">查看六组实测回放</a></p><h2>先让 Python 有东西可查</h2><p>我用的是 <a href="https://www.python.org/downloads/" target="_blank" rel="noopener nofollow">Python 3</a>（实测版本 3.9.6）和 <a href="https://ollama.com/download" target="_blank" rel="noopener nofollow">Ollama</a>（0.40.16）。前者运行脚本，后者负责在电脑上跑模型。装好这两样就行，Python 不需要装第三方包。</p><p>打开 Ollama，或者在终端运行 <code>ollama serve</code>。如果服务已经在跑，直接跳到下一步。</p><p>另开一个终端，把模型下载到本机。这里用的是 <a href="https://ollama.com/library/qwen3:1.7b" target="_blank" rel="noopener nofollow">Qwen3 的 1.7B 版本</a>，下载量约 1.4 GB。</p><pre><code class="lang-bash">ollama pull qwen3:1.7b
+</code></pre><p>把下面 5 段 Python 代码依次放进同一个文件，跳过 JSON 示例和终端输出。为了让大家都能跑，订单和物流各用一个字典模拟，不用填密钥，也不用拿自己的快递做实验。</p><pre><code class="lang-python">import json
+import re
+from urllib.request import Request, urlopen
+
+ORDERS = {
+    &quot;D1001&quot;: &quot;运单号 Y7285&quot;,
+    &quot;D1002&quot;: &quot;尚未发货&quot;,
+}
+PARCELS = {
+    &quot;Y7285&quot;: &quot;已到杭州中转站，尚未派送&quot;,
+}
+
+
+def find_order(order_id):
+    return ORDERS.get(
+        order_id, &quot;查无此订单&quot;
+    )
+
+
+def track(tracking_id):
+    return PARCELS.get(
+        tracking_id, &quot;查无此运单&quot;
+    )
+
+
+tools = {
+    &quot;find_order&quot;: find_order,
+    &quot;track&quot;: track,
+}
+</code></pre><p>留意一下 <code>D1002</code>，它还没发货。待会儿拿它试试，看看程序会不会多此一举，接着查物流。</p><h2>先约好，模型每次只说下一步</h2><p>第一版我给模型接了Ollama 的<a href="https://docs.ollama.com/capabilities/tool-calling" target="_blank" rel="noopener nofollow">原生工具调用接口</a>。问它订单 D1001 到哪了，程序确实查了订单。然后模型回了这么一句。</p><blockquote>订单 D1001 的快递目前的运单号是 Y7285。</blockquote><p>说得没错。可我问的是快递到哪了啊。</p><p>还有一次，它把想调用的函数写在了聊天正文里。人看得懂，等着读工具调用字段的代码却直接退出了。</p><p>为了把每一步看清楚，这回自己定个简单的格式。模型每轮只填两个格子。<strong>action 写下一步干什么，value 写这一步要用的编号，或者要回给用户的话。</strong></p><p>比如，第一次查询时，模型只需要返回这行。</p><pre><code class="lang-json">{&quot;action&quot;:&quot;find_order&quot;,&quot;value&quot;:&quot;D1001&quot;}
+</code></pre><p>用 Python 的话说，第一格拿来查字典，第二格拿来传参数。<code>tools[&quot;find_order&quot;](&quot;D1001&quot;)</code> 就是 <code>find_order(&quot;D1001&quot;)</code>。</p><pre><code class="lang-python">RULE = (
+    &quot;你是物流查询助手。&quot;
+    &quot;根据问题和已有查询结果，&quot;
+    &quot;选择下一步。\n&quot;
+    &quot;每轮输出一个 JSON 对象，&quot;
+    &quot;包含 action 和 value。\n&quot;
+    &quot;find_order：&quot;
+    &quot;通过订单号查发货情况。&quot;
+    &quot;value 填 D 开头的订单号。\n&quot;
+    &quot;track：通过运单号查物流位置。&quot;
+    &quot;value 填 Y 开头的运单号。\n&quot;
+    &quot;answer：直接回复用户，&quot;
+    &quot;value 填中文答复。\n&quot;
+    &quot;询问位置时，有运单号就查位置。&quot;
+    &quot;未发货或查无记录就如实回答。\n&quot;
+    &quot;只用给出的编号。缺少编号，&quot;
+    &quot;直接回复并请用户提供编号。&quot;
+)
+
+SCHEMA = {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+        &quot;action&quot;: {
+            &quot;type&quot;: &quot;string&quot;,
+            &quot;enum&quot;: [*tools, &quot;answer&quot;],
+        },
+        &quot;value&quot;: {&quot;type&quot;: &quot;string&quot;},
+    },
+    &quot;required&quot;: [&quot;action&quot;, &quot;value&quot;],
+}
+</code></pre><p><code>RULE</code> 写给模型看，<code>SCHEMA</code> 则交给 Ollama，通过<a href="https://docs.ollama.com/capabilities/structured-outputs" target="_blank" rel="noopener nofollow">结构化输出</a>限定返回的格式。<code>[*tools, &quot;answer&quot;]</code> 把两个函数名和“可以回答了”这个动作放在一起。三个选项里，一次选一个。</p><h2>把对话发给本机的大模型</h2><pre><code class="lang-python">def ask(messages):
+    body = {
+        &quot;model&quot;: &quot;qwen3:1.7b&quot;,
+        &quot;messages&quot;: messages,
+        &quot;format&quot;: SCHEMA,
+        &quot;stream&quot;: False,
+        &quot;think&quot;: False,
+        &quot;options&quot;: {&quot;temperature&quot;: 0},
+    }
+    headers = {
+        &quot;Content-Type&quot;: &quot;application/json&quot;
+    }
+    req = Request(
+        &quot;http://127.0.0.1:11434/api/chat&quot;,
+        data=json.dumps(body).encode(),
+        headers=headers,
+    )
+    with urlopen(req, timeout=120) as res:
+        return json.load(res)[&quot;message&quot;]
+</code></pre><p>这里用 Ollama 的 <a href="https://docs.ollama.com/api/chat" target="_blank" rel="noopener nofollow">Chat 接口</a>。关掉流式输出后，每轮能一次读到完整回复。模型能看到我们发去的规则、消息和输出格式，两个字典还在 Python 进程里。</p><p>注意，程序里会读两次 JSON。这里的 <code>json.load(res)</code> 拆开接口响应，拿到消息。稍后的 <code>json.loads</code> 再拆开消息正文，取出动作和参数。</p><h2>模型居然拿一个字母去查快递</h2><p>试到这儿，我把问题改成了“我的东西怎么还没到？”，一个编号都没给。模型返回了什么？</p><pre><code class="lang-json">{&quot;action&quot;:&quot;track&quot;,&quot;value&quot;:&quot;Y&quot;}
+</code></pre><p>运单号得以 Y 开头，它就给了个 Y。两个字段都有，类型也对。没有额外检查的话，程序就真拿着这一个字母去查了。</p><p>于是多加一条规矩。<strong>只允许查询用户给过、或者前面的工具确实返回过的编号。</strong> 模型自己写出来的，哪怕长得再像，也不算。</p><p>演示数据的编号统一用 D 或 Y 加四位数字。下面的正则还会检查左右两边，免得从更长的编号里截出一小段。</p><pre><code class="lang-python">NO_ID = &quot;请提供有效的订单号或运单号。&quot;
+ID = re.compile(
+    r&quot;(?&lt;![A-Za-z0-9])&quot;
+    r&quot;[DY][0-9]{4}(?![A-Za-z0-9])&quot;
+)
+</code></pre><h2>一个循环，模型每次选一步</h2><p>最开始，<code>known</code> 里只有从问题中提取的编号。<code>messages</code> 里有两条消息，一条是规则，一条是问题。</p><pre><code class="lang-python">def run(question):
+    known = set(ID.findall(question))
+    messages = [
+        dict(role=&quot;system&quot;, content=RULE),
+        dict(role=&quot;user&quot;, content=question),
+    ]
+    for _ in range(5):
+        msg = ask(messages)
+        messages.append(msg)
+        step = json.loads(msg[&quot;content&quot;])
+        name = step[&quot;action&quot;]
+        value = step[&quot;value&quot;]
+        if name == &quot;answer&quot;:
+            return value
+
+        if name not in tools:
+            return &quot;未知工具，已停止&quot;
+        if value not in known:
+            return NO_ID
+
+        result = tools[name](value)
+        print(name, value, &quot;→&quot;, result)
+        known.update(ID.findall(result))
+        note = &quot;工具返回：&quot; + result
+        messages.append(
+            dict(role=&quot;user&quot;, content=note)
+        )
+    return &quot;已达 5 轮上限，查询未完成&quot;
+
+
+if __name__ == &quot;__main__&quot;:
+    print(run(input(&quot;你想查什么？ &quot;)))
+</code></pre><p>如果只看一行，我会看 <code>result = tools[name](value)</code>。真正查数据的动作发生在这里。</p><p>前面那句 <code>messages.append(msg)</code> 已经记下了模型想查什么。查完后，程序把工具结果用了两次。一次从里面找出新编号，加入 <code>known</code>，允许下一轮使用。另一次把原文追加进 <code>messages</code>，让模型也能看到。</p><p>我们自己约定了消息格式，用一条带“工具返回”前缀的 <code>user</code> 消息传回查询结果。它由程序补上，用户不用再打一遍字。这里的工具只会返回我们写好的几种短句。</p><p><img src="https://oss.stardreamfly.com/stardream/blog/2026/12/4577c0eaec87c806042d.png" alt="模型请求依次带上两条、四条和六条消息，第二轮开始能看到运单号。" loading="lazy" decoding="async"></p><p>你可能也注意到了，这个 Agent 的“记性”很短。<code>messages</code> 在 <code>run</code> 里面创建，脚本重跑就清空了。</p><p>再看一遍 <code>run</code>，里面连 <code>find_order</code> 和 <code>track</code> 这两个名字都没写。模型每次读完新消息，再选下一步。选了 <code>answer</code>，程序就把答复交给用户。连续问了 5 轮还没结束，程序会停下来，告诉你没查完。</p><h2>跑一遍，再换个号</h2><p>保存文件，在文件所在目录运行下面的命令。Windows 上也可以用 <code>py agent.py</code>。</p><pre><code class="lang-bash">python3 agent.py
+</code></pre><p>我在本机用 Qwen3 1.7B 跑了一遍。输入开头那句“帮我看看，订单 D1001 的快递到哪了？”，终端输出如下。</p><pre><code class="lang-text">find_order D1001 → 运单号 Y7285
+track Y7285 → 已到杭州中转站，尚未派送
+订单 D1001 的快递已到达杭州中转站，尚未派送。
+</code></pre><p>前两行来自 Python 的 <code>print</code>，最后一句才是模型组织的答复。这次一共问了模型三轮。第一轮要查订单，第二轮要查物流，第三轮决定可以回答了。</p><p>每次重新运行脚本，换一句话试试。下面是同一份代码在我这里的结果。</p><p><strong>“运单 Y7285 到哪了？”</strong> 只调了 <code>track</code>。已经有运单号，省掉了查订单那一步。</p><p><strong>“订单 D1002 的快递到哪了？”</strong> 只调了 <code>find_order</code>。仓库还没发货，查到这儿就结束了。</p><p><strong>“我的东西怎么还没到？”</strong> 模型还是给了个 Y。这一次，Python 在执行前就拦住了它，回了句“请提供有效的订单号或运单号。”</p><p>在<a href="https://blog.stardreamfly.com/blog/demos/python-agent/" target="_blank" rel="noopener">实测回放</a>里切换问题，可以对照每轮模型给的参数和 Python 实际执行的动作。</p><p>如果一开始就报连接失败，先确认 Ollama 已经启动。提示找不到模型，可以运行 <code>ollama list</code>，核对有没有 <code>qwen3:1.7b</code>。</p><p>如果你得到的答复不一样，先看终端打印了哪些函数。模型可能提前选 <code>answer</code>，所以即使最后一句说得很肯定，也要对照前面的查询记录。</p><h2>有必要为查快递写个 Agent 吗？</h2><p>如果我做的是订单详情页上那个“查看物流”按钮，我会直接写普通函数。订单号已经有了，查哪张表、没发货时显示什么，规则也都定好了。没必要让用户等大模型想一遍。</p><p>换成客服对话框，情况就有意思了。有人给订单号，有人直接贴运单号，还有人上来就一句“我的东西怎么还没到”。同一个入口，下一步该做什么，得先看对方给了什么。</p><p>这时我会把“接下来该问一句，还是查一下”交给模型。</p><p>真要接上店铺，后端还得检查订单归属。前面的 <code>known</code> 只能证明编号出现过，谁都可以在输入框里敲一个别人的订单号。</p><p>最后留个小实验。把 <code>ORDERS</code> 里 D1001 的运单号改成 <code>Y9999</code>，物流表先别动。再问一遍原来的问题。</p><p>我这里的第二行变成了 <code>track Y9999 → 查无此运单</code>，最后的答复也只有“查无此运单”。</p><p>问题一个字没改，第二次调用的参数却跟着第一次的结果变了。<strong>想知道这个 Agent 有没有用上刚查到的信息，看这一行就够了。</strong></p></div>
+      <aside class="sdt-ai-cta" aria-label="星门 StarGate AI 服务推荐">
+        <div class="sdt-ai-cta-body">
+          <div class="sdt-ai-cta-kicker">✦ 星门 StarGate · 低价不掺水</div>
+          <p class="sdt-ai-cta-title">实战需要调用 GPT-5.4 / Claude / Gemini？</p>
+          <p class="sdt-ai-cta-desc">OpenAI 0.06× 起 · Gemini 0.22× · Claude 0.25× · AI 生图 ¥0.05/张，1 元起用、不降智，主站星梦币通用。</p>
+        </div>
+        <div class="sdt-ai-cta-actions">
+          <a class="sdt-ai-cta-btn" href="https://ai.stardreamfly.com/" target="_blank" rel="noopener noreferrer">立即体验星门 AI →</a>
+          <a class="sdt-ai-cta-sub" href="https://qm.qq.com/q/GOSyPjy4CW" target="_blank" rel="noopener noreferrer">加入交流群</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script defer src="https://stardreamfly.com/nav/sdt-theme.js?v=palette2"></script>
+
+</body>
+</html>

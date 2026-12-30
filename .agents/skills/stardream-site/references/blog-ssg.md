@@ -74,3 +74,9 @@
 ## 文章目录分页
 
 文章目录的页码和条数保存在 page、size 参数。默认 12 篇，可选 24、48 篇。目录按筛选、排序、切页的顺序处理。静态分页资源在 `blog/media/ui/`，由 stardream-start 的 `pnpm build:wiki` 和 `bash scripts/sync-datatable.sh --blog` 生成。blog 子域只放行指定静态路径，直接请求 `/blog/pager.mjs` 会得到 404。发布时同步检查两个入口 HTML 和子域的脚本及样式响应。 [2026-12-29 | Codex | GPT-6]
+
+## 站内稿件与专属分享图
+
+[Python Agent 教程](https://blog.stardreamfly.com/p/188/)对应 blog/p/188/index.html。源码、实测数据和回放页在 blog/demos/python-agent/。封面由 API 的 featured_image 提供，列表图和静态页 og:image 均为 1200 × 630 WebP。文章正文与匿名 API、脚本与页面中五段 Python 代码均比对通过。 [2026-12-30 | Codex | GPT-6]
+
+本篇首次刷新时，公开目录已显示新图，站内生成的文章分享图仍指向全站 social.png。核对 ai-server-ops 的 deploy/racknerd/search/build.py 可知，已有版本清单时，新文章默认走 web_article。专属静态页由 scripts/build-blog.mjs 在隔离目录针对匿名回复生成。仅放入源文件不足以改变生成来源。本篇在发布锁内核对 public 状态和当前版本，只将该版的 /p/188/ 登记为静态稿，在新发布目录通过 refresh.validate 后原子切换。后续若经编辑器改稿，需重新核对分享图。 [2026-12-30 | Codex | GPT-6]

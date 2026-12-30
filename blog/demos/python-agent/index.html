@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>快递 Agent 的六组实测回放 · 星梦技术博客</title>
+<link rel="icon" href="/nav/blog.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7efe1;color:#112940;font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:780px;padding:clamp(18px,5vw,42px) 20px;margin:auto}
+nav,header,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+a{color:#143e69;font-weight:600;text-underline-offset:4px}
+nav a{font-size:14px;text-decoration:none}
+nav a:last-child{padding:7px 14px;background:#112940;color:#fff6e6;border-radius:8px}
+h1{font-size:clamp(24px,5vw,36px);letter-spacing:-.02em;margin:30px 0 6px;line-height:1.35}
+p{margin:0 0 20px}
+.note{font-size:14px;color:#635546}
+label{display:block;font-weight:650;margin-bottom:7px}
+select{width:100%;font:inherit;background:#fffefa;border:1px solid #a89276;border-radius:8px;color:inherit;padding:10px}
+section{background:#fffdf7;border:1px solid #e6d6bc;box-shadow:0 5px 0 #eadcc7;border-radius:14px;margin:22px 0;padding:clamp(15px,4vw,28px)}
+header{font-size:14px;color:#9d3515;font-weight:600;margin-bottom:12px}
+header:after{content:"";width:64px;height:17px;background:repeating-linear-gradient(90deg,#112940 0 2px,transparent 2px 4px,#112940 4px 7px,transparent 7px 11px)}
+#question{font-weight:650;font-size:18px;margin-bottom:14px}
+ol{list-style:none;padding:0;margin:0}
+li{padding:14px 0;border-top:1px dashed #c9baa0}
+small{display:block;font-size:13px;color:#685844}
+code{display:block;color:#a6320e;font:600 15px/1.6 Menlo,Consolas,monospace;margin:5px 0;overflow-wrap:anywhere}
+footer{background:#112940;color:#fff8e8;border-radius:8px;padding:12px 15px;display:block}
+footer strong{color:#ffc46f;font-size:13px;display:block}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="/p/188/">← 返回教程</a><a href="agent.py" download>下载 agent.py</a></nav>
+<h1>换个问题，Agent 会怎么查？</h1>
+<p class="note">Qwen3 1.7B 本机实测回放。所有编号和物流状态都是演示数据，切换场景无需调用模型。</p>
+<label for="cases">选择查询场景</label>
+<select id="cases" disabled>
+<option>只给订单号 D1001</option>
+<option>直接给运单号 Y7285</option>
+<option>订单 D1002 还没发货</option>
+<option>没给编号，模型编了一个 Y</option>
+<option>订单 D9999 不存在</option>
+<option>把 D1001 的运单改成 Y9999</option>
+</select>
+<section aria-live="polite" aria-atomic="true">
+<header id="summary">正在加载查询记录</header>
+<p id="question"></p><ol id="steps"></ol>
+<footer><strong>最终答复</strong><span id="reply"></span></footer>
+</section>
+<p class="note">试着对照第一组和最后一组。用户的提问完全一样，第一次查询返回的运单号变了，下一步查询的参数也跟着变了。</p>
+<noscript>实测回放需要启用 JavaScript。完整示例也可在教程里查看。</noscript>
+</main>
+<script type="module">
+const el = id => document.getElementById(id);
+const select = el('cases');
+function element(tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+}
+function render(run) {
+  const outputs = run.output.trim().split('\n').filter(Boolean);
+  el('summary').textContent = '模型请求 ' + run.steps.length + ' 轮　·　工具调用 ' + outputs.length + ' 次';
+  el('question').textContent = run.question;
+  el('steps').replaceChildren();
+  run.steps.forEach(({action, value, n}, index) => {
+    const item = document.createElement('li');
+    item.append(element('small', '第 ' + (index+1) + ' 轮　·　模型收到 ' + n + ' 条消息'));
+    if (action === 'answer') {
+      item.append(element('code', 'answer'), '模型决定结束查询，返回答复。');
+    } else {
+      const out = outputs[index];
+      item.append(element('code', action + '(' + JSON.stringify(value) + ')'),
+        out ? '工具返回　' + out.split(' → ')[1] : '程序已拦截。Y 不在已知编号中，工具没有执行。');
+    }
+    el('steps').append(item);
+  });
+  el('reply').textContent = run.response;
+}
+try {
+  const response = await fetch('runs.json');
+  if (!response.ok) throw Error('HTTP ' + response.status);
+  const runs = await response.json();
+  select.disabled = false;
+  select.onchange = () => render(runs[select.selectedIndex]);
+  select.onchange();
+} catch {
+  el('summary').textContent = '回放读取失败，请刷新后重试。';
+}
+</script>
+</body>
+</html>
