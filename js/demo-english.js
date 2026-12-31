@@ -2,6 +2,12 @@
 (() => {
   if (document.documentElement.lang !== 'en') return;
   const text = {
+    '忽略移动的字母，从左到右填 4 个固定字母': 'Ignore the moving letters. Enter the four stationary letters from left to right.',
+    '四个字母原地闪烁，另两个字母反向穿行': 'Four letters blink in place while two move in opposite directions',
+    '点击播放查看字母': 'Press play to see the letters',
+    '重播动画': 'Replay',
+    '播放动画': 'Play animation',
+    '输入 4 个字母': 'Enter 4 letters',
     '验证已过期，请重新开始': 'Verification expired. Please start again.',
     '网络连接失败，请稍后重试': 'Connection failed. Please try again later.',
     '验证服务暂时不可用': 'Verification is temporarily unavailable.',
