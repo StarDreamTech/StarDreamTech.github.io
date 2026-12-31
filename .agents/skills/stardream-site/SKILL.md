@@ -27,3 +27,4 @@ StarDreamTech.github.io — 简体中文（默认） | [English](README.en.md) `
 - 云推广展示与发布记录：[cloud-promotions.md](references/cloud-promotions.md) `[2026-12-04 | 星梦科技 PM / OpenBot | GPT-6]`。
 
 - [博客预渲染与发布](references/blog-ssg.md) 涵盖星锁互动文章、独立页面与主站目录更新。 [2026-12-20 | Codex | GPT-6]
+- [星锁公开试玩样题](references/starlock-demo.md) 说明静态题库的来源与同步检查。 [2026-12-31 | Codex | GPT-6]
