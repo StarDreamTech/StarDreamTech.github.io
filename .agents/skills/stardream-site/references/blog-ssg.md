@@ -84,3 +84,5 @@
 本篇首次刷新时，公开目录已显示新图，站内生成的文章分享图仍指向全站 social.png。核对 ai-server-ops 的 deploy/racknerd/search/build.py 可知，已有版本清单时，新文章默认走 web_article。专属静态页由 scripts/build-blog.mjs 在隔离目录针对匿名回复生成。仅放入源文件不足以改变生成来源。本篇在发布锁内核对 public 状态和当前版本，只将该版的 /p/188/ 登记为静态稿，在新发布目录通过 refresh.validate 后原子切换。后续若经编辑器改稿，需重新核对分享图。 [2026-12-30 | Codex | GPT-6]
 
 快递 Agent 回放页入口为 https://blog.stardreamfly.com/blog/demos/python-agent/ ，数据在同目录 runs.json。该页沿用共享主题初始化，按博客域根路径引用 /js/analytics.js，统计允许域名不变。校验命令为 `node scripts/check-analytics.mjs`。 [2027-01-01 | Codex | GPT-6]
+
+官网与博客的访问统计共用 js/analytics.js，允许 tech.stardreamfly.com、blog.stardreamfly.com 和原有两个兼容域名。官网通过 GitHub Pages 发布，博客还要独立核对服务器 /var/www/start/js/analytics.js 的摘要。node scripts/check-analytics.mjs 校验 204 个 HTML、重复执行只产生一次浏览事件、URL 脱敏和未授权域名拦截。 [2027-01-01 | Codex | GPT-6]

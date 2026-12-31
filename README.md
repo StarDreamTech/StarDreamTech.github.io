@@ -56,7 +56,7 @@ https://tech.stardreamfly.com/projects/starlock/demo/ 提供圆环旋转、曲�
 - Google Analytics 4 衡量 ID：`G-X4TGP2S2YL`
 - Microsoft Clarity 项目 ID：`zccwljdddd`
 
-只在正式域名白名单（主域名 `stardreamfly.com`，并兼容过渡期访问 `stardreamtech.github.io`）下加载。本地 `python3 -m http.server` 和其他域名不会请求 Google 或 Clarity。GA4 关闭自动 `page_view`、`allow_google_signals` 和 `allow_ad_personalization_signals`，再手动发送一次 `page_view`。`page_location` 只有 origin 和 pathname，不带 query 和 hash；来源页只保留 origin，站内来源再保留 pathname。
+仅官网 `tech.stardreamfly.com`、博客 `blog.stardreamfly.com` 和兼容域名 `stardreamfly.com`、`stardreamtech.github.io` 加载统计。同一文档重复引入脚本也只初始化一次。本地 `python3 -m http.server` 和其他域名不会请求 Google 或 Clarity。GA4 关闭自动 `page_view`、`allow_google_signals` 和 `allow_ad_personalization_signals`，再手动发送一次 `page_view`。`page_location` 只有 origin 和 pathname，不带 query 和 hash；来源页只保留 origin，站内来源再保留 pathname。
 
 百度统计和 51.la 还没接。之后把公开编号加到同一文件顶部，再在 `TRACKERS` 里登记加载函数。编号还没有时不要写空调用。
 

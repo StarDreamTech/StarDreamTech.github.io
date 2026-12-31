@@ -56,7 +56,7 @@ Public identifiers are defined at the top of that file:
 - Google Analytics 4 measurement ID: `G-X4TGP2S2YL`
 - Microsoft Clarity project ID: `zccwljdddd`
 
-Trackers load only on the production host allowlist (`stardreamfly.com`, plus transitional `stardreamtech.github.io`). Local preview and other domains do not contact Google or Clarity. GA4 disables automatic `page_view`, `allow_google_signals` and `allow_ad_personalization_signals`, then sends one manual `page_view`. The reported page URL contains only origin and pathname; query strings and hashes are excluded. Referrers retain only origin, plus pathname for same-site referrals.
+Trackers initialize once per document on `tech.stardreamfly.com`, `blog.stardreamfly.com` and the legacy hosts `stardreamfly.com` and `stardreamtech.github.io`. Local preview and other domains do not contact Google or Clarity. GA4 disables automatic `page_view`, `allow_google_signals` and `allow_ad_personalization_signals`, then sends one manual `page_view`. The reported page URL contains only origin and pathname; query strings and hashes are excluded. Referrers retain only origin, plus pathname for same-site referrals.
 
 Baidu Analytics and 51.la are not integrated. Add real public IDs and loader functions to `TRACKERS` when available; do not add empty tracker calls.
 

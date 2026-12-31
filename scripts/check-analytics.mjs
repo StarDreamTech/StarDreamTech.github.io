@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const GA_MEASUREMENT_ID = 'G-X4TGP2S2YL';
 const CLARITY_PROJECT_ID = 'zccwljdddd';
 const SITE_HOST = 'stardreamfly.com';
-const ALLOWED_HOSTS = ['stardreamfly.com', 'stardreamtech.github.io'];
+const ALLOWED_HOSTS = [SITE_HOST, 'stardreamtech.github.io', 'tech.stardreamfly.com', 'blog.stardreamfly.com'];
 const THEME_SCRIPT = "<script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);document.cookie='sdt-theme='+t+'; Domain=.stardreamfly.com; Path=/; Max-Age=31536000; SameSite=Lax; Secure';try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>";
 const POST_THEME_SCRIPT = "<script>(function(){var t=null,m=document.cookie.match(/(?:^|; )sdt-theme=(light|dark)/);if(m)t=m[1];if(!t){try{var s=localStorage.getItem('sdt-theme');if(s==='light'||s==='dark')t=s;}catch(e){}}if(!t)t=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('sdt-theme',t);}catch(e){}})();</script>";
 
@@ -20,7 +20,6 @@ assert.match(source, new RegExp(`const GA_MEASUREMENT_ID = '${GA_MEASUREMENT_ID}
 assert.match(source, new RegExp(`const CLARITY_PROJECT_ID = '${CLARITY_PROJECT_ID}';`));
 assert.deepEqual([...new Set(source.match(/G-[A-Z0-9]+/g))], [GA_MEASUREMENT_ID]);
 assert.equal([...source.matchAll(new RegExp(CLARITY_PROJECT_ID, 'g'))].length, 1);
-assert.match(source, /const SITE_HOSTS = new Set\(\['stardreamfly\.com',\s*'stardreamtech\.github\.io'\]\);/);
 assert.match(source, /!SITE_HOSTS\.has\(location\.hostname\)/);
 assert.match(source, /send_page_view:\s*false/);
 assert.match(source, /allow_google_signals:\s*false/);
@@ -74,6 +73,8 @@ function runAnalytics(location, referrer) {
   const sandbox = { location, document, Date, URL, encodeURIComponent };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
+  // 同一文档重复引入时也只能发出一次 page_view。
+  vm.runInContext(source, sandbox);
   vm.runInContext(source, sandbox);
   const commands = (sandbox.dataLayer || []).map((command) => Array.from(command));
   return { created, commands, dataLayer: sandbox.dataLayer };
@@ -126,14 +127,18 @@ for (const allowedHost of ALLOWED_HOSTS) {
   const allowed = runAnalytics({
     hostname: allowedHost,
     origin: `https://${allowedHost}`,
-    pathname: '/',
-    search: '',
-    hash: '',
+    pathname: '/p/134/',
+    search: '?utm=secret',
+    hash: '#private',
   }, '');
-  assert.equal(allowed.created.length, 2, `${allowedHost} 应正常加载 GA 与 Clarity`);
+  assert.deepEqual(allowed.created.map((node) => node.src), scripts, allowedHost);
+  const pageViews = allowed.commands.filter(([name, event]) => name === 'event' && event === 'page_view');
+  assert.equal(pageViews.length, 1, `${allowedHost} 应只上报一次浏览`);
+  assert.equal(pageViews[0][2].page_location, `https://${allowedHost}/p/134/`);
+  assert.doesNotMatch(JSON.stringify(allowed.commands), /secret|private|utm/);
 }
 
-for (const hostname of ['localhost', '127.0.0.1', 'example.com', `${SITE_HOST}.example`, `www.${SITE_HOST}`]) {
+for (const hostname of ['localhost', '127.0.0.1', 'example.com', `${SITE_HOST}.example`, `www.${SITE_HOST}`, `api.${SITE_HOST}`, `ai.${SITE_HOST}`, `preview.blog.${SITE_HOST}`, `tech.${SITE_HOST}.example`]) {
   const blocked = runAnalytics({
     hostname,
     origin: `http://${hostname}:8000`,
