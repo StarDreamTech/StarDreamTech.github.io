@@ -43,7 +43,8 @@
     window.gtag = window.gtag || function gtag() {
       window.dataLayer.push(arguments);
     };
-    window.gtag('set', page);
+    // 全局与目标配置都禁用自动浏览，避免手动事件后又补发一次。
+    window.gtag('set', Object.assign({ send_page_view: false }, page));
     window.gtag('js', new Date());
     window.gtag('config', id, {
       send_page_view: false,

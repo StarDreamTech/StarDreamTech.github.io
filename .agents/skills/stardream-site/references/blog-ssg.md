@@ -85,4 +85,4 @@
 
 快递 Agent 回放页入口为 https://blog.stardreamfly.com/blog/demos/python-agent/ ，数据在同目录 runs.json。该页沿用共享主题初始化，按博客域根路径引用 /js/analytics.js，统计允许域名不变。校验命令为 `node scripts/check-analytics.mjs`。 [2027-01-01 | Codex | GPT-6]
 
-官网与博客的访问统计共用 js/analytics.js，允许 tech.stardreamfly.com、blog.stardreamfly.com 和原有两个兼容域名。官网通过 GitHub Pages 发布，博客还要独立核对服务器 /var/www/start/js/analytics.js 的摘要。node scripts/check-analytics.mjs 校验 204 个 HTML、重复执行只产生一次浏览事件、URL 脱敏和未授权域名拦截。 [2027-01-01 | Codex | GPT-6]
+官网与博客的访问统计共用 js/analytics.js，允许 tech.stardreamfly.com、blog.stardreamfly.com 和原有两个兼容域名。官网通过 GitHub Pages 发布，博客还要独立核对服务器 /var/www/start/js/analytics.js 的摘要。node scripts/check-analytics.mjs 校验 204 个 HTML、重复执行只产生一次浏览事件、URL 脱敏和未授权域名拦截。GA4 全局 set 和目标 config 均设 send_page_view=false。只查 dataLayer 会漏掉额外的自动浏览请求，验收须在浏览器按 /g/collect 的 en=page_view 计数，覆盖首条请求之后的约 5 秒。 [2027-01-01 | Codex | GPT-6]

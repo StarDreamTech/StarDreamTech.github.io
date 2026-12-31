@@ -109,7 +109,10 @@ assert.deepEqual(JSON.parse(JSON.stringify(views[0][2])), {
   page_location: `https://${SITE_HOST}/projects/starclip/`,
   page_referrer: 'https://referrer.example',
 });
-assert.equal(production.commands.filter((command) => command[0] === 'set').at(-1)[1].page_location, views[0][2].page_location);
+const defaults = production.commands.find(([command]) => command === 'set');
+assert.equal(defaults[1].send_page_view, false);
+assert.equal(defaults[1].page_location, views[0][2].page_location);
+assert.ok(production.commands.indexOf(defaults) < production.commands.indexOf(config[0]));
 assert.doesNotMatch(JSON.stringify(production.commands), /secret|private|token/);
 
 const sameSite = runAnalytics({
