@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFile, readdir, access } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -37,15 +38,15 @@ for (const [, stage, card] of cards) {
   assert.ok(repo, 'Missing project repository');
   if (stage === 'released') assert.ok(card.includes('/releases/'), `Missing download link for ${repo}`);
   if (!process.argv.includes('--releases')) continue;
-  const response = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=10`, {
-    signal: AbortSignal.timeout(12000),
-  });
-  assert.ok(response.ok, `${repo} release check failed (HTTP ${response.status})`);
-  const latest = (await response.json()).find(r => !r.draft && !r.prerelease && r.assets.length);
+  const releases = JSON.parse(execFileSync('gh', [
+    'api', '--hostname', 'github.com', `repos/${repo}/releases?per_page=10`,
+    '--jq', '[.[] | select(.draft == false and .prerelease == false and (.assets | length) > 0) | .tag_name]',
+  ], { encoding: 'utf8', timeout: 15000 }));
+  const latest = releases[0];
   if (!latest && stage !== 'released') continue;
   assert.ok(latest, `No public download found for ${repo}`);
-  assert.equal(stage, 'released', `${repo} has released ${latest.tag_name}`);
-  assert.ok(card.includes(`>${latest.tag_name}</span>`), `Check the version on ${repo}: ${latest.tag_name}`);
+  assert.equal(stage, 'released', `${repo} has released ${latest}`);
+  assert.ok(card.includes(`>${latest}</span>`), `Check the version on ${repo}: ${latest}`);
 }
 for (const folder of folders) {
   assert.equal(catalog.filter(item => item.url === `${origin}/projects/${folder}/`).length, 1, folder);

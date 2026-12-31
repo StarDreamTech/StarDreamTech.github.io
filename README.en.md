@@ -20,7 +20,7 @@ The generated English playground bundle changes only the fixture base URL so it 
 
 After exporting the StarLock demo again, rerun the generator. If the upstream fixture loader changes, generation fails until its adaptation is reviewed. Third-party license notices, external documentation and product installers retain their original sources; they are not all guaranteed to have English versions.
 
-Run `node scripts/check-search.mjs --releases` to compare the catalog with public GitHub releases.
+Run `node scripts/check-search.mjs --releases` with an authenticated GitHub CLI to compare the catalog with public GitHub releases.
 
 ## Project pages
 

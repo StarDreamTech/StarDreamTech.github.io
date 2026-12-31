@@ -20,7 +20,7 @@
 
 重新导出星锁 demo 后，再运行生成命令；若上游题目加载器结构变化，生成会报错，先复核适配处再更新。第三方许可证、外链文档和产品下载包保留原来源，不承诺它们都已有英文版本。
 
-运行 `node scripts/check-search.mjs --releases` 可联网核对 GitHub 已发行版本与首页状态。
+运行 `node scripts/check-search.mjs --releases` 可通过已登录的 GitHub CLI 核对 GitHub 已发行版本与首页状态。
 
 ## 项目介绍页
 
