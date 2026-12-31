@@ -112,13 +112,13 @@
       </div>
       <span class="badge badge-soft">v0.8.0 · Development</span>
     </header>
-    <p class="one-liner reveal">CAPTCHA components, challenge APIs and backend verification for websites and web apps — built around "fewer puzzles for real humans, and the hardest challenges for AI when a puzzle is needed."</p>
-    <p class="prose reveal">StarLock unifies sessions, challenges and tokens across nine open-source types: digits, characters, arithmetic, straight puzzles, curved puzzles, ring rotation, ordered text clicks, semantic image grids and GIF letters. Load the hosted script directly or use the same SDK through Vue 3 or React 18/19. For high-defense and low-friction deployments, StarLock Pro / Cloud stays 100% protocol-compatible while adding Cloudflare-style Managed silent pass, adaptive PoW, private dynamic adversarial scenes, micro-trajectory risk checks, and anti-VLM interactive challenges (reference orientation alignment, dynamic motion odd-one-out, drag-and-drop, conditional click, and accessible audio).</p>
+    <p class="one-liner reveal">Add human verification to your site with self-hosted StarLock or StarLock Cloud.</p>
+    <p class="prose reveal">The open-source edition includes nine challenges and examples for HTML, Vue and React. Cloud adds managed verification and an audio option. Your backend verifies the token in both cases.</p>
     <div class="chips reveal"><span>Python · FastAPI</span><span>Redis</span><span>TypeScript · Vue 3 · React</span><span>MIT</span></div>
     <div class="doc-cta reveal">
-      <a class="btn btn-primary" href="/en/projects/starlock/demo/">Try it now <span aria-hidden="true">↗</span></a>
-      <a class="btn btn-ghost" href="https://github.com/StarDreamTech/starlock" target="_blank" rel="noopener">View source <span aria-hidden="true">↗</span></a>
-      <a class="btn btn-ghost" href="https://github.com/StarDreamTech/starlock/blob/main/docs/integration.md" target="_blank" rel="noopener">Integration guide</a>
+      <a class="btn btn-primary" href="https://lock.stardreamfly.com/playground">Try Cloud <span aria-hidden="true">↗</span></a>
+      <a class="btn btn-ghost" href="/en/projects/starlock/demo/">Open-source demo <span aria-hidden="true">↗</span></a>
+      <a class="btn btn-ghost" href="https://lock.stardreamfly.com/guide">Cloud integration guide</a>
     </div>
 
     <section class="doc-section reveal">
@@ -153,8 +153,8 @@
 
     <section class="doc-section reveal">
       <h2>Development status</h2>
-      <p class="prose">Version 0.8.0 is a local development version with core frontend and backend flows, the hosted SDK and nine challenge types implemented. Ordered text clicks and static semantic grids use the shared protocol; initial semantic categories include cars, boats and fruit. Multi-round image replacement, behavior scoring and invisible risk checks are planned.</p>
-      <p class="callout">The npm package, production CDN and public verification API have not been released. Production deployment, capacity testing, real touch devices and full cross-browser acceptance remain pending.</p>
+      <p class="prose">The open-source edition includes a hosted script, nine challenges and server verification. Try managed verification and other enhanced options on StarLock Cloud.</p>
+      <p class="callout">For self-hosting, follow the repository instructions. For StarLock Cloud, create a site and use the integration guide to configure your page and backend.</p>
       <p class="sources">Consult the project README, integration guide and verification records for scope and configuration. <a href="https://github.com/StarDreamTech/starlock/blob/main/README.md">README</a> · <a href="https://github.com/StarDreamTech/starlock/blob/main/docs/integration.md">Integration guide</a> · <a href="https://github.com/StarDreamTech/starlock/blob/main/docs/verification.md">Verification records</a></p>
       <p class="back"><a href="/en/#projects">← Back to StarDreamTech projects</a></p>
     </section>
@@ -164,12 +164,11 @@
       <h3>What is StarLock?</h3>
       <p class="prose">StarLock is StarDreamTech's open-source human verification project, providing CAPTCHA frontend components, a hosted JavaScript SDK and a FastAPI backend under the MIT license.</p>
       <h3>Which challenge types are supported?</h3>
-      <p class="prose">Implemented types include characters, digits, arithmetic, straight puzzles, Bézier curved puzzles, ring rotation, ordered text clicks, static semantic grids and GIF letters. Multi-round replacement, invisible verification and behavior scoring remain planned.</p>
+      <p class="prose">The open-source edition supports text, numbers, arithmetic, straight and curved sliders, rotation, character selection, image grids and animated letters.</p>
       <h3>How do I integrate it with plain HTML, Vue or React?</h3>
       <p class="prose">Plain HTML loads the hosted api.js; Vue 3 and React 18.2+/19 use the corresponding wrappers. Your backend creates a session, the frontend completes the challenge and receives a token, then your backend calls /v1/siteverify. See the integration guide for full steps and examples.</p>
-      <h3>Are a public API or npm package available?</h3>
-      <p class="prose">Source is available for local use. The public verification API, production CDN and npm package have not been released. Deployment instructions, integration code and verification scope are documented in the repository.</p>
-      <p class="prose" lang="en">StarLock is an open-source CAPTCHA SDK and verification service by StarDreamTech. It supports eight challenge types, vanilla JavaScript, Vue 3, and React 18.2+/19. Verification tokens are checked by the application backend. Source code is available under the MIT license. Public hosted APIs and npm packages are not yet released.</p>
+      <h3>How do I use StarLock Cloud?</h3>
+      <p class="prose">Create a site on StarLock Cloud. Use the site key on your page and keep the secret on your backend to verify tokens.</p>
     </section>
   </main>
 

@@ -49,7 +49,7 @@ for (const file of pages) {
   const html = await readFile(file, 'utf8');
   const page = relative(root, file).split(sep).join('/');
   const isPost = page.startsWith('blog/p/');
-  const rel = page === '404.html' || isPost ? '/js/analytics.js' : relative(dirname(file), analyticsPath).split(sep).join('/');
+  const rel = page === '404.html' || page.startsWith('blog/') ? '/js/analytics.js' : relative(dirname(file), analyticsPath).split(sep).join('/');
   const tag = `<script src="${rel}" defer></script>`;
   const head = html.match(/<head>([\s\S]*?)<\/head>/);
   assert.ok(head, `${file} 缺少 head`);

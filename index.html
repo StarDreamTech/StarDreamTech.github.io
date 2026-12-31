@@ -132,12 +132,12 @@
       <header class="section-head reveal">
         <p class="kicker">Constellation · 星图</p>
         <h2>开源项目</h2>
-        <p class="section-sub">10 个公开项目，4 个已发布，2 个开发中，4 个筹备中。</p>
+        <p class="section-sub">10 个公开项目，6 个已发布，2 个开发中，2 个筹备中。</p>
         <div class="filter-bar" role="group" aria-label="按项目进度筛选">
           <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">全部 <span class="filter-count">10</span></button>
-          <button class="filter-btn" type="button" data-filter="released" aria-pressed="false">已发布 <span class="filter-count">4</span></button>
+          <button class="filter-btn" type="button" data-filter="released" aria-pressed="false">已发布 <span class="filter-count">6</span></button>
           <button class="filter-btn" type="button" data-filter="active" aria-pressed="false">开发中 <span class="filter-count">2</span></button>
-          <button class="filter-btn" type="button" data-filter="planned" aria-pressed="false">筹备中 <span class="filter-count">4</span></button>
+          <button class="filter-btn" type="button" data-filter="planned" aria-pressed="false">筹备中 <span class="filter-count">2</span></button>
         </div>
       </header>
 
@@ -248,9 +248,10 @@
             <li>托管 api.js、Vue / React 组件，Python / Go 服务端 SDK</li>
           </ul>
           <div class="chips"><span>FastAPI · Redis</span><span>TypeScript · Vue 3 · React</span><span>MIT</span></div>
-          <p class="note">九种题型提供在线试玩；多轮换图、无感风控与行为评分待开发。</p>
+          <p class="note">开源版提供九种题型。星锁 Cloud 还支持无感智能分流。</p>
           <div class="links">
             <a class="link-intro" href="projects/starlock/demo/">在线试玩 <span>→</span></a>
+            <a href="https://lock.stardreamfly.com/playground">体验云端版 <span>↗</span></a>
             <a href="projects/starlock/">介绍 <span>→</span></a>
             <a href="https://github.com/StarDreamTech/starlock" target="_blank" rel="noopener">仓库 <span>↗</span></a>
             <a href="https://github.com/StarDreamTech/starlock/blob/main/docs/integration.md" target="_blank" rel="noopener">接入文档 <span>↗</span></a>
@@ -362,7 +363,7 @@
         </article>
 
         <!-- 星相 StarPersona -->
-        <article class="card card-compact reveal" data-stage="planned" style="--accent:#a9a1ff;--accent2:#7fb7ff">
+        <article class="card reveal" data-stage="released" style="--accent:#a9a1ff;--accent2:#7fb7ff">
           <div class="card-glow" aria-hidden="true"></div>
           <div class="card-top">
             <img class="app-icon" loading="lazy" decoding="async" src="assets/icons/starpersona.svg" alt="星相 StarPersona 图标" width="64" height="64">
@@ -370,24 +371,25 @@
               <h3><span class="cn">星相</span><span class="en">StarPersona</span></h3>
               <p class="role">指纹浏览器 · 多账号环境</p>
             </div>
-            <span class="badge badge-soft">筹备中</span>
+            <span class="badge">v0.2.0</span>
           </div>
-          <p class="desc">规划中的开源指纹浏览器与多账号环境管理器，目前已建立公开仓库。</p>
+          <p class="desc">用独立的浏览器环境分开工作和个人账号，书签可以按需共享。</p>
           <ul class="features">
-            <li>规划方向：指纹浏览器</li>
-            <li>规划方向：多账号环境管理</li>
-            <li>目标平台：Windows 与 macOS，尚待实现和验证</li>
+            <li>为每个环境单独设置启动页和代理</li>
+            <li>检查重复账号，选择哪些环境共享书签</li>
+            <li>在 Mac 程序坞用编号区分窗口</li>
           </ul>
-          <div class="chips"><span>项目筹备</span><span>MIT</span></div>
-          <p class="note">目前仅有项目说明与许可证，核心代码和可安装版本尚未提供。</p>
+          <div class="chips"><span>macOS</span><span>MIT</span></div>
+          <p class="note">社区版已发布 Apple Silicon Mac 安装包，需另行配置 Camoufox。</p>
           <div class="links">
             <a class="link-intro" href="projects/starpersona/">介绍 <span>→</span></a>
+            <a href="https://github.com/StarDreamTech/StarPersona/releases/tag/v0.2.0" target="_blank" rel="noopener">下载与版本说明 <span>↗</span></a>
             <a href="https://github.com/StarDreamTech/StarPersona" target="_blank" rel="noopener">仓库 <span>↗</span></a>
           </div>
         </article>
 
         <!-- 星盘 StarDash -->
-        <article class="card card-compact reveal" data-stage="planned" style="--accent:#f5cf7a;--accent2:#b7dd98">
+        <article class="card reveal" data-stage="released" style="--accent:#f5cf7a;--accent2:#b7dd98">
           <div class="card-glow" aria-hidden="true"></div>
           <div class="card-top">
             <img class="app-icon" loading="lazy" decoding="async" src="assets/icons/stardash.svg" alt="星盘 StarDash 图标" width="64" height="64">
@@ -395,18 +397,19 @@
               <h3><span class="cn">星盘</span><span class="en">StarDash</span></h3>
               <p class="role">菜单栏 · 托盘状态面板</p>
             </div>
-            <span class="badge badge-soft">筹备中</span>
+            <span class="badge">v0.6.1</span>
           </div>
-          <p class="desc">规划中的跨平台菜单栏与托盘状态面板，探索动态 SVG 图标和多主题。</p>
+          <p class="desc">在屏幕顶部查看 CPU、内存、磁盘、网速和电池状态。</p>
           <ul class="features">
-            <li>规划方向：菜单栏 / 托盘状态展示</li>
-            <li>规划方向：动态 SVG 图标与多主题</li>
-            <li>目标平台：Windows 与 macOS，尚待实现和验证</li>
+            <li>查看处理器占用和剩余内存</li>
+            <li>对比上传与下载速度</li>
+            <li>切换浅色、深色或跟随系统</li>
           </ul>
-          <div class="chips"><span>项目筹备</span><span>MIT</span></div>
-          <p class="note">目前仅有项目说明与许可证，核心代码和可安装版本尚未提供。</p>
+          <div class="chips"><span>macOS · Windows</span><span>MIT</span></div>
+          <p class="note">提供 Apple Silicon Mac 和 Windows 两种下载包。</p>
           <div class="links">
             <a class="link-intro" href="projects/stardash/">介绍 <span>→</span></a>
+            <a href="https://github.com/StarDreamTech/StarDash/releases/tag/v0.6.1" target="_blank" rel="noopener">下载与版本说明 <span>↗</span></a>
             <a href="https://github.com/StarDreamTech/StarDash" target="_blank" rel="noopener">仓库 <span>↗</span></a>
           </div>
         </article>

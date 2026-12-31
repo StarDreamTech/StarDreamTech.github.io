@@ -2,11 +2,11 @@
 
 [简体中文](README.md) | English
 
-The StarDreamTech organization website, published at https://stardreamfly.com/ (the legacy `https://stardreamtech.github.io` address automatically 301-redirects to the primary domain via GitHub Pages). The default language is Simplified Chinese; the English site starts at https://stardreamfly.com/en/ .
+The StarDreamTech organization website, published at https://tech.stardreamfly.com/ (the legacy `https://stardreamtech.github.io` address automatically 301-redirects to the primary domain via GitHub Pages). The default language is Simplified Chinese; the English site starts at https://tech.stardreamfly.com/en/ .
 
 This is a static site: `index.html`, `css/style.css`, `js/main.js` and `assets/`. No framework build is required to serve the committed files. Preview with `python3 -m http.server`, then visit http://localhost:8000 .
 
-Project information comes from repository descriptions, READMEs, releases and the StarDreamTech/homebrew-tap casks, checked on November 26, 2026. Contact email: `hi@stardreamfly.com`. Icons are taken from project repositories where available. StarWatch, StarBuddy, StarPersona and StarDash use website display SVGs; StarLock uses its dedicated purple lock logo.
+Project information comes from repository descriptions, READMEs, releases and the StarDreamTech/homebrew-tap casks, with public downloads checked on January 1, 2027. Contact email: `hi@stardreamfly.com`. Icons are taken from project repositories where available. StarWatch, StarBuddy, StarPersona and StarDash use website display SVGs; StarLock uses its dedicated purple lock logo.
 
 The site supports light and dark themes. The first visit follows `prefers-color-scheme`; manual choices are saved in `localStorage` under `sdt-theme`.
 
@@ -20,28 +20,30 @@ The generated English playground bundle changes only the fixture base URL so it 
 
 After exporting the StarLock demo again, rerun the generator. If the upstream fixture loader changes, generation fails until its adaptation is reviewed. Third-party license notices, external documentation and product installers retain their original sources; they are not all guaranteed to have English versions.
 
+Run `node scripts/check-search.mjs --releases` to compare the catalog with public GitHub releases.
+
 ## Project pages
 
 The home page lists 10 public product projects with their own description, status and repository links. GitHub Pages supports both trailing-slash and non-trailing-slash URLs.
 
-- [Starclip](https://stardreamfly.com/en/projects/starclip/)
-- [Starshot](https://stardreamfly.com/en/projects/starshot/)
-- [StarVault](https://stardreamfly.com/en/projects/starvault/)
-- [StarWatch](https://stardreamfly.com/en/projects/starwatch/)
-- [StarLock](https://stardreamfly.com/en/projects/starlock/)
-- [StarEnvoy](https://stardreamfly.com/en/projects/starenvoy/)
-- [StarCode](https://stardreamfly.com/en/projects/starcode/)
-- [StarBuddy](https://stardreamfly.com/en/projects/starbuddy/)
-- [StarPersona](https://stardreamfly.com/en/projects/starpersona/)
-- [StarDash](https://stardreamfly.com/en/projects/stardash/)
+- [Starclip](https://tech.stardreamfly.com/en/projects/starclip/)
+- [Starshot](https://tech.stardreamfly.com/en/projects/starshot/)
+- [StarVault](https://tech.stardreamfly.com/en/projects/starvault/)
+- [StarWatch](https://tech.stardreamfly.com/en/projects/starwatch/)
+- [StarLock](https://tech.stardreamfly.com/en/projects/starlock/)
+- [StarEnvoy](https://tech.stardreamfly.com/en/projects/starenvoy/)
+- [StarCode](https://tech.stardreamfly.com/en/projects/starcode/)
+- [StarBuddy](https://tech.stardreamfly.com/en/projects/starbuddy/)
+- [StarPersona](https://tech.stardreamfly.com/en/projects/starpersona/)
+- [StarDash](https://tech.stardreamfly.com/en/projects/stardash/)
 
-The catalog snapshot lists Starclip v0.2.7, Starshot v0.3.3, StarVault v0.1.4 and StarEnvoy v2.6.1 with installers. StarLock and StarWatch have implementations without official releases. StarCode is an initialized fork, StarBuddy a Phase 0 frontend preview, and StarPersona and StarDash are listed as planning-stage projects. Planned capabilities are labeled accordingly. Private projects, the organization site and Homebrew distribution repositories are excluded from the product count.
+The six desktop releases are Starclip v0.2.7, Starshot v0.3.3, StarVault v0.1.4, StarEnvoy v2.6.1, StarPersona v0.2.0 and StarDash v0.6.1. StarLock and StarWatch are in development. StarCode and StarBuddy are listed under planning. Private projects, this site and the Homebrew tap are excluded from the count.
 
-StarLock information follows its 0.8.0 source and documentation: eight challenge types, a hosted SDK, Vue 3 and React 18/19 components, and Python / Go backend SDKs. Public verification APIs and npm packages have not been released.
+StarLock offers nine open-source challenges, a hosted SDK and server verification. The browser demo checks answers locally. See the [StarLock Cloud guide](https://lock.stardreamfly.com/guide) for managed verification.
 
 ## StarLock playground
 
-https://stardreamfly.com/en/projects/starlock/demo/ offers ring rotation, curved puzzles, variable-speed sliders, digits, characters, arithmetic, ordered text clicks and semantic image grids. It reuses the project's verification dialog and client, with public demo fixtures checked in the browser. Real integrations require backend verification.
+https://tech.stardreamfly.com/en/projects/starlock/demo/ offers ring rotation, curved puzzles, variable-speed sliders, digits, characters, arithmetic, ordered text clicks and semantic image grids. It reuses the project's verification dialog and client, with public demo fixtures checked in the browser. Real integrations require backend verification.
 
 The source is in the StarLock repository at `examples/static-demo/`. Build with `npm run build:demo` and export with `scripts/export-demo.mjs` to this repository's `projects/starlock/demo/`. Then regenerate the English site and run the checks below before delivery.
 

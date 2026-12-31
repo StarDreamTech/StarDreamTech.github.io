@@ -20,6 +20,8 @@ StarDreamTech.github.io — 简体中文（默认） | [English](README.en.md) `
 
 ## 资料索引
 
+- 更新项目状态时同步检查中英文项目页、首页筛选数和 llms.txt。先运行 `node scripts/build-english.mjs` 与 `node scripts/check-i18n.mjs`，再运行 `node scripts/check-search.mjs --releases` 联网核对 GitHub 正式发行附件及版本。星相和星盘已有下载包，星锁的静态演示与 Cloud 接入入口分开维护。 [2027-01-01 | Codex | GPT-6]
+
 - 项目说明与入口：见仓库根目录 `README.md`。
 - 星使安装入口由 `index.html`、`projects/starenvoy/index.html` 和相应英文页提供。安装命令只信任 `stardreamtech/tap/starenvoy`，Windows 和 Mac 下载使用 StarEnvoy 正式版的 `releases/latest/download` 固定文件名。更新时核对复制按钮的 `data-copy`、翻译表、首页筛选数量和两个下载地址。 [2026-12-21 | Codex | GPT-6]
 - 全站统一账号静态资源发布脚本与锁文件：`scripts/deploy-auth-assets.py`、`scripts/auth-assets.lock.json`（本地唯一真相源 `css/auth.css`、`js/auth.js` → RackNerd `/var/www/start/`，强制执行 JS↔CSS 类名校验、漂移拦截与发布前自动备份）`[2026-12-03 | Antigravity | Gemini 4 Neon | fd0f27e0]`。

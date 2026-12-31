@@ -559,6 +559,15 @@ h3 .en{font-family:var(--display);font-size:16px;font-weight:500;color:var(--acc
   .reveal{opacity:1;transform:none}
   html{scroll-behavior:auto}
 }
+@media(max-width:540px){
+  .doc-hero{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px 14px}
+  .doc-hero .app-icon{grid-row:span 2;width:64px;height:64px;border-radius:17px}
+  .doc-hero .title{padding-top:0}
+  .doc-hero .badge{grid-column:2;justify-self:start;margin:0}
+  .doc h1{gap:4px 10px;align-items:center}
+  .doc h1 .cn{font-size:32px;white-space:nowrap}
+  html[lang="en"] .doc h1 .en{font-size:clamp(22px,7vw,32px)}
+}
 @media(max-width:400px){
   html[lang="en"] .nav .brand{gap:7px}
   html[lang="en"] .nav .brand img{width:24px;height:24px}

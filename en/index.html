@@ -132,12 +132,12 @@
       <header class="section-head reveal">
         <p class="kicker">Constellation</p>
         <h2>Open-source projects</h2>
-        <p class="section-sub">Of 10 public projects, 4 have releases, 2 are in development and 4 are in planning.</p>
+        <p class="section-sub">Of 10 public projects, 6 have releases, 2 are in development and 2 are in planning.</p>
         <div class="filter-bar" role="group" aria-label="Filter projects by stage">
           <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">All <span class="filter-count">10</span></button>
-          <button class="filter-btn" type="button" data-filter="released" aria-pressed="false">Released <span class="filter-count">4</span></button>
+          <button class="filter-btn" type="button" data-filter="released" aria-pressed="false">Released <span class="filter-count">6</span></button>
           <button class="filter-btn" type="button" data-filter="active" aria-pressed="false">In development <span class="filter-count">2</span></button>
-          <button class="filter-btn" type="button" data-filter="planned" aria-pressed="false">Planning <span class="filter-count">4</span></button>
+          <button class="filter-btn" type="button" data-filter="planned" aria-pressed="false">Planning <span class="filter-count">2</span></button>
         </div>
       </header>
 
@@ -248,9 +248,10 @@
             <li>Hosted api.js, Vue / React components and Python / Go backend SDKs</li>
           </ul>
           <div class="chips"><span>FastAPI · Redis</span><span>TypeScript · Vue 3 · React</span><span>MIT</span></div>
-          <p class="note">Try all nine challenge types online. Multi-round image replacement, invisible risk checks and behavior scoring are planned.</p>
+          <p class="note">Try nine open-source challenges or explore managed verification in StarLock Cloud.</p>
           <div class="links">
             <a class="link-intro" href="/en/projects/starlock/demo/">Try the demo <span>→</span></a>
+            <a href="https://lock.stardreamfly.com/playground">Try Cloud <span>↗</span></a>
             <a href="/en/projects/starlock/">Overview <span>→</span></a>
             <a href="https://github.com/StarDreamTech/starlock" target="_blank" rel="noopener">Repository <span>↗</span></a>
             <a href="https://github.com/StarDreamTech/starlock/blob/main/docs/integration.md" target="_blank" rel="noopener">Integration guide <span>↗</span></a>
@@ -362,7 +363,7 @@
         </article>
 
         <!-- 星相 StarPersona -->
-        <article class="card card-compact reveal" data-stage="planned" style="--accent:#a9a1ff;--accent2:#7fb7ff">
+        <article class="card reveal" data-stage="released" style="--accent:#a9a1ff;--accent2:#7fb7ff">
           <div class="card-glow" aria-hidden="true"></div>
           <div class="card-top">
             <img class="app-icon" loading="lazy" decoding="async" src="../assets/icons/starpersona.svg" alt="StarPersona icon" width="64" height="64">
@@ -370,24 +371,25 @@
               <h3><span class="cn">StarPersona</span><span class="en">StarPersona</span></h3>
               <p class="role">Fingerprint browser · Account environments</p>
             </div>
-            <span class="badge badge-soft">Planning</span>
+            <span class="badge">v0.2.0</span>
           </div>
-          <p class="desc">A planned open-source fingerprint browser and multi-account environment manager, with a public repository established.</p>
+          <p class="desc">Keep work and personal accounts in separate browser profiles and share bookmarks where needed.</p>
           <ul class="features">
-            <li>Planned: fingerprint browser</li>
-            <li>Planned: multi-account environment management</li>
-            <li>Target platforms: Windows and macOS; implementation and verification are pending</li>
+            <li>Set startup pages and a proxy per profile</li>
+            <li>Check for duplicate accounts and choose which profiles share bookmarks</li>
+            <li>Identify windows by number in the Mac Dock</li>
           </ul>
-          <div class="chips"><span>Project planning</span><span>MIT</span></div>
-          <p class="note">Only the project description and license are available; core code and installable versions have not been provided yet.</p>
+          <div class="chips"><span>macOS</span><span>MIT</span></div>
+          <p class="note">The community edition is available for Apple Silicon Macs. Set up Camoufox separately.</p>
           <div class="links">
             <a class="link-intro" href="/en/projects/starpersona/">Overview <span>→</span></a>
+            <a href="https://github.com/StarDreamTech/StarPersona/releases/tag/v0.2.0" target="_blank" rel="noopener">Downloads and release notes <span>↗</span></a>
             <a href="https://github.com/StarDreamTech/StarPersona" target="_blank" rel="noopener">Repository <span>↗</span></a>
           </div>
         </article>
 
         <!-- 星盘 StarDash -->
-        <article class="card card-compact reveal" data-stage="planned" style="--accent:#f5cf7a;--accent2:#b7dd98">
+        <article class="card reveal" data-stage="released" style="--accent:#f5cf7a;--accent2:#b7dd98">
           <div class="card-glow" aria-hidden="true"></div>
           <div class="card-top">
             <img class="app-icon" loading="lazy" decoding="async" src="../assets/icons/stardash.svg" alt="StarDash icon" width="64" height="64">
@@ -395,18 +397,19 @@
               <h3><span class="cn">StarDash</span><span class="en">StarDash</span></h3>
               <p class="role">Menu bar · Tray status panel</p>
             </div>
-            <span class="badge badge-soft">Planning</span>
+            <span class="badge">v0.6.1</span>
           </div>
-          <p class="desc">A planned cross-platform menu bar and tray status panel exploring animated SVG icons and themes.</p>
+          <p class="desc">See CPU, memory, disk, network speed and battery status at the top of your screen.</p>
           <ul class="features">
-            <li>Planned: menu bar / tray status display</li>
-            <li>Planned: animated SVG icons and themes</li>
-            <li>Target platforms: Windows and macOS; implementation and verification are pending</li>
+            <li>Check CPU usage and available memory</li>
+            <li>Compare upload and download speeds</li>
+            <li>Choose light, dark or system appearance</li>
           </ul>
-          <div class="chips"><span>Project planning</span><span>MIT</span></div>
-          <p class="note">Only the project description and license are available; core code and installable versions have not been provided yet.</p>
+          <div class="chips"><span>macOS · Windows</span><span>MIT</span></div>
+          <p class="note">Downloads are available for Apple Silicon Macs and Windows.</p>
           <div class="links">
             <a class="link-intro" href="/en/projects/stardash/">Overview <span>→</span></a>
+            <a href="https://github.com/StarDreamTech/StarDash/releases/tag/v0.6.1" target="_blank" rel="noopener">Downloads and release notes <span>↗</span></a>
             <a href="https://github.com/StarDreamTech/StarDash" target="_blank" rel="noopener">Repository <span>↗</span></a>
           </div>
         </article>

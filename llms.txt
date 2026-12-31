@@ -16,10 +16,10 @@ English: https://tech.stardreamfly.com/en/llms.txt
 - [星使 StarEnvoy](https://tech.stardreamfly.com/projects/starenvoy/): 按地区、关键词、薪资和经验筛选 BOSS 岗位，集中查看结果与沟通记录。可用 Homebrew 安装 Mac 版，或直接下载 Windows x64 安装程序。
 - [星码 StarCode](https://tech.stardreamfly.com/projects/starcode/): 基于 OpenCode 改造的开源 AI Agent 客户端，正在准备星梦自己的产品体验。尚无星码独立发行版；仓库中保留的 OpenCode 安装渠道属于上游。
 - [星搭子 StarBuddy](https://tech.stardreamfly.com/projects/starbuddy/): 围绕原创角色星芽构建个人电脑助手，目前已有前端外壳与成长系统预览。当前预览使用内存演示数据，尚不能调度 Claude Code、Codex 等本机 Agent。
-- [星相 StarPersona](https://tech.stardreamfly.com/projects/starpersona/): 规划中的开源指纹浏览器与多账号环境管理器，目前已建立公开仓库。目前仅有项目说明与许可证，核心代码和可安装版本尚未提供。
-- [星盘 StarDash](https://tech.stardreamfly.com/projects/stardash/): 规划中的跨平台菜单栏与托盘状态面板，探索动态 SVG 图标和多主题。目前仅有项目说明与许可证，核心代码和可安装版本尚未提供。
+- [星相 StarPersona](https://tech.stardreamfly.com/projects/starpersona/): 用独立的浏览器环境分开工作和个人账号，书签可以按需共享。社区版已发布 Apple Silicon Mac 安装包，需另行配置 Camoufox。 [v0.2.0](https://github.com/StarDreamTech/StarPersona/releases/tag/v0.2.0)
+- [星盘 StarDash](https://tech.stardreamfly.com/projects/stardash/): 在屏幕顶部查看 CPU、内存、磁盘、网速和电池状态。提供 Apple Silicon Mac 和 Windows 两种下载包。 [v0.6.1](https://github.com/StarDreamTech/StarDash/releases/tag/v0.6.1)
 
-已发行桌面产品包括星笺 v0.2.7、星镜 v0.3.3、星匣 v0.1.4 和星使 v2.6.1。星锁 0.8.0 是开发版。
+已发行桌面产品包括星笺 v0.2.7、星镜 v0.3.3、星匣 v0.1.4、星使 v2.6.1、星相 v0.2.0 和星盘 v0.6.1。星锁 0.8.0 是开发版。
 
 ## 星锁开发资料
 
@@ -30,7 +30,7 @@ English: https://tech.stardreamfly.com/en/llms.txt
 - [Integration guide](https://github.com/StarDreamTech/starlock/blob/main/docs/integration.md): 托管脚本、Vue 和 React 接入，以及业务后端复核流程。
 - [Verification records](https://github.com/StarDreamTech/starlock/blob/main/docs/verification.md): 已运行检查与验证范围。
 
-星锁提供开源代码、在线交互演示，以及 Python / Go 业务后端 SDK，用于创建会话和复核一次性凭证。公共验证 API、正式 CDN、npm 包尚未发布。文字顺序点选和静态语义九宫格已实现，首版语义题涵盖小汽车、船只与水果。多轮换图、无感验证和行为评分属于后续计划。实际能力与版本以各项目公开 README、发布记录和接入文档为准。
+星锁开源版提供九种挑战和服务端 SDK。星锁 Cloud 提供托管验证，参见[在线体验](https://lock.stardreamfly.com/playground)和[接入文档](https://lock.stardreamfly.com/guide)。
 
 ## English overview
 

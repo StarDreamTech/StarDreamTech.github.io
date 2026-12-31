@@ -70,6 +70,7 @@ for (const page of pages) {
     if (!token.startsWith('<')) return translate(token);
     return token.replace(/\b(alt|title|aria-label|placeholder|content)="([^"]*)"/g, (_, key, value) => `${key}="${translate(value)}"`)
       .replace(/\b(href|src)="([^"]*)"/g, (original, key, value) => {
+        if (key === 'href' && token.includes('data-sdt="tech"') && value === origin + '/') return `href="${origin}/en/"`;
         if (key === 'href' && value.startsWith('mailto:')) return `href="${translateMailto(value)}"`;
         if (/^(?:#|data:|mailto:|tel:)/.test(value)) return original;
         const url = new URL(value, `${origin}/${page.path}`);
@@ -83,6 +84,8 @@ for (const page of pages) {
         return `${key}="${target}${url.search}${url.hash}"`;
       });
   });
+  // Keep the Chinese wordmark alongside the Latin name on bilingual brand marks.
+  html = html.replace(/(<span class="(?:brand-cn|h-cn)">)StarDreamTech(<\/span>)/g, '$1星梦科技$2');
   html = html.replace('<html lang="zh-CN">', '<html lang="en">');
   html = html.replace('<!-- lang-menu -->', renderEnglishLangMenu(page.path));
   if (page.path.endsWith('/demo/')) {
@@ -118,7 +121,7 @@ English: ${origin}/en/llms.txt
 
 ${summaries.join('\n')}
 
-Desktop releases include Starclip v0.2.7, Starshot v0.3.3, StarVault v0.1.4 and StarEnvoy v2.6.1. StarLock 0.8.0 is a development version.
+Desktop releases include Starclip v0.2.7, Starshot v0.3.3, StarVault v0.1.4, StarEnvoy v2.6.1, StarPersona v0.2.0 and StarDash v0.6.1. StarLock 0.8.0 is a development version.
 
 ## StarLock developer documentation
 
@@ -127,7 +130,7 @@ Desktop releases include Starclip v0.2.7, Starshot v0.3.3, StarVault v0.1.4 and 
 - [Python / Go SDKs](https://github.com/StarDreamTech/starlock/blob/main/docs/server-sdks.md): standard-library clients, installation, errors and context binding.
 - [Verification records](https://github.com/StarDreamTech/starlock/blob/main/docs/verification.md): checks performed and verification scope.
 
-The demo checks answers in the browser; real integrations verify tokens on the application backend. Public hosted APIs, a production CDN and npm packages are not yet released. Original character images in text-click challenges remain in Chinese. Product capabilities and availability follow the linked public repositories and release records.
+The demo checks answers in the browser; real integrations verify tokens on the application backend. For managed verification see the [StarLock Cloud playground](https://lock.stardreamfly.com/playground) and [integration guide](https://lock.stardreamfly.com/guide). Original character images in text-click challenges remain in Chinese. Product capabilities and availability follow the linked public repositories and release records.
 `);
 
 await import('./update-search.mjs');

@@ -24,6 +24,29 @@ assert.equal(catalog.length, folders.length, 'Structured catalog must match proj
 assert.equal((projectSection.match(/<article\b/g) || []).length, folders.length, 'Every product must have one homepage card');
 assert.ok(home.includes(`<dt>公开产品项目</dt><dd>${folders.length}</dd>`), 'Homepage count must match the catalog');
 assert.doesNotMatch(projectSection + sitemap, /stargate|starscout|starport/i, 'Private projects must stay out of the public catalog');
+// Keep offline checks deterministic. Use --releases when reviewing the public catalog.
+const cards = [...projectSection.matchAll(/<article\b[^>]*data-stage="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
+assert.equal(cards.length, folders.length, 'Every card needs a release stage');
+for (const stage of ['released', 'active', 'planned']) {
+  const count = cards.filter(([, value]) => value === stage).length;
+  const button = projectSection.split(`data-filter="${stage}"`)[1]?.split('</button>')[0];
+  assert.ok(button?.includes(`class="filter-count">${count}</span>`), `Stale filter count: ${stage}`);
+}
+for (const [, stage, card] of cards) {
+  const repo = card.match(/href="https:\/\/github\.com\/(StarDreamTech\/[\w.-]+)(?=["/])/i)?.[1];
+  assert.ok(repo, 'Missing project repository');
+  if (stage === 'released') assert.ok(card.includes('/releases/'), `Missing download link for ${repo}`);
+  if (!process.argv.includes('--releases')) continue;
+  const response = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=10`, {
+    signal: AbortSignal.timeout(12000),
+  });
+  assert.ok(response.ok, `${repo} release check failed (HTTP ${response.status})`);
+  const latest = (await response.json()).find(r => !r.draft && !r.prerelease && r.assets.length);
+  if (!latest && stage !== 'released') continue;
+  assert.ok(latest, `No public download found for ${repo}`);
+  assert.equal(stage, 'released', `${repo} has released ${latest.tag_name}`);
+  assert.ok(card.includes(`>${latest.tag_name}</span>`), `Check the version on ${repo}: ${latest.tag_name}`);
+}
 for (const folder of folders) {
   assert.equal(catalog.filter(item => item.url === `${origin}/projects/${folder}/`).length, 1, folder);
   assert.ok(projectSection.includes(`href="projects/${folder}/"`), `${folder} needs an introduction link`);

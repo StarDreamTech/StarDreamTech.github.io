@@ -2,46 +2,48 @@
 
 简体中文（默认） | [English](README.en.md)
 
-星梦科技 StarDreamTech 组织主页，主域名发布于 https://stardreamfly.com （旧地址 `https://stardreamtech.github.io` 由 GitHub Pages 自动 301 重定向至主域名）。
+星梦科技 StarDreamTech 组织主页，主域名发布于 https://tech.stardreamfly.com （旧地址 `https://stardreamtech.github.io` 由 GitHub Pages 自动 301 重定向至主域名）。
 
 纯静态站点，无需构建：`index.html` + `css/style.css` + `js/main.js` + `assets/`。
 本地预览：`python3 -m http.server` 后打开 http://localhost:8000 。
 
-项目信息来源：各仓库 description / README / 最新 Release 与 StarDreamTech/homebrew-tap 中的 Cask（2026-11-26 核对）。联系邮箱：`hi@stardreamfly.com`。
+项目信息来源：各仓库 description / README / 最新 Release 与 StarDreamTech/homebrew-tap 中的 Cask（2027-01-01 核对公开下载包）。联系邮箱：`hi@stardreamfly.com`。
 应用图标优先取自各项目仓库；星哨、星搭子、星相和星盘使用本站 SVG 展示图标；星锁使用项目专用紫色锁形 Logo。
 
 支持明、暗两套主题。首次访问跟随系统 `prefers-color-scheme`，手动切换后写入 `localStorage`（键名 `sdt-theme`）。
 
 ## 中英文页面
 
-原有路径默认中文，英文首页为 https://stardreamfly.com/en/ 。首页、10 个公开项目介绍页和星锁试玩均提供 English / 中文入口，共 24 个静态 HTML 页面。切换使用普通链接，开启 JavaScript 时保留查询参数与锚点；英文页的站内导航、试玩入口和资料索引始终留在 `/en/`。不按浏览器语言自动跳转，也不改变中文默认入口。
+原有路径默认中文，英文首页为 https://tech.stardreamfly.com/en/ 。首页、10 个公开项目介绍页和星锁试玩均提供 English / 中文入口，共 24 个静态 HTML 页面。切换使用普通链接，开启 JavaScript 时保留查询参数与锚点；英文页的站内导航、试玩入口和资料索引始终留在 `/en/`。不按浏览器语言自动跳转，也不改变中文默认入口。
 
 英文正文直接写在 HTML 中，不依赖运行时替换。更新中文页面后，在 `scripts/translations.en.json` 就地维护对应英文，再运行 `node scripts/build-english.mjs`。它会重新生成 `en/`、中英元信息和站点地图；缺少译文时直接报错。共享样式、图片和主要脚本只有一份。英文试玩脚本由原始导出生成，仅将题目读取地址固定到共享的中文路径，不复制题库图片；`js/demo-english.js` 翻译动态提示、无障碍名称和 Shadow DOM 弹窗，不改变挑战答案和校验流程。文字点选题保留原始中文字符图片，英文页有明确说明。
 
 重新导出星锁 demo 后，再运行生成命令；若上游题目加载器结构变化，生成会报错，先复核适配处再更新。第三方许可证、外链文档和产品下载包保留原来源，不承诺它们都已有英文版本。
 
+运行 `node scripts/check-search.mjs --releases` 可联网核对 GitHub 已发行版本与首页状态。
+
 ## 项目介绍页
 
 首页列出 10 个公开产品项目，每个项目都有独立介绍、开发状态与仓库入口。路径与页面文件对应，GitHub Pages 可带或不带尾斜杠打开：
 
-- 星笺 Starclip：https://stardreamfly.com/projects/starclip/ （`projects/starclip/index.html`）
-- 星镜 Starshot：https://stardreamfly.com/projects/starshot/ （`projects/starshot/index.html`）
-- 星匣 StarVault：https://stardreamfly.com/projects/starvault/ （`projects/starvault/index.html`）
-- 星哨 StarWatch：https://stardreamfly.com/projects/starwatch/ （`projects/starwatch/index.html`）
-- 星锁 StarLock：https://stardreamfly.com/projects/starlock/ （`projects/starlock/index.html`）
-- 星使 StarEnvoy：https://stardreamfly.com/projects/starenvoy/ （`projects/starenvoy/index.html`）
-- 星码 StarCode：https://stardreamfly.com/projects/starcode/ （`projects/starcode/index.html`）
-- 星搭子 StarBuddy：https://stardreamfly.com/projects/starbuddy/ （`projects/starbuddy/index.html`）
-- 星相 StarPersona：https://stardreamfly.com/projects/starpersona/ （`projects/starpersona/index.html`）
-- 星盘 StarDash：https://stardreamfly.com/projects/stardash/ （`projects/stardash/index.html`）
+- 星笺 Starclip：https://tech.stardreamfly.com/projects/starclip/ （`projects/starclip/index.html`）
+- 星镜 Starshot：https://tech.stardreamfly.com/projects/starshot/ （`projects/starshot/index.html`）
+- 星匣 StarVault：https://tech.stardreamfly.com/projects/starvault/ （`projects/starvault/index.html`）
+- 星哨 StarWatch：https://tech.stardreamfly.com/projects/starwatch/ （`projects/starwatch/index.html`）
+- 星锁 StarLock：https://tech.stardreamfly.com/projects/starlock/ （`projects/starlock/index.html`）
+- 星使 StarEnvoy：https://tech.stardreamfly.com/projects/starenvoy/ （`projects/starenvoy/index.html`）
+- 星码 StarCode：https://tech.stardreamfly.com/projects/starcode/ （`projects/starcode/index.html`）
+- 星搭子 StarBuddy：https://tech.stardreamfly.com/projects/starbuddy/ （`projects/starbuddy/index.html`）
+- 星相 StarPersona：https://tech.stardreamfly.com/projects/starpersona/ （`projects/starpersona/index.html`）
+- 星盘 StarDash：https://tech.stardreamfly.com/projects/stardash/ （`projects/stardash/index.html`）
 
-星笺 v0.2.7、星镜 v0.3.3、星匣 v0.1.4 与星使 v2.6.1 已有正式安装包。星锁和星哨已有功能实现，尚无正式 Release。星码为 fork 初始化、星搭子为第 0 期前端预览、星相和星盘为项目筹备。筹备能力明确标为规划，不提供虚构下载入口。私有项目不列入公开目录，官网与 Homebrew 安装源不计作产品。
+星笺 v0.2.7、星镜 v0.3.3、星匣 v0.1.4、星使 v2.6.1、星相 v0.2.0 和星盘 v0.6.1 已提供下载包。星锁和星哨按开发中展示，星码和星搭子归入筹备项目。私有项目不列入公开目录，官网与 Homebrew 安装源不计作产品。
 
-星锁按 0.8.0 源码与文档核对，包含八种挑战、托管 SDK、Vue 3 和 React 18/19 组件，以及 Python / Go 服务端 SDK。介绍页提供 README、接入指南与框架示例入口。在线交互 demo 采用浏览器内演示判定；正式业务接入继续使用服务端校验，npm 包与公共验证 API 尚未发布。
+星锁开源版提供九种挑战、托管 SDK 和服务端复核。静态演示在浏览器内判定，托管服务见[星锁 Cloud 接入文档](https://lock.stardreamfly.com/guide)。
 
 ## 星锁在线试玩
 
-https://stardreamfly.com/projects/starlock/demo/ 提供圆环旋转、曲线拼图、变速滑块、数字、字符、算术、文字点选和语义九宫格八种交互。演示复用项目的验证弹窗和客户端，公开样题在浏览器内判定。主页星锁卡片和项目介绍页均提供试玩入口。
+https://tech.stardreamfly.com/projects/starlock/demo/ 提供圆环旋转、曲线拼图、变速滑块、数字、字符、算术、文字点选和语义九宫格八种交互。演示复用项目的验证弹窗和客户端，公开样题在浏览器内判定。主页星锁卡片和项目介绍页均提供试玩入口。
 
 源码位于 StarLock 仓库的 `examples/static-demo/`，通过 `npm run build:demo` 构建，再用 `scripts/export-demo.mjs` 同步到本仓库的 `projects/starlock/demo/`。导出后运行搜索与统计检查，再提交 Pages 仓库。
 

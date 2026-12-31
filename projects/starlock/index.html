@@ -111,13 +111,13 @@
       </div>
       <span class="badge badge-soft">v0.8.0 · 开发版</span>
     </header>
-    <p class="one-liner reveal">面向网站与 Web 应用的验证码组件、挑战 API 与服务端复核——坚持「少让真人做题，做题就做 AI 最难解的题」。</p>
-    <p class="prose reveal">星锁提供统一的会话、挑战与凭证流程，开源核心已实现数字、字符、算术、直线拼图、曲线拼图、圆环旋转、文字点选、语义九宫格和 GIF 字母九种题型；前端通过托管脚本加载验证码，也可以在 Vue 3 或 React 18/19 中使用同一份 SDK。针对高防与免打扰场景，StarLock Pro / Cloud 在 100% 兼容开源协议之上，进一步提供 Managed 无感智能分流、自适应 PoW、私有动态对抗图、微轨迹行为风控，以及参照物朝向对齐、动态帧间规律、拖拽归位、条件点选与无障碍语音等抗多模态 AI 能力。</p>
+    <p class="one-liner reveal">给网站接入人机验证，可以自托管，也可以使用星锁 Cloud。</p>
+    <p class="prose reveal">开源版支持九种题型，提供网页、Vue 和 React 示例。云端版增加无感智能分流和无障碍语音。两种方式都由业务后端复核凭证。</p>
     <div class="chips reveal"><span>Python · FastAPI</span><span>Redis</span><span>TypeScript · Vue 3 · React</span><span>MIT</span></div>
     <div class="doc-cta reveal">
-      <a class="btn btn-primary" href="demo/">立即试玩 <span aria-hidden="true">↗</span></a>
-      <a class="btn btn-ghost" href="https://github.com/StarDreamTech/starlock" target="_blank" rel="noopener">查看源码 <span aria-hidden="true">↗</span></a>
-      <a class="btn btn-ghost" href="https://github.com/StarDreamTech/starlock/blob/main/docs/integration.md" target="_blank" rel="noopener">接入文档</a>
+      <a class="btn btn-primary" href="https://lock.stardreamfly.com/playground">体验云端版 <span aria-hidden="true">↗</span></a>
+      <a class="btn btn-ghost" href="demo/">开源版演示 <span aria-hidden="true">↗</span></a>
+      <a class="btn btn-ghost" href="https://lock.stardreamfly.com/guide">云端接入文档</a>
     </div>
 
     <section class="doc-section reveal">
@@ -152,8 +152,8 @@
 
     <section class="doc-section reveal">
       <h2>开发进度</h2>
-      <p class="prose">当前版本为 0.8.0 本地开发版，前后端核心流程、托管 SDK 和九种挑战已实现。文字顺序点选与静态语义九宫格已接入统一协议，语义题首版包含小汽车、船只和水果三类。多轮换图、行为评分与无感风控列入后续计划。</p>
-      <p class="callout">npm 包、正式 CDN 与公共验证 API 尚未发布。生产部署、容量测试、真实触屏设备与其他浏览器的完整验收仍待完成。</p>
+      <p class="prose">开源版提供托管脚本、九种挑战和服务端复核。需要托管服务时，可以先在星锁 Cloud 试用无感智能分流等增强题型。</p>
+      <p class="callout">自建服务请参考开源仓库。接入星锁 Cloud 时，先创建站点，再按接入文档配置网页和业务后端。</p>
       <p class="sources">功能范围与配置以项目 README、接入文档和验证记录为准。<a href="https://github.com/StarDreamTech/starlock/blob/main/README.md">README</a> · <a href="https://github.com/StarDreamTech/starlock/blob/main/docs/integration.md">接入文档</a> · <a href="https://github.com/StarDreamTech/starlock/blob/main/docs/verification.md">验证记录</a></p>
       <p class="back"><a href="/#projects">← 返回星梦科技项目列表</a></p>
     </section>
@@ -163,12 +163,11 @@
       <h3>星锁 StarLock 是什么？</h3>
       <p class="prose">星锁是星梦科技的开源人机验证项目，提供验证码前端组件、托管 JavaScript SDK 和 FastAPI 后端服务，源码采用 MIT 许可证。</p>
       <h3>支持哪些验证码？</h3>
-      <p class="prose">当前已实现字符、数字、算术、直线拼图、贝塞尔曲线拼图、圆环旋转、文字顺序点选、静态语义九宫格和 GIF 字母。多轮换图、无感验证与行为评分仍在开发计划中。</p>
+      <p class="prose">开源版支持字符、数字、算术、直线拼图、曲线拼图、圆环旋转、文字点选、语义九宫格和 GIF 字母。</p>
       <h3>普通网页、Vue 和 React 怎样接入？</h3>
       <p class="prose">普通网页加载托管 api.js，Vue 3 和 React 18.2+/19 使用相应组件封装。业务后端创建会话，前端完成挑战取得 token，再由业务后端调用 /v1/siteverify 复核。完整步骤和示例见接入文档。</p>
-      <h3>现在可以使用公共 API 或 npm 包吗？</h3>
-      <p class="prose">当前提供本地运行源码，公共验证 API、正式 CDN 和 npm 包尚未发布。部署说明、接入代码和验证范围均可在项目仓库查看。</p>
-      <p class="prose" lang="en">StarLock is an open-source CAPTCHA SDK and verification service by StarDreamTech. It supports eight challenge types, vanilla JavaScript, Vue 3, and React 18.2+/19. Verification tokens are checked by the application backend. Source code is available under the MIT license. Public hosted APIs and npm packages are not yet released.</p>
+      <h3>怎样使用星锁 Cloud？</h3>
+      <p class="prose">前往星锁 Cloud 创建站点。网页使用站点公钥，业务后端保管密钥并复核凭证。</p>
     </section>
   </main>
 
