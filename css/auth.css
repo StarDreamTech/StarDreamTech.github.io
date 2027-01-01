@@ -226,6 +226,26 @@ dialog.sdt-auth-dialog::backdrop{
 }
 .sdt-oauth-btn:hover{border-color:var(--sdt-hover-border);background:var(--sdt-hover-bg)}
 .sdt-oauth-btn svg{width:17px;height:17px;flex-shrink:0}
+.sdt-last-login{
+  display:inline-flex;align-items:center;white-space:nowrap;
+  padding:3px 6px;border-radius:999px;background:var(--sdt-tint);color:var(--sdt-accent);
+  font:600 10.5px/1.2 var(--sdt-font);
+}
+.sdt-oauth-btn:has(.sdt-last-login){
+  position:relative;border-color:var(--sdt-accent);
+  background:color-mix(in srgb,var(--sdt-tint) 50%,var(--sdt-panel));
+}
+.sdt-oauth-btn:has(.sdt-last-login):hover{background:var(--sdt-tint)}
+.sdt-oauth-btn .sdt-last-login{
+  position:absolute;top:-10px;right:9px;box-shadow:0 0 0 2px var(--sdt-panel);
+}
+.sdt-oauth-grid:first-child{row-gap:18px}
+.sdt-oauth-grid:first-child + .sdt-agree{margin-bottom:0}
+#sdt-login-form .sdt-tab{display:flex;align-items:center;justify-content:center;gap:6px}
+@media (max-width:360px){
+  #sdt-login-form .sdt-tab{padding:0 2px;gap:3px;font-size:12px}
+  .sdt-tab .sdt-last-login{padding:3px 4px;font-size:10px}
+}
 .sdt-ident-list{display:flex;flex-direction:column;gap:8px}
 .sdt-ident-row{
   display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;

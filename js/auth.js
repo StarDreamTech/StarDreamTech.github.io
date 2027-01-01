@@ -56,6 +56,7 @@
     pwdSectionChange: 'Change password',
     pwdSaveBtn: 'Update password',
     pwdSaved: 'Password updated.',
+    lastLogin: 'Last used',
     oauthSep: 'or continue with',
     oauthGitHub: 'GitHub',
     oauthGoogle: 'Google',
@@ -132,6 +133,7 @@
     pwdSectionChange: '修改登录密码',
     pwdSaveBtn: '保存密码',
     pwdSaved: '密码已更新。',
+    lastLogin: '上次使用',
     oauthSep: '或使用以下方式登录',
     oauthGitHub: 'GitHub 登录',
     oauthGoogle: 'Google 登录',
@@ -169,10 +171,11 @@
 
   function readCookie(name) {
     const prefix = name + '=';
-    const parts = document.cookie ? document.cookie.split('; ') : [];
-    for (const part of parts) {
-      if (part.startsWith(prefix)) return decodeURIComponent(part.slice(prefix.length));
-    }
+    try {
+      for (const part of document.cookie.split('; ')) {
+        if (part.startsWith(prefix)) return decodeURIComponent(part.slice(prefix.length));
+      }
+    } catch { /* A blocked or malformed cookie must not prevent opening the dialog. */ }
     return '';
   }
   function normalizeRef(raw) {
@@ -184,11 +187,30 @@
   function currentRef() {
     return normalizeRef(readCookie('sdt_ref'));
   }
-  function writeRefCookie(code) {
+  function writeSiteCookie(name, value, maxAge) {
     const host = location.hostname;
     const domain = (host === 'stardreamfly.com' || host.endsWith('.stardreamfly.com')) ? '; Domain=.stardreamfly.com' : '';
     const secure = location.protocol === 'https:' ? '; Secure' : '';
-    document.cookie = `sdt_ref=${encodeURIComponent(code)}; Max-Age=${30 * 24 * 3600}; Path=/; SameSite=Lax${domain}${secure}`;
+    try {
+      document.cookie = `${name}=${encodeURIComponent(value)}; Max-Age=${maxAge}; Path=/; SameSite=Lax${domain}${secure}`;
+    } catch { /* Browser preferences are optional. */ }
+  }
+  function writeRefCookie(code) {
+    writeSiteCookie('sdt_ref', code, 30 * 24 * 3600);
+  }
+
+  // Display hints only. The single pending provider follows the API's ten-minute OAuth state.
+  const LAST_LOGIN = 'sdt_last_login';
+  const PENDING_LOGIN = 'sdt_login_pending';
+  function loginHint(name) {
+    const value = readCookie(name);
+    return ['github', 'google', 'code', 'password'].includes(value) ? value : '';
+  }
+  function rememberLogin(method) {
+    writeSiteCookie(LAST_LOGIN, method, 180 * 24 * 3600);
+  }
+  function lastLoginBadge() {
+    return `<span class="sdt-last-login">${esc(T.lastLogin)}</span>`;
   }
   function captureRef() {
     const params = new URLSearchParams(location.search);
@@ -815,9 +837,40 @@
     </span>`;
   }
 
-  function openLoginModal(mode = 'code', prefillEmail = '') {
+  function renderLoginProviders() {
+    const form = dialog.querySelector('#sdt-login-form');
+    if (!form || form.querySelector('.sdt-oauth-grid')) return;
+    const providers = ['github', 'google'].filter(id => oauthProviders[id]);
+    if (!providers.length) return;
+    const last = loginHint(LAST_LOGIN);
+    const grid = document.createElement('div');
+    grid.className = 'sdt-oauth-grid';
+    for (const id of providers) {
+      const button = document.createElement('a');
+      button.className = 'sdt-oauth-btn';
+      button.href = oauthStartURL(id);
+      const github = id === 'github';
+      button.innerHTML = `${github ? GITHUB_SVG : GOOGLE_SVG}<span>${esc(github ? T.oauthGitHub : T.oauthGoogle)}</span>${id === last ? lastLoginBadge() : ''}`;
+      // The terms guard runs in capture phase before this listener.
+      button.addEventListener('click', e => {
+        if (!e.defaultPrevented) writeSiteCookie(PENDING_LOGIN, id, 10 * 60);
+      });
+      grid.append(button);
+    }
+    const separator = document.createElement('div');
+    separator.className = 'sdt-oauth-sep';
+    separator.textContent = T.oauthSep;
+    if (providers.includes(last)) {
+      form.prepend(grid, form.querySelector('.sdt-agree'), separator);
+    } else {
+      form.append(separator, grid);
+    }
+  }
+
+  function openLoginModal(mode, prefillEmail = '') {
     if (mode === 'reset') { openResetPasswordModal(prefillEmail); return; }
-    const isPwd = mode === 'password';
+    const last = loginHint(LAST_LOGIN);
+    const isPwd = (mode || last) === 'password';
     dialog.innerHTML = `
       <div class="sdt-modal-head">
         <h3 class="sdt-modal-title" id="sdt-dialog-title">${esc(T.loginTitle)}</h3>
@@ -825,8 +878,8 @@
       </div>
       <form class="sdt-modal-body" id="sdt-login-form" novalidate>
         <div class="sdt-tabs" role="tablist">
-          <button type="button" class="sdt-tab ${!isPwd ? 'is-active' : ''}" data-tab="code">${esc(T.tabCode)}</button>
-          <button type="button" class="sdt-tab ${isPwd ? 'is-active' : ''}" data-tab="password">${esc(T.tabPassword)}</button>
+          <button type="button" class="sdt-tab ${!isPwd ? 'is-active' : ''}" data-tab="code">${esc(T.tabCode)}${last === 'code' ? lastLoginBadge() : ''}</button>
+          <button type="button" class="sdt-tab ${isPwd ? 'is-active' : ''}" data-tab="password">${esc(T.tabPassword)}${last === 'password' ? lastLoginBadge() : ''}</button>
         </div>
         <p class="sdt-modal-sub">${esc(isPwd ? T.loginSubPwd : T.loginSubCode)}</p>
         ${isPwd ? `
@@ -865,16 +918,10 @@
         <div class="sdt-msg" id="sdt-login-msg" role="status"></div>
         <button type="submit" class="sdt-btn sdt-btn-primary" id="sdt-login-submit">${esc(isPwd ? T.submitPwdLogin : T.submitLogin)}</button>
         ${!isPwd ? `<div class="sdt-link-row"><span></span><button type="button" class="sdt-text-btn" id="sdt-forgot-btn">${esc(T.forgotPwd)}</button></div>` : ''}
-        ${(oauthProviders.github || oauthProviders.google) ? `
-          <div class="sdt-oauth-sep">${esc(T.oauthSep)}</div>
-          <div class="sdt-oauth-grid">
-            ${oauthProviders.github ? `<a class="sdt-oauth-btn" href="${esc(oauthStartURL('github'))}">${GITHUB_SVG}<span>${esc(T.oauthGitHub)}</span></a>` : ''}
-            ${oauthProviders.google ? `<a class="sdt-oauth-btn" href="${esc(oauthStartURL('google'))}">${GOOGLE_SVG}<span>${esc(T.oauthGoogle)}</span></a>` : ''}
-          </div>
-        ` : ''}
       </form>`;
 
     dialog.querySelector('.sdt-modal-close').addEventListener('click', () => dialog.close());
+    renderLoginProviders();
     bindTermsGuard();
     dialog.querySelectorAll('.sdt-tab').forEach(tab => {
       tab.addEventListener('click', () => {
@@ -926,7 +973,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, code, invite_code: invite }),
           });
-          finishLogin(res);
+          finishLogin(res, 'code');
         } catch (err) {
           showMsg(msgEl, err.message || T.netErr, true);
           submitBtn.disabled = false;
@@ -934,7 +981,9 @@
         }
       });
       if (!dialog.open) dialog.showModal();
-      emailInput.focus();
+      const recentProvider = !mode && dialog.querySelector('.sdt-oauth-btn .sdt-last-login');
+      if (recentProvider) recentProvider.parentElement.focus({ preventScroll: true });
+      else emailInput.focus();
     } else {
       const identInput = dialog.querySelector('#sdt-ident');
       const pwdInput = dialog.querySelector('#sdt-pwd');
@@ -952,7 +1001,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ identifier, password }),
           });
-          finishLogin(res);
+          finishLogin(res, 'password');
         } catch (err) {
           showMsg(msgEl, err.message || T.netErr, true);
           submitBtn.disabled = false;
@@ -1048,7 +1097,8 @@
   const VALID_PROFILE_TABS = new Set(['profile', 'points', 'inbox', 'security', 'promo', 'prefs']);
   const VALID_POINTS_SUBTABS = new Set(['topup', 'vip', 'cdk', 'tx']);
 
-  function finishLogin(result) {
+  function finishLogin(result, method) {
+    if (method && result.user) rememberLogin(method);
     currentUser = result.user;
     renderNav();
     if (parseModalHash()?.tab === 'avatar') openLinkedModal();
@@ -2978,7 +3028,9 @@
   const params = new URLSearchParams(window.location.search);
   const authStatus = params.get('auth');
   const authErr = params.get('auth_err');
+  const pending = authStatus || authErr ? loginHint(PENDING_LOGIN) : '';
   if (authStatus || authErr) {
+    if (pending) writeSiteCookie(PENDING_LOGIN, '', 0);
     params.delete('auth');
     params.delete('auth_err');
     const qs = params.toString();
@@ -2990,13 +3042,23 @@
     ? window.sdtInitialViewer('nav', loadViewer)
     : loadViewer();
   Promise.all([
-    api('/v1/auth/providers').then(p => { oauthProviders = { github: !!p.github, google: !!p.google }; }).catch(() => {}),
-    initialViewer.then(res => { if (res && res.user) { currentUser = { ...res.user }; renderNav(); } }).catch(() => {}),
+    api('/v1/auth/providers').then(p => {
+      oauthProviders = { github: !!p.github, google: !!p.google };
+      renderLoginProviders(); // The user may have opened the dialog while this was loading.
+    }).catch(() => {}),
+    initialViewer.then(res => {
+      if (!res?.user) return;
+      currentUser = { ...res.user };
+      if (!authErr && (authStatus === 'ok' || authStatus === 'new') && (pending === 'github' || pending === 'google')) {
+        rememberLogin(pending);
+      }
+      renderNav();
+    }).catch(() => {}),
   ]).then(() => {
     // Wait for both the viewer and the login providers before interpreting shared links.
     window.addEventListener('hashchange', openLinkedModal);
     if (authErr) {
-      openLoginModal('code');
+      openLoginModal();
       showMsg(dialog.querySelector('#sdt-login-msg'), T.oauthErrMap[authErr] || T.netErr, true);
     } else if (currentUser && (authStatus === 'new' || authStatus === 'bound') && parseModalHash()?.tab !== 'avatar') {
       openProfileModal();
