@@ -1,3 +1,10 @@
+.article > h1 { text-wrap: balance; }
+
+.article > .article-meta:has(> .blog-copy) {
+  align-items: center;
+  gap: 8px;
+}
+
 .reading-tools {
   --surface: #fff;
   --action: #5d49cd;

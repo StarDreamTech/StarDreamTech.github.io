@@ -17,8 +17,14 @@
   if (body && slug && !document.querySelector("#sdt-post-body")) {
     const host = document.createElement("div");
     host.className = "blog-copy";
-    (document.querySelector(".article-meta") || title).after(host);
-    import("/js/blog-copy.mjs?v=1").then(({ mountCopy }) => {
+    const meta = document.querySelector(".article > .article-meta");
+    if (meta) {
+      host.dataset.inline = "";
+      meta.append(host);
+    } else {
+      title.after(host);
+    }
+    import("/js/blog-copy.mjs?v=2").then(({ mountCopy }) => {
       mountCopy(host, () => ({
         title: title.textContent.trim(), url,
         html: () => body.innerHTML,
