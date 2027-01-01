@@ -38,3 +38,8 @@
 ## 首屏账号请求
 
 - 主站和 www 主站有 `window.sdtInitialViewer` 时，导航与页面共用首次 `/v1/me`，两端读取后即释放。主站在资料更新、页面离开或超过 10 秒时也会释放。后续刷新独立请求，未接入的页面继续由导航直接读取账号。积分请求保持独立。 [2026-12-28 | Codex | GPT-6]
+
+## 启航星锁 Pro 弹窗
+
+- `js/auth.js` 的 `loadStarLockSDK` 及 `renderChallenge` 根据服务端返回的 SDK 路径分别加载开源与 Pro。Pro 使用独立可见的对话框，统一覆盖邮箱验证码、密码重置、解绑和访问保护。切换语音和出题由 Pro 组件处理。配套样式在 `css/auth.css`，回归测试见 `scripts/starlock-pro.test.cjs`。 [2027-01-01 | Codex | GPT-6]
+- 本地移动端已验证 Pro 显示、主动切换语音、无自动播放与关闭弹窗。发布需用 `scripts/deploy-auth-assets.py` 先检查再成对部署，确认正式页面已更新后才可切换 API 出题配置。服务器 SSH 握手中断，部署锁未改动。 [2027-01-01 | Codex | GPT-6]

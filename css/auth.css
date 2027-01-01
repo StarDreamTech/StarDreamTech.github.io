@@ -996,3 +996,24 @@ dialog.sdt-auth-dialog.is-avatar-only{
   .sdt-save-row{flex-direction:column;align-items:stretch}
   .sdt-save-row .sdt-save-status{flex:none;justify-content:center}
 }
+
+/* The verification stage resizes after the challenge loads. */
+.sdt-verify-dialog {
+  box-sizing:border-box; width:min(416px,calc(100vw - 24px)); max-width:none;
+  max-height:calc(100dvh - 32px); margin:auto; border:0; border-radius:22px;
+  padding:42px 12px 12px; background:#111326; color:#eef0ff;
+  box-shadow:0 24px 80px #0f102b40; overscroll-behavior:contain;
+}
+.sdt-verify-dialog::backdrop {background:rgba(13,17,38,.46);backdrop-filter:blur(4px)}
+.sdt-verify-close {
+  position:absolute; right:10px; top:6px; width:34px; height:34px; padding:0;
+  border:0; border-radius:50%; background:#ffffff12; color:inherit;
+  font:22px/1 system-ui; cursor:pointer;
+}
+.sdt-verify-close:hover,.sdt-verify-close:focus-visible {background:#ffffff25}
+.sdt-verify-status {padding:6px 14px;font-size:13px;color:#ffaaa7}
+.sdt-verify-status:empty {display:none}
+@media (prefers-reduced-motion:no-preference) {
+  .sdt-verify-dialog[open] {animation:sdt-verify-open .24s cubic-bezier(.2,.8,.2,1)}
+  @keyframes sdt-verify-open {from {opacity:0;transform:translateY(6px) scale(.98)}}
+}

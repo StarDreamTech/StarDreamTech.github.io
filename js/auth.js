@@ -160,7 +160,7 @@
   let oauthProviders = { github: false, google: false };
   let cooldownTimer = 0;
   let cooldownLeft = 0;
-  let sdkLoadedPromise = null;
+  const sdkLoads = new Map();
   let starlockWidget = null;
   let handleCheckTimer = 0;
 
@@ -402,17 +402,75 @@
   }
 
   function loadStarLockSDK(url) {
-    if (window.StarLock) return Promise.resolve();
-    if (sdkLoadedPromise) return sdkLoadedPromise;
-    sdkLoadedPromise = new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = url;
-      s.async = true;
-      s.onload = () => window.StarLock ? resolve() : reject(new Error('StarLock SDK unavailable'));
-      s.onerror = () => { sdkLoadedPromise = null; reject(new Error(T.captchaFailed)); };
-      document.head.appendChild(s);
-    });
-    return sdkLoadedPromise;
+    const pro = new URL(url, location.href).pathname === '/sdk/pro.js';
+    const name = pro ? 'StarLockPro' : 'StarLock';
+    if (window[name]) return Promise.resolve();
+    if (sdkLoads.has(name)) return sdkLoads.get(name);
+    const promise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = url;
+      script.async = true;
+      script.onload = () => window[name] ? resolve() : reject(new Error(T.captchaFailed));
+      script.onerror = () => reject(new Error(T.captchaFailed));
+      document.head.appendChild(script);
+    }).catch(err => { sdkLoads.delete(name); throw err; });
+    sdkLoads.set(name, promise);
+    return promise;
+  }
+
+  // Support the existing API during the staged deployment. A Pro session always
+  // renders in a visible mount, never in the old 0 × 0 invisible placeholder.
+  function renderChallenge(cap, slot, callbacks) {
+    const sdk = new URL(cap.sdk_url, location.href);
+    if (sdk.pathname !== '/sdk/pro.js') return window.StarLock.render(slot, callbacks);
+    let widget, closed = false;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'sdt-verify-dialog';
+    dialog.setAttribute('aria-label', isEn ? 'StarLock verification' : '星锁安全验证');
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'sdt-verify-close';
+    close.textContent = '×';
+    close.setAttribute('aria-label', isEn ? 'Close verification' : '关闭验证');
+    const mount = document.createElement('div');
+    const status = document.createElement('div');
+    status.className = 'sdt-verify-status';
+    status.setAttribute('role', 'status');
+    dialog.append(close, mount, status);
+    document.body.appendChild(dialog);
+    function finish(callback, value) {
+      if (closed) return;
+      closed = true;
+      widget?.destroy();
+      if (dialog.open) dialog.close();
+      dialog.remove();
+      callback?.(value);
+    }
+    const cancel = () => finish(callbacks.onClose);
+    close.onclick = cancel;
+    dialog.oncancel = e => { e.preventDefault(); cancel(); };
+    dialog.onclick = e => { if (e.target === dialog) {
+      const r = dialog.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) cancel();
+    } };
+    function execute() {
+      if (closed || widget) return;
+      try {
+        dialog.showModal();
+        widget = window.StarLockPro.render(mount, {
+          apiBase: sdk.origin,
+          siteKey: cap.site_key,
+          sessionTicket: cap.session_ticket,
+          autoStart: true,
+          onSuccess: result => finish(callbacks.onSuccess, result),
+          // Recoverable errors (including an incorrect answer) leave the same
+          // challenge available. Closing always releases the pending caller.
+          onError: err => { status.textContent = err?.message || T.captchaFailed; },
+        });
+      } catch (err) { finish(callbacks.onError, err); }
+    }
+    if (callbacks.displayMode === 'inline') execute();
+    return { execute, destroy: cancel };
   }
 
   // 异常流量防护：API 返回 429 CHALLENGE_REQUIRED 时弹出星锁人机验证，通过后自动重试原请求。
@@ -430,7 +488,7 @@
       try {
         const cap = await api('/v1/guard/session', { method: 'POST' });
         await loadStarLockSDK(cap.sdk_url);
-        const w = window.StarLock.render('#sdt-guard-slot', {
+        const w = renderChallenge(cap, '#sdt-guard-slot', {
           siteKey: cap.site_key,
           sessionTicket: cap.session_ticket,
           displayMode: 'invisible',
@@ -444,6 +502,7 @@
           onError: () => done(false),
           onExpire: () => done(false),
         });
+        dlg.oncancel = e => { e.preventDefault(); w.destroy(); done(false); };
         w.execute();
       } catch (e) {
         const m = dlg.querySelector('.sdt-guard-msg');
@@ -658,7 +717,7 @@
       await new Promise((resolve, reject) => {
         let settled = false;
         const finish = fn => v => { if (!settled) { settled = true; fn(v); } };
-        starlockWidget = window.StarLock.render('#sdt-starlock-slot', {
+        starlockWidget = renderChallenge(cap, '#sdt-starlock-slot', {
           siteKey: cap.site_key,
           sessionTicket: cap.session_ticket,
           displayMode: 'invisible',
@@ -2660,7 +2719,7 @@
                 overlay.querySelector('.sdt-av-close').addEventListener('click', () => done(reject)(new Error('已取消解绑验证')));
 
                 const slotEl = overlay.querySelector('#sdt-unbind-inline-slot');
-                starlockWidget = window.StarLock.render(slotEl, {
+                starlockWidget = renderChallenge(cap, slotEl, {
                   siteKey: cap.site_key,
                   sessionTicket: cap.session_ticket,
                   displayMode: 'inline',
