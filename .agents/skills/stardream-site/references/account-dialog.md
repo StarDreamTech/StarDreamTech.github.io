@@ -42,4 +42,5 @@
 ## 启航星锁 Pro 弹窗
 
 - `js/auth.js` 的 `loadStarLockSDK` 及 `renderChallenge` 根据服务端返回的 SDK 路径分别加载开源与 Pro。Pro 使用独立可见的对话框，统一覆盖邮箱验证码、密码重置、解绑和访问保护。切换语音和出题由 Pro 组件处理。配套样式在 `css/auth.css`，回归测试见 `scripts/starlock-pro.test.cjs`。 [2027-01-01 | Codex | GPT-6]
-- 本地移动端已验证 Pro 显示、主动切换语音、无自动播放与关闭弹窗。发布需用 `scripts/deploy-auth-assets.py` 先检查再成对部署，确认正式页面已更新后才可切换 API 出题配置。服务器 SSH 握手中断，部署锁未改动。 [2027-01-01 | Codex | GPT-6]
+- 本地移动端已验证 Pro 显示、主动切换语音、无自动播放与关闭弹窗。发布需用 `scripts/deploy-auth-assets.py` 先检查再成对部署，确认正式页面已更新后才可切换 API 出题配置。本次已成对发布并更新 `scripts/auth-assets.lock.json`，本地、锁文件、线上及公网资源摘要一致。 [2027-01-01 | Codex | GPT-6]
+- 生产切换后从启航邮箱登录和找回密码入口分别验证，出现圆环旋转和彩屑寻形。375 × 812 视口内，找回密码可切换到手动播放的语音题，关闭验证后可以重试。仅核对到出题和切换，未发送邮件。 [2027-01-01 | Codex | GPT-6]
