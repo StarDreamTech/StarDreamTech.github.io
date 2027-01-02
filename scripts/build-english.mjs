@@ -117,6 +117,11 @@ await writeFile(`${root}/en/llms.txt`, `# StarDreamTech
 English: ${origin}/en/llms.txt
 中文: ${origin}/llms.txt
 
+## Chrome extensions
+
+- [StarDream · New Tab](https://chromewebstore.google.com/detail/nohfdbbdmdnafdpmbnooogninmlngpga) with widgets, local shortcuts and optional favorites sync.
+- [StarEnvoy · Job Filter](https://chromewebstore.google.com/detail/aoaobpajkblgoinchkbeiodgcjmjdjkm) filters loaded jobs on BOSS Zhipin and Yupao in a standalone side panel.
+
 ## Projects and demos
 
 ${summaries.join('\n')}

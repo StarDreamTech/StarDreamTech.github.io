@@ -5,6 +5,11 @@
 English: https://tech.stardreamfly.com/en/llms.txt
 中文: https://tech.stardreamfly.com/llms.txt
 
+## Chrome extensions
+
+- [StarDream · New Tab](https://chromewebstore.google.com/detail/nohfdbbdmdnafdpmbnooogninmlngpga) with widgets, local shortcuts and optional favorites sync.
+- [StarEnvoy · Job Filter](https://chromewebstore.google.com/detail/aoaobpajkblgoinchkbeiodgcjmjdjkm) filters loaded jobs on BOSS Zhipin and Yupao in a standalone side panel.
+
 ## Projects and demos
 
 - [Starclip](https://tech.stardreamfly.com/en/projects/starclip/): Starclip is a Rust-powered local-first clipboard manager for text, images and file paths, with code snippets, visual cards and signed in-app updates.
@@ -12,7 +17,7 @@ English: https://tech.stardreamfly.com/en/llms.txt
 - [StarVault](https://tech.stardreamfly.com/en/projects/starvault/): StarVault is a local-first AI conversation archive with incremental backups, attachments and Skill migration, available as a desktop app, CLI and MCP server.
 - [StarWatch](https://tech.stardreamfly.com/en/projects/starwatch/): A self-hosted scheduled platform for monitoring website and API fields and comparing historical content. Source and Docker Compose setup are available without an official release or installer.
 - [StarLock](https://tech.stardreamfly.com/en/projects/starlock/): StarLock provides a hosted CAPTCHA SDK for plain HTML, Vue 3 and React 18/19, a FastAPI verification service and Python / Go backend SDKs, with nine challenge types, dialogs and single-use token verification.
-- [StarEnvoy](https://tech.stardreamfly.com/en/projects/starenvoy/): Filter BOSS jobs by location, keyword, salary and experience. Install StarEnvoy with Homebrew on Mac or download the Windows x64 installer.
+- [StarEnvoy](https://tech.stardreamfly.com/en/projects/starenvoy/): Filter loaded jobs on BOSS Zhipin and Yupao in the StarEnvoy Chrome side panel. The Mac and Windows apps also manage filtering tasks and contact history.
 - [StarCode](https://tech.stardreamfly.com/en/projects/starcode/): An open-source AI agent client derived from OpenCode. StarCode has no independent release yet; retained OpenCode installation channels belong to upstream.
 - [StarBuddy](https://tech.stardreamfly.com/en/projects/starbuddy/): A personal assistant built around the original Xingya character. The frontend and growth-system preview use in-memory demo data and cannot yet schedule local agents such as Claude Code or Codex.
 - [StarPersona](https://tech.stardreamfly.com/en/projects/starpersona/): Keep work and personal accounts in separate browser profiles and share bookmarks where needed. The community edition is available for Apple Silicon Macs. Set up Camoufox separately.

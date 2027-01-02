@@ -22,6 +22,11 @@
 
 运行 `node scripts/check-search.mjs --releases` 可通过已登录的 GitHub CLI 核对 GitHub 已发行版本与首页状态。
 
+## Chrome 扩展
+
+- [星梦启航 · 新标签页](https://chromewebstore.google.com/detail/nohfdbbdmdnafdpmbnooogninmlngpga)，支持自定义桌面、本地快捷方式和账号收藏同步。
+- [星使 · 岗位筛选助手](https://chromewebstore.google.com/detail/aoaobpajkblgoinchkbeiodgcjmjdjkm)，在 Chrome 侧栏筛选 BOSS 直聘与鱼泡直聘已加载的岗位，独立于桌面版运行。
+
 ## 项目介绍页
 
 首页列出 10 个公开产品项目，每个项目都有独立介绍、开发状态与仓库入口。路径与页面文件对应，GitHub Pages 可带或不带尾斜杠打开：

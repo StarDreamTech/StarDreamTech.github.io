@@ -22,6 +22,11 @@ After exporting the StarLock demo again, rerun the generator. If the upstream fi
 
 Run `node scripts/check-search.mjs --releases` with an authenticated GitHub CLI to compare the catalog with public GitHub releases.
 
+## Chrome extensions
+
+- [StarDream · New Tab](https://chromewebstore.google.com/detail/nohfdbbdmdnafdpmbnooogninmlngpga) with widgets, local shortcuts and optional favorites sync.
+- [StarEnvoy · Job Filter](https://chromewebstore.google.com/detail/aoaobpajkblgoinchkbeiodgcjmjdjkm) filters loaded jobs on BOSS Zhipin and Yupao in a standalone side panel.
+
 ## Project pages
 
 The home page lists 10 public product projects with their own description, status and repository links. GitHub Pages supports both trailing-slash and non-trailing-slash URLs.

@@ -83,6 +83,21 @@ for (const path of paths) {
 const robots = await readFile(`${root}robots.txt`, 'utf8');
 assert.match(robots, /User-agent: \*\s+Allow: \//);
 assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
+// The standalone extensions are separate from the desktop release catalog.
+const storeLinks = {
+  newtab: 'https://chromewebstore.google.com/detail/nohfdbbdmdnafdpmbnooogninmlngpga',
+  'starenvoy-chrome': 'https://chromewebstore.google.com/detail/aoaobpajkblgoinchkbeiodgcjmjdjkm',
+};
+for (const prefix of ['', 'en/']) {
+  const landing = await readFile(`${root}${prefix}index.html`, 'utf8');
+  const envoy = await readFile(`${root}${prefix}projects/starenvoy/index.html`, 'utf8');
+  for (const [id, url] of Object.entries(storeLinks)) {
+    const card = landing.split(`<article id="${id}"`)[1]?.split('</article>')[0];
+    assert.ok(card?.includes(`href="${url}"`), `Missing store link on ${prefix}${id}`);
+  }
+  assert.ok(envoy.includes(`href="${storeLinks['starenvoy-chrome']}"`), `${prefix}StarEnvoy side panel`);
+}
+
 const index = await readFile(`${root}llms.txt`, 'utf8');
 for (const path of chinesePaths.slice(1)) assert.ok(index.includes(`${origin}/${path}`));
 const englishIndex = await readFile(`${root}en/llms.txt`, 'utf8');

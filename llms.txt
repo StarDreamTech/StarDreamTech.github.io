@@ -5,6 +5,11 @@ English: https://tech.stardreamfly.com/en/llms.txt
 
 > 10 个公开产品项目，涵盖桌面工具、AI 助手、监控和人机验证；包含已发行、开发中与筹备项目。官方项目入口为 https://tech.stardreamfly.com/ ，联系邮箱为 hi@stardreamfly.com ，源码组织为 https://github.com/StarDreamTech 。
 
+## Chrome 扩展
+
+- [星梦启航 · 新标签页](https://chromewebstore.google.com/detail/nohfdbbdmdnafdpmbnooogninmlngpga)，支持自定义桌面、本地快捷方式和账号收藏同步。
+- [星使 · 岗位筛选助手](https://chromewebstore.google.com/detail/aoaobpajkblgoinchkbeiodgcjmjdjkm)，在 Chrome 侧栏筛选 BOSS 直聘与鱼泡直聘已加载的岗位，独立于桌面版运行。
+
 ## 项目
 
 - [星笺 Starclip](https://tech.stardreamfly.com/projects/starclip/): 本地优先的剪贴板管理器，提供历史记录、搜索与代码片段收藏。
@@ -13,7 +18,7 @@ English: https://tech.stardreamfly.com/en/llms.txt
 - [星哨 StarWatch](https://tech.stardreamfly.com/projects/starwatch/): 开发中的定时监控平台，已有任务调度、网页/接口监控与历史内容差异实现，可从源码部署，尚无正式 Release。
 - [星锁 StarLock](https://tech.stardreamfly.com/projects/starlock/): 开源验证码 SDK 与 FastAPI 验证服务。支持字符、数字、算术、直线拼图、曲线拼图、圆环旋转、文字点选、语义九宫格与 GIF 字母，以及普通网页、Vue 3、React 18.2+/19 接入。
 
-- [星使 StarEnvoy](https://tech.stardreamfly.com/projects/starenvoy/): 按地区、关键词、薪资和经验筛选 BOSS 岗位，集中查看结果与沟通记录。可用 Homebrew 安装 Mac 版，或直接下载 Windows x64 安装程序。
+- [星使 StarEnvoy](https://tech.stardreamfly.com/projects/starenvoy/): 星使 Chrome 侧栏版可按关键词筛选 BOSS 直聘和鱼泡直聘已加载的岗位。另有 Mac 和 Windows 桌面版，可管理筛选任务和沟通记录。
 - [星码 StarCode](https://tech.stardreamfly.com/projects/starcode/): 基于 OpenCode 改造的开源 AI Agent 客户端，正在准备星梦自己的产品体验。尚无星码独立发行版；仓库中保留的 OpenCode 安装渠道属于上游。
 - [星搭子 StarBuddy](https://tech.stardreamfly.com/projects/starbuddy/): 围绕原创角色星芽构建个人电脑助手，目前已有前端外壳与成长系统预览。当前预览使用内存演示数据，尚不能调度 Claude Code、Codex 等本机 Agent。
 - [星相 StarPersona](https://tech.stardreamfly.com/projects/starpersona/): 用独立的浏览器环境分开工作和个人账号，书签可以按需共享。社区版已发布 Apple Silicon Mac 安装包，需另行配置 Camoufox。 [v0.2.0](https://github.com/StarDreamTech/StarPersona/releases/tag/v0.2.0)
